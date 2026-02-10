@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{{title}} - Esubalew Chekol</title>
+    <title>{{title_tag}}</title>
     <meta name="description" content="{{description}}" />
     <meta name="author" content="Esubalew Chekol" />
     <meta name="keywords" content="{{keywords}}" />
@@ -12,8 +12,12 @@
     <meta property="og:title" content="{{og_title}}" />
     <meta property="og:description" content="{{og_description}}" />
     <meta property="og:image" content="{{og_image}}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="{{og_image_alt}}" />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="{{canonical_url}}" />
+    <meta property="og:site_name" content="Esubalew Chekol" />
     <meta property="article:author" content="Esubalew Chekol" />
     <meta property="article:published_time" content="{{date}}" />
 
@@ -22,7 +26,7 @@
     <meta name="twitter:site" content="@esubaalew" />
     <meta name="twitter:creator" content="@esubaalew" />
     
-    <!-- Structured Data -->
+    <!-- Structured Data: BlogPosting + BreadcrumbList -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -32,6 +36,7 @@
       "image": "{{og_image}}",
       "url": "{{canonical_url}}",
       "datePublished": "{{date}}",
+      "dateModified": "{{date}}",
       "author": {
         "@type": "Person",
         "name": "Esubalew Chekol",
@@ -47,6 +52,9 @@
         "@id": "{{canonical_url}}"
       }
     }
+    </script>
+    <script type="application/ld+json">
+    {{breadcrumb_json}}
     </script>
 
     <!-- Favicon -->

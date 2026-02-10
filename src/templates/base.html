@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{{title}} - Esubalew Chekol</title>
+    <title>{{title_tag}}</title>
     <meta name="description" content="{{description}}" />
     <meta name="author" content="Esubalew Chekol" />
     <meta name="keywords" content="{{keywords}}" />
@@ -14,15 +14,19 @@
     <meta property="og:title" content="{{og_title}}" />
     <meta property="og:description" content="{{og_description}}" />
     <meta property="og:image" content="{{og_image}}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="{{og_image_alt}}" />
     <meta property="og:type" content="{{og_type}}" />
     <meta property="og:url" content="{{canonical_url}}" />
+    <meta property="og:site_name" content="Esubalew Chekol" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@esubaalew" />
     <meta name="twitter:creator" content="@esubaalew" />
     
-    <!-- Structured Data -->
+    <!-- Structured Data: Person + WebSite (WebSite on homepage helps Google consider sitelinks) -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -51,6 +55,9 @@
         "addressCountry": "ET"
       }
     }
+    </script>
+    <script type="application/ld+json">
+    {{website_schema}}
     </script>
 
     <!-- Favicon -->

@@ -10,6 +10,7 @@ import shutil
 import html as html_lib
 from pathlib import Path
 from datetime import datetime
+import json
 import markdown
 from markdown.extensions.codehilite import CodeHiliteExtension
 from markdown.extensions.fenced_code import FencedCodeExtension
@@ -115,6 +116,42 @@ def render_template(template: str, **kwargs) -> str:
     return result
 
 
+def title_for_tag(title: str, suffix: str = " - Esubalew Chekol") -> str:
+    """Return title safe for <title> (max 60 chars for SEO). Avoid duplicating site name."""
+    t = title.strip()
+    if t == "Esubalew Chekol" or t.endswith(" - Esubalew Chekol"):
+        return t[:60]
+    full = t + suffix
+    return full[:60] if len(full) > 60 else full
+
+
+def breadcrumb_json_list(items: list[tuple[str, str]]) -> str:
+    """Return JSON-LD BreadcrumbList string for SEO. items = [(name, url), ...]."""
+    data = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": name, "item": url}
+            for i, (name, url) in enumerate(items)
+        ],
+    }
+    return json.dumps(data, ensure_ascii=False)
+
+
+def website_schema_json() -> str:
+    """WebSite schema for homepage. Helps Google understand site structure and consider sitelinks."""
+    data = {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Esubalew Chekol",
+        "url": SITE_URL,
+        "description": "Software Engineer & MSc AI Student. Portfolio, blog, projects, and resume.",
+        "publisher": {"@type": "Person", "name": "Esubalew Chekol", "url": SITE_URL},
+        "inLanguage": "en",
+    }
+    return json.dumps(data, ensure_ascii=False)
+
+
 def get_blog_posts() -> list[dict]:
     """Get all blog posts sorted by date."""
     posts = []
@@ -197,17 +234,21 @@ def build_home(posts: list[dict]):
     '''
     
     template = read_template("base.html")
+    title = meta.get("title", "Home")
     html = render_template(
         template,
-        title=meta.get("title", "Home"),
+        title=title,
+        title_tag=title_for_tag(title),
         description=meta.get("description", ""),
         keywords=meta.get("keywords", ""),
         og_title=meta.get("og_title", meta.get("title", "")),
         og_description=meta.get("og_description", meta.get("description", "")),
         og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
+        og_image_alt=meta.get("og_image_alt", "Esubalew Chekol - Software Engineer & AI Researcher"),
         og_type=meta.get("og_type", "website"),
         canonical_url=SITE_URL,
         content=content_html,
+        website_schema=website_schema_json(),
     )
     
     (OUTPUT / "index.html").write_text(html, encoding="utf-8")
@@ -243,14 +284,17 @@ def build_blog_index(posts: list[dict]):
     html = render_template(
         template,
         title="Blog",
+        title_tag=title_for_tag("Blog"),
         description="Technical blog about Rust, Python, machine learning, and software engineering.",
         keywords="software engineering blog, Rust, Python, machine learning, AI, systems programming, technical blog",
         og_title="Blog - Esubalew Chekol",
         og_description="Thoughts on software engineering, machine learning, and computing.",
         og_image=f"{SITE_URL}/assets/og-blog.png",
+        og_image_alt="Blog - Esubalew Chekol - Software Engineer & AI Researcher",
         og_type="website",
         canonical_url=f"{SITE_URL}/blog",
         content=content_html,
+        website_schema="null",
     )
     
     blog_dir = OUTPUT / "blog"
@@ -268,19 +312,27 @@ def build_blog_posts(posts: list[dict]):
     for post in posts:
         content_html = render_markdown(post["content"])
         
+        breadcrumb = breadcrumb_json_list([
+            ("Home", SITE_URL),
+            ("Blog", f"{SITE_URL}/blog"),
+            (post["title"], f"{SITE_URL}{post['url']}"),
+        ])
         html = render_template(
             template,
             title=post["title"],
+            title_tag=title_for_tag(post["title"]),
             description=post["description"],
             keywords=post["meta"].get("keywords", ""),
             og_title=post["meta"].get("og:title", post["title"]),
             og_description=post["meta"].get("og:description", post["description"]),
             og_image=f"{SITE_URL}{post['meta'].get('og:image', '/assets/og-blog.png')}",
+            og_image_alt=post["meta"].get("og:image:alt", f"{post['title']} - Esubalew Chekol"),
             og_type="article",
             canonical_url=f"{SITE_URL}{post['url']}",
             date=post["date_str"],
             date_formatted=post["date_formatted"],
             content=content_html,
+            breadcrumb_json=breadcrumb,
         )
         
         post_dir = blog_dir / post["slug"]
@@ -308,17 +360,21 @@ def build_projects():
     '''
     
     template = read_template("base.html")
+    title = meta.get("title", "Projects")
     html = render_template(
         template,
-        title=meta.get("title", "Projects"),
+        title=title,
+        title_tag=title_for_tag(title),
         description=meta.get("description", ""),
         keywords=meta.get("keywords", ""),
         og_title=meta.get("og_title", "Projects"),
         og_description=meta.get("og_description", ""),
         og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-projects.png')}",
+        og_image_alt=meta.get("og_image_alt", "Projects - Esubalew Chekol"),
         og_type="website",
         canonical_url=f"{SITE_URL}/projects",
         content=content_html,
+        website_schema="null",
     )
     
     projects_dir = OUTPUT / "projects"
@@ -344,17 +400,21 @@ def build_resume():
     '''
     
     template = read_template("base.html")
+    title = meta.get("title", "Resume")
     html = render_template(
         template,
-        title=meta.get("title", "Resume"),
+        title=title,
+        title_tag=title_for_tag(title),
         description=meta.get("description", ""),
         keywords=meta.get("keywords", ""),
         og_title=meta.get("og_title", "Resume"),
         og_description=meta.get("og_description", ""),
         og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-resume.png')}",
+        og_image_alt=meta.get("og_image_alt", "Resume - Esubalew Chekol"),
         og_type="profile",
         canonical_url=f"{SITE_URL}/resume",
         content=content_html,
+        website_schema="null",
     )
     
     resume_dir = OUTPUT / "resume"
@@ -380,17 +440,21 @@ def build_links():
     '''
     
     template = read_template("base.html")
+    title = meta.get("title", "Links")
     html = render_template(
         template,
-        title=meta.get("title", "Links"),
+        title=title,
+        title_tag=title_for_tag(title),
         description=meta.get("description", ""),
         keywords=meta.get("keywords", ""),
         og_title=meta.get("og_title", "Links"),
         og_description=meta.get("og_description", ""),
         og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
+        og_image_alt=meta.get("og_image_alt", "Links - Esubalew Chekol"),
         og_type="website",
         canonical_url=f"{SITE_URL}/links",
         content=content_html,
+        website_schema="null",
     )
     
     links_dir = OUTPUT / "links"
@@ -428,22 +492,31 @@ def build_wegoch():
         url = f"/wegoch/{slug}"
         
         content_html = render_markdown(body)
-        
+        title = meta.get("title", slug.replace("-", " ").title())
+        canonical = f"{SITE_URL}{url}"
+        breadcrumb = breadcrumb_json_list([
+            ("Home", SITE_URL),
+            ("Wegoch", f"{SITE_URL}/wegoch"),
+            (title, canonical),
+        ])
         html = render_template(
             template,
-            title=meta.get("title", slug.replace("-", " ").title()),
+            title=title,
+            title_tag=title_for_tag(title),
             description=meta.get("description", ""),
             keywords=meta.get("keywords", ""),
             og_title=meta.get("og_title", meta.get("title", "")),
             og_description=meta.get("og_description", meta.get("description", "")),
             og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
+            og_image_alt=meta.get("og_image_alt", f"{title} - Esubalew Chekol"),
             og_type="article",
-            canonical_url=f"{SITE_URL}{url}",
+            canonical_url=canonical,
             date=date_str,
             date_formatted=date.strftime("%B {0}, %Y").format(date.day),
             content=content_html,
             back_url="/wegoch",
             back_label="Back to Wegoch",
+            breadcrumb_json=breadcrumb,
         )
         
         work_dir = output_base / slug
@@ -451,7 +524,7 @@ def build_wegoch():
         (work_dir / "index.html").write_text(html, encoding="utf-8")
         
         works.append({
-            "title": meta.get("title", slug.replace("-", " ").title()),
+            "title": title,
             "url": url,
             "slug": slug,
             "type": "weg",
@@ -497,22 +570,31 @@ def build_getem():
         url = f"/getem/{slug}"
         
         content_html = render_markdown(body)
-        
+        title = meta.get("title", slug.replace("-", " ").title())
+        canonical = f"{SITE_URL}{url}"
+        breadcrumb = breadcrumb_json_list([
+            ("Home", SITE_URL),
+            ("Poems", f"{SITE_URL}/getem"),
+            (title, canonical),
+        ])
         html = render_template(
             template,
-            title=meta.get("title", slug.replace("-", " ").title()),
+            title=title,
+            title_tag=title_for_tag(title),
             description=meta.get("description", ""),
             keywords=meta.get("keywords", ""),
             og_title=meta.get("og_title", meta.get("title", "")),
             og_description=meta.get("og_description", meta.get("description", "")),
             og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
+            og_image_alt=meta.get("og_image_alt", f"{title} - Esubalew Chekol"),
             og_type="article",
-            canonical_url=f"{SITE_URL}{url}",
+            canonical_url=canonical,
             date=date_str,
             date_formatted=date.strftime("%B {0}, %Y").format(date.day),
             content=content_html,
             back_url="/getem",
             back_label="Back to Getem",
+            breadcrumb_json=breadcrumb,
         )
         
         work_dir = output_base / slug
@@ -520,7 +602,7 @@ def build_getem():
         (work_dir / "index.html").write_text(html, encoding="utf-8")
         
         works.append({
-            "title": meta.get("title", slug.replace("-", " ").title()),
+            "title": title,
             "url": url,
             "slug": slug,
             "type": "poem",
@@ -641,21 +723,31 @@ def build_geez():
             <img src="{image_src}" alt="{alt_escaped}" loading="lazy" decoding="async" />
           </figure>'''
         
+        title = meta.get("title", slug.replace("-", " ").title())
+        canonical = f"{SITE_URL}{url}"
+        breadcrumb = breadcrumb_json_list([
+            ("Home", SITE_URL),
+            ("Ge'ez", f"{SITE_URL}/geez"),
+            (title, canonical),
+        ])
         html = render_template(
             template,
-            title=meta.get("title", slug.replace("-", " ").title()),
+            title=title,
+            title_tag=title_for_tag(title, " - ግእዝ | Esubalew Chekol"),
             title_transliterated=meta.get("title_transliterated", ""),
             description=meta.get("description", ""),
             keywords=meta.get("keywords", ""),
             og_title=meta.get("og:title", meta.get("title", "")),
             og_description=meta.get("og:description", meta.get("description", "")),
             og_image=f"{SITE_URL}{meta.get('og:image', '/assets/og-image.png')}",
-            canonical_url=f"{SITE_URL}{url}",
+            og_image_alt=meta.get("og:image:alt", f"{title} - Ge'ez | Esubalew Chekol"),
+            canonical_url=canonical,
             geez_text=geez_text_html,
             image_section=image_section,
             meaning_section=meaning_section,
             reference_section=reference_section,
             memorial_section=memorial_section,
+            breadcrumb_json=breadcrumb,
         )
         
         work_dir = output_base / slug
@@ -663,7 +755,7 @@ def build_geez():
         (work_dir / "index.html").write_text(html, encoding="utf-8")
         
         works.append({
-            "title": meta.get("title", slug.replace("-", " ").title()),
+            "title": title,
             "title_transliterated": meta.get("title_transliterated", ""),
             "url": url,
             "slug": slug,
@@ -706,18 +798,28 @@ def build_cs():
         # For CS articles, render markdown (which preserves HTML blocks)
         content_html = render_markdown(body)
         
+        title = meta.get("title", slug.replace("-", " ").title())
+        canonical = f"{SITE_URL}{url}"
+        breadcrumb = breadcrumb_json_list([
+            ("Home", SITE_URL),
+            ("CS", f"{SITE_URL}/cs"),
+            (title, canonical),
+        ])
         html = render_template(
             template,
-            title=meta.get("title", slug.replace("-", " ").title()),
+            title=title,
+            title_tag=title_for_tag(title),
             description=meta.get("description", ""),
             keywords=meta.get("keywords", ""),
             og_title=meta.get("og_title", meta.get("title", "")),
             og_description=meta.get("og_description", meta.get("description", "")),
             og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
-            canonical_url=f"{SITE_URL}{url}",
+            og_image_alt=meta.get("og_image_alt", f"{title} - Esubalew Chekol"),
+            canonical_url=canonical,
             date=date_str,
             date_formatted=date.strftime("%B {0}, %Y").format(date.day),
             content=content_html,
+            breadcrumb_json=breadcrumb,
         )
         
         article_dir = output_base / slug
@@ -725,7 +827,7 @@ def build_cs():
         (article_dir / "index.html").write_text(html, encoding="utf-8")
         
         articles.append({
-            "title": meta.get("title", slug.replace("-", " ").title()),
+            "title": title,
             "url": url,
             "slug": slug,
             "date": date,
@@ -785,6 +887,7 @@ def build_works_index(works: list[dict], section: str, config: dict):
         template,
         lang=config.get("lang", "am"),
         title=config["title"],
+        title_tag=title_for_tag(config["title"]),
         title_ethiopic=config["title_ethiopic"],
         subtitle=config["subtitle"],
         description=config["description"],
@@ -792,6 +895,7 @@ def build_works_index(works: list[dict], section: str, config: dict):
         og_title=config["og_title"],
         og_description=config["og_description"],
         og_image=f"{SITE_URL}/assets/og-{section}.png",
+        og_image_alt=config.get("og_image_alt", f"{config['title']} - Esubalew Chekol"),
         canonical_url=f"{SITE_URL}/{section}",
         content=list_html,
     )
@@ -814,14 +918,17 @@ def build_404():
     html = render_template(
         template,
         title="404 - Page Not Found",
+        title_tag=title_for_tag("404 - Page Not Found"),
         description="Page not found",
         keywords="",
         og_title="404 - Page Not Found",
         og_description="The page you're looking for doesn't exist.",
         og_image=f"{SITE_URL}/assets/og-404.png",
+        og_image_alt="404 - Esubalew Chekol",
         og_type="website",
         canonical_url=SITE_URL,
         content=content_html,
+        website_schema="null",
     )
     
     (OUTPUT / "404.html").write_text(html, encoding="utf-8")
@@ -896,53 +1003,44 @@ def copy_static():
 
 
 def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], geez_pages: list[dict], cs_articles: list[dict]):
-    """Generate sitemap.xml."""
-    urls = [
-        (SITE_URL, "1.0"),
-        (f"{SITE_URL}/projects", "0.8"),
-        (f"{SITE_URL}/blog", "0.9"),
-        (f"{SITE_URL}/resume", "0.7"),
-        (f"{SITE_URL}/links", "0.6"),
+    """Generate sitemap.xml with lastmod and changefreq for SEO."""
+    today = datetime.now().strftime("%Y-%m-%d")
+    # (loc, priority, lastmod, changefreq)
+    entries = [
+        (SITE_URL, "1.0", today, "weekly"),
+        (f"{SITE_URL}/projects", "0.8", today, "monthly"),
+        (f"{SITE_URL}/blog", "0.9", today, "weekly"),
+        (f"{SITE_URL}/resume", "0.7", today, "monthly"),
+        (f"{SITE_URL}/links", "0.6", today, "monthly"),
     ]
-    
-    # Add index pages for works sections
     if wegs:
-        urls.append((f"{SITE_URL}/wegoch", "0.7"))
+        entries.append((f"{SITE_URL}/wegoch", "0.7", today, "monthly"))
     if poems:
-        urls.append((f"{SITE_URL}/getem", "0.7"))
+        entries.append((f"{SITE_URL}/getem", "0.7", today, "monthly"))
     if geez_pages:
-        urls.append((f"{SITE_URL}/geez", "0.8"))
+        entries.append((f"{SITE_URL}/geez", "0.8", today, "monthly"))
     if cs_articles:
-        urls.append((f"{SITE_URL}/cs", "0.8"))
-    
+        entries.append((f"{SITE_URL}/cs", "0.8", today, "monthly"))
     for post in posts:
-        urls.append((f"{SITE_URL}{post['url']}", "0.6"))
-    
+        entries.append((f"{SITE_URL}{post['url']}", "0.6", post["date_str"], "yearly"))
     for weg in wegs:
-        urls.append((f"{SITE_URL}{weg['url']}", "0.6"))
-    
+        entries.append((f"{SITE_URL}{weg['url']}", "0.6", weg["date"].strftime("%Y-%m-%d"), "yearly"))
     for poem in poems:
-        urls.append((f"{SITE_URL}{poem['url']}", "0.6"))
-    
-    # Ge'ez pages are SEO-focused so give them higher priority
+        entries.append((f"{SITE_URL}{poem['url']}", "0.6", poem["date"].strftime("%Y-%m-%d"), "yearly"))
     for geez in geez_pages:
-        urls.append((f"{SITE_URL}{geez['url']}", "0.8"))
-    
-    # CS articles
+        entries.append((f"{SITE_URL}{geez['url']}", "0.8", today, "yearly"))
     for article in cs_articles:
-        urls.append((f"{SITE_URL}{article['url']}", "0.7"))
-    
+        entries.append((f"{SITE_URL}{article['url']}", "0.7", article["date"].strftime("%Y-%m-%d"), "yearly"))
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n'
     sitemap += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    
-    for url, priority in urls:
+    for loc, priority, lastmod, changefreq in entries:
         sitemap += f'''  <url>
-    <loc>{url}</loc>
+    <loc>{loc}</loc>
+    <lastmod>{lastmod}</lastmod>
+    <changefreq>{changefreq}</changefreq>
     <priority>{priority}</priority>
   </url>\n'''
-    
     sitemap += '</urlset>'
-    
     (OUTPUT / "sitemap.xml").write_text(sitemap, encoding="utf-8")
     print("✓ Generated sitemap.xml")
 
