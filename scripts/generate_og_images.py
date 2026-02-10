@@ -176,11 +176,13 @@ def get_og_filename(md_file: Path) -> str:
     return "og-" + "-".join(words)
 
 
-def convert_svg_to_png(svg_path: Path, png_path: Path):
-    """Convert SVG to PNG using available tools."""
+def convert_svg_to_png(svg_path: Path, png_path: Path, width: int = None, height: int = None):
+    """Convert SVG to PNG using rsvg-convert or cairosvg. Default size is OG 1200x630."""
+    w = width if width is not None else OUTPUT_WIDTH
+    h = height if height is not None else OUTPUT_HEIGHT
     try:
         subprocess.run(
-            ["rsvg-convert", "-w", str(OUTPUT_WIDTH), "-h", str(OUTPUT_HEIGHT), 
+            ["rsvg-convert", "-w", str(w), "-h", str(h),
              str(svg_path), "-o", str(png_path)],
             check=True,
             capture_output=True
@@ -190,13 +192,23 @@ def convert_svg_to_png(svg_path: Path, png_path: Path):
     except (subprocess.CalledProcessError, FileNotFoundError):
         try:
             import cairosvg
-            cairosvg.svg2png(url=str(svg_path), write_to=str(png_path), 
-                           output_width=OUTPUT_WIDTH, output_height=OUTPUT_HEIGHT)
+            cairosvg.svg2png(url=str(svg_path), write_to=str(png_path),
+                           output_width=w, output_height=h)
             print(f"Generated {png_path.name} (via cairosvg)")
             return True
         except ImportError:
             print("PNG conversion skipped - install cairosvg or rsvg-convert")
             return False
+
+
+def generate_favicon_png():
+    """Generate favicon.png and apple-touch-icon.png from favicon.svg."""
+    svg = ASSETS_DIR / "favicon.svg"
+    if not svg.exists():
+        print("⏭️  No favicon.svg in assets, skipping favicon PNG")
+        return
+    convert_svg_to_png(svg, ASSETS_DIR / "favicon.png", width=32, height=32)
+    convert_svg_to_png(svg, ASSETS_DIR / "apple-touch-icon.png", width=180, height=180)
 
 
 def process_blog_posts():
@@ -306,6 +318,10 @@ def main():
     
     if force:
         print("Force regenerating all OG images...\n")
+    
+    print("🖼️  Generating favicon PNGs from favicon.svg...")
+    generate_favicon_png()
+    print()
     
     print("Processing blog posts...")
     blog_gen, blog_skip = process_blog_posts()
