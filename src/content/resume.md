@@ -26,13 +26,19 @@ Strong foundation in software engineering, database systems, and information tec
 
 ## Experience
 
+### Assistant Lecturer
+
+**Addis Ababa University** · Addis Ababa · Nov 2025 - Present
+
+- Teaching and supporting courses in the College of Technology and Built Environment, School of Information Technology and Engineering
+
 ### Software Engineer
 
 **INTAPS** · Addis Ababa · June 2025 - Present
 
-- Lead development of mission-critical **Cadastre Information System (CIS)** serving major Ethiopian cities
-- Architect scalable solutions using **ASP.NET Core**, **PostgreSQL**, and **Docker**
-- Work on critical software systems for land administration
+- Develop and maintain large-scale systems serving major Ethiopian cities
+- Build scalable solutions using **ASP.NET Core**, **PostgreSQL**, and **Docker**
+- Work on software systems for land administration
 
 ### Fullstack Python Developer
 
