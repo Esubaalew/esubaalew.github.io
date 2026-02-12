@@ -29,6 +29,7 @@ OUTPUT = ROOT / "dist"
 
 # Site config
 SITE_URL = "https://esubalew.dev"
+GOOGLE_SITE_VERIFICATION = os.environ.get("GOOGLE_SITE_VERIFICATION", "")
 
 
 def humanize_date(date: datetime) -> str:
@@ -108,6 +109,11 @@ def render_markdown(content: str) -> str:
 
 def render_template(template: str, **kwargs) -> str:
     """Simple template rendering with {{variable}} syntax."""
+    kwargs.setdefault("google_site_verification", GOOGLE_SITE_VERIFICATION)
+    kwargs.setdefault(
+        "google_site_verification_meta",
+        f'<meta name="google-site-verification" content="{GOOGLE_SITE_VERIFICATION}" />' if GOOGLE_SITE_VERIFICATION else "",
+    )
     result = template
     for key, value in kwargs.items():
         result = result.replace("{{" + key + "}}", str(value) if value else "")
