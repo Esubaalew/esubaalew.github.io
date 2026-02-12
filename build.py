@@ -115,6 +115,7 @@ def render_template(template: str, **kwargs) -> str:
         "google_site_verification_meta",
         f'<meta name="google-site-verification" content="{GOOGLE_SITE_VERIFICATION}" />' if GOOGLE_SITE_VERIFICATION else "",
     )
+    kwargs.setdefault("website_schema_script", "")
     result = template
     for key, value in kwargs.items():
         result = result.replace("{{" + key + "}}", str(value) if value else "")
@@ -151,6 +152,7 @@ def website_schema_json() -> str:
         "@context": "https://schema.org",
         "@type": "WebSite",
         "name": "Esubalew Chekol",
+        "alternateName": "Esubalew",
         "url": SITE_URL,
         "description": "Software Engineer & MSc AI Student. Portfolio, blog, projects, and resume.",
         "publisher": {"@type": "Person", "name": "Esubalew Chekol", "url": SITE_URL},
@@ -255,7 +257,7 @@ def build_home(posts: list[dict]):
         og_type=meta.get("og_type", "website"),
         canonical_url=SITE_URL,
         content=content_html,
-        website_schema=website_schema_json(),
+        website_schema_script='<script type="application/ld+json">\n' + website_schema_json() + '\n</script>',
     )
     
     (OUTPUT / "index.html").write_text(html, encoding="utf-8")
@@ -301,7 +303,6 @@ def build_blog_index(posts: list[dict]):
         og_type="website",
         canonical_url=f"{SITE_URL}/blog",
         content=content_html,
-        website_schema="null",
     )
     
     blog_dir = OUTPUT / "blog"
@@ -381,7 +382,6 @@ def build_projects():
         og_type="website",
         canonical_url=f"{SITE_URL}/projects",
         content=content_html,
-        website_schema="null",
     )
     
     projects_dir = OUTPUT / "projects"
@@ -421,7 +421,6 @@ def build_resume():
         og_type="profile",
         canonical_url=f"{SITE_URL}/resume",
         content=content_html,
-        website_schema="null",
     )
     
     resume_dir = OUTPUT / "resume"
@@ -461,7 +460,6 @@ def build_links():
         og_type="website",
         canonical_url=f"{SITE_URL}/links",
         content=content_html,
-        website_schema="null",
     )
     
     links_dir = OUTPUT / "links"
@@ -935,7 +933,6 @@ def build_404():
         og_type="website",
         canonical_url=SITE_URL,
         content=content_html,
-        website_schema="null",
     )
     
     (OUTPUT / "404.html").write_text(html, encoding="utf-8")
