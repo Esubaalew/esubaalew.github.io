@@ -1,4 +1,5 @@
 {
-  "buildCommand": "uv pip install -r requirements.txt --system && python3 build.py",
+  "installCommand": "uv pip install -r requirements.txt --system",
+  "buildCommand": "python3 scripts/generate_og_images.py && python3 build.py",
   "outputDirectory": "dist"
 }
