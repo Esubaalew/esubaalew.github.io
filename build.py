@@ -30,6 +30,7 @@ OUTPUT = ROOT / "dist"
 # Site config
 SITE_URL = "https://esubalew.dev"
 GOOGLE_SITE_VERIFICATION = os.environ.get("GOOGLE_SITE_VERIFICATION", "")
+ADSENSE_PUBLISHER_ID = "pub-8324796388482112"
 
 
 def humanize_date(date: datetime) -> str:
@@ -967,6 +968,13 @@ def copy_static():
     if robots.exists():
         shutil.copy(robots, OUTPUT / "robots.txt")
         print("✓ Copied robots.txt")
+
+    # AdSense ads.txt (root of domain)
+    (OUTPUT / "ads.txt").write_text(
+        "google.com, pub-8324796388482112, DIRECT, f08c47fec0942fa0\n",
+        encoding="utf-8",
+    )
+    print("✓ Wrote ads.txt")
     
     # Copy OG images from blog
     blog_out = OUTPUT / "blog"
