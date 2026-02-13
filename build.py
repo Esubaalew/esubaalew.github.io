@@ -28,7 +28,10 @@ ASSETS = ROOT / "docs" / "assets"
 OUTPUT = ROOT / "dist"
 
 # Site config
-SITE_URL = "https://esubalew.dev"
+# SITE_URL = where assets are served (favicon, og:image). For backup: SITE_URL=https://esubaalew.github.io
+# CANONICAL_SITE_URL = canonical + og:url + sitemap (for SEO). For backup, set to https://esubalew.dev so .io is not indexed as duplicate.
+SITE_URL = os.environ.get("SITE_URL", "https://esubalew.dev").rstrip("/")
+CANONICAL_SITE_URL = os.environ.get("CANONICAL_SITE_URL", SITE_URL).rstrip("/")
 GOOGLE_SITE_VERIFICATION = os.environ.get("GOOGLE_SITE_VERIFICATION", "")
 ADSENSE_PUBLISHER_ID = "pub-8324796388482112"
 
@@ -155,9 +158,9 @@ def website_schema_json() -> str:
         "@type": "WebSite",
         "name": "Esubalew Chekol",
         "alternateName": "Esubalew",
-        "url": SITE_URL,
+        "url": CANONICAL_SITE_URL,
         "description": "Software Engineer & MSc AI Student. Portfolio, blog, projects, and resume.",
-        "publisher": {"@type": "Person", "name": "Esubalew Chekol", "url": SITE_URL},
+        "publisher": {"@type": "Person", "name": "Esubalew Chekol", "url": CANONICAL_SITE_URL},
         "inLanguage": "en",
     }
     return json.dumps(data, ensure_ascii=False)
@@ -257,7 +260,7 @@ def build_home(posts: list[dict]):
         og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
         og_image_alt=meta.get("og_image_alt", "Esubalew Chekol - Software Engineer & AI Researcher"),
         og_type=meta.get("og_type", "website"),
-        canonical_url=SITE_URL,
+        canonical_url=CANONICAL_SITE_URL,
         content=content_html,
         website_schema_script='<script type="application/ld+json">\n' + website_schema_json() + '\n</script>',
     )
@@ -303,7 +306,7 @@ def build_blog_index(posts: list[dict]):
         og_image=f"{SITE_URL}/assets/og-blog.png",
         og_image_alt="Blog - Esubalew Chekol - Software Engineer & AI Researcher",
         og_type="website",
-        canonical_url=f"{SITE_URL}/blog",
+        canonical_url=f"{CANONICAL_SITE_URL}/blog",
         content=content_html,
     )
     
@@ -323,9 +326,9 @@ def build_blog_posts(posts: list[dict]):
         content_html = render_markdown(post["content"])
         
         breadcrumb = breadcrumb_json_list([
-            ("Home", SITE_URL),
-            ("Blog", f"{SITE_URL}/blog"),
-            (post["title"], f"{SITE_URL}{post['url']}"),
+            ("Home", CANONICAL_SITE_URL),
+            ("Blog", f"{CANONICAL_SITE_URL}/blog"),
+            (post["title"], f"{CANONICAL_SITE_URL}{post['url']}"),
         ])
         html = render_template(
             template,
@@ -338,7 +341,7 @@ def build_blog_posts(posts: list[dict]):
             og_image=f"{SITE_URL}{post['meta'].get('og:image', '/assets/og-blog.png')}",
             og_image_alt=post["meta"].get("og:image:alt", f"{post['title']} - Esubalew Chekol"),
             og_type="article",
-            canonical_url=f"{SITE_URL}{post['url']}",
+            canonical_url=f"{CANONICAL_SITE_URL}{post['url']}",
             date=post["date_str"],
             date_formatted=post["date_formatted"],
             content=content_html,
@@ -382,7 +385,7 @@ def build_projects():
         og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-projects.png')}",
         og_image_alt=meta.get("og_image_alt", "Projects - Esubalew Chekol"),
         og_type="website",
-        canonical_url=f"{SITE_URL}/projects",
+        canonical_url=f"{CANONICAL_SITE_URL}/projects",
         content=content_html,
     )
     
@@ -421,7 +424,7 @@ def build_resume():
         og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-resume.png')}",
         og_image_alt=meta.get("og_image_alt", "Resume - Esubalew Chekol"),
         og_type="profile",
-        canonical_url=f"{SITE_URL}/resume",
+        canonical_url=f"{CANONICAL_SITE_URL}/resume",
         content=content_html,
     )
     
@@ -460,7 +463,7 @@ def build_links():
         og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
         og_image_alt=meta.get("og_image_alt", "Links - Esubalew Chekol"),
         og_type="website",
-        canonical_url=f"{SITE_URL}/links",
+        canonical_url=f"{CANONICAL_SITE_URL}/links",
         content=content_html,
     )
     
@@ -500,10 +503,10 @@ def build_wegoch():
         
         content_html = render_markdown(body)
         title = meta.get("title", slug.replace("-", " ").title())
-        canonical = f"{SITE_URL}{url}"
+        canonical = f"{CANONICAL_SITE_URL}{url}"
         breadcrumb = breadcrumb_json_list([
-            ("Home", SITE_URL),
-            ("Wegoch", f"{SITE_URL}/wegoch"),
+            ("Home", CANONICAL_SITE_URL),
+            ("Wegoch", f"{CANONICAL_SITE_URL}/wegoch"),
             (title, canonical),
         ])
         html = render_template(
@@ -578,10 +581,10 @@ def build_getem():
         
         content_html = render_markdown(body)
         title = meta.get("title", slug.replace("-", " ").title())
-        canonical = f"{SITE_URL}{url}"
+        canonical = f"{CANONICAL_SITE_URL}{url}"
         breadcrumb = breadcrumb_json_list([
-            ("Home", SITE_URL),
-            ("Poems", f"{SITE_URL}/getem"),
+            ("Home", CANONICAL_SITE_URL),
+            ("Poems", f"{CANONICAL_SITE_URL}/getem"),
             (title, canonical),
         ])
         html = render_template(
@@ -787,10 +790,10 @@ def build_misbak():
             meaning_html = f'<div class="misbak-separator"></div><p class="misbak-tirgum">ትርጉም</p><div class="misbak-meaning">{meaning_lines}</div>'
         source_html = f'<p class="misbak-source">{_misbak_source_with_western_superscript(misbak_content["source"])}</p>' if misbak_content["source"] else ""
         title = meta.get("title", slug.replace("-", " ").title())
-        canonical = f"{SITE_URL}{url}"
+        canonical = f"{CANONICAL_SITE_URL}{url}"
         breadcrumb = breadcrumb_json_list([
-            ("Home", SITE_URL),
-            ("ምስባክ", f"{SITE_URL}/misbak"),
+            ("Home", CANONICAL_SITE_URL),
+            ("ምስባክ", f"{CANONICAL_SITE_URL}/misbak"),
             (title, canonical),
         ])
         html = render_template(
@@ -864,9 +867,9 @@ def build_himamat():
     title = "ህማማት"
     subtitle = "ዕለተ ዐርብ ስቅለት – በኢትዮጵያ ኦርቶዶክስ ተዋህዶ ቤተ ክርስቲያን በእሑድ ከመዓልት በፊት በዓለ ስቅለት የሚከበር"
     url = "/himamat"
-    canonical = f"{SITE_URL}{url}"
+    canonical = f"{CANONICAL_SITE_URL}{url}"
     breadcrumb = breadcrumb_json_list([
-        ("Home", SITE_URL),
+        ("Home", CANONICAL_SITE_URL),
         ("ህማማት", canonical),
     ])
     html = render_template(
@@ -956,10 +959,10 @@ def build_geez():
           </figure>'''
         
         title = meta.get("title", slug.replace("-", " ").title())
-        canonical = f"{SITE_URL}{url}"
+        canonical = f"{CANONICAL_SITE_URL}{url}"
         breadcrumb = breadcrumb_json_list([
-            ("Home", SITE_URL),
-            ("Ge'ez", f"{SITE_URL}/geez"),
+            ("Home", CANONICAL_SITE_URL),
+            ("Ge'ez", f"{CANONICAL_SITE_URL}/geez"),
             (title, canonical),
         ])
         html = render_template(
@@ -1031,10 +1034,10 @@ def build_cs():
         content_html = render_markdown(body)
         
         title = meta.get("title", slug.replace("-", " ").title())
-        canonical = f"{SITE_URL}{url}"
+        canonical = f"{CANONICAL_SITE_URL}{url}"
         breadcrumb = breadcrumb_json_list([
-            ("Home", SITE_URL),
-            ("CS", f"{SITE_URL}/cs"),
+            ("Home", CANONICAL_SITE_URL),
+            ("CS", f"{CANONICAL_SITE_URL}/cs"),
             (title, canonical),
         ])
         html = render_template(
@@ -1128,7 +1131,7 @@ def build_works_index(works: list[dict], section: str, config: dict):
         og_description=config["og_description"],
         og_image=f"{SITE_URL}/assets/og-{section}.png",
         og_image_alt=config.get("og_image_alt", f"{config['title']} - Esubalew Chekol"),
-        canonical_url=f"{SITE_URL}/{section}",
+        canonical_url=f"{CANONICAL_SITE_URL}/{section}",
         content=list_html,
     )
     
@@ -1158,7 +1161,7 @@ def build_404():
         og_image=f"{SITE_URL}/assets/og-404.png",
         og_image_alt="404 - Esubalew Chekol",
         og_type="website",
-        canonical_url=SITE_URL,
+        canonical_url=CANONICAL_SITE_URL,
         content=content_html,
     )
     
@@ -1245,36 +1248,36 @@ def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], gee
     today = datetime.now().strftime("%Y-%m-%d")
     # (loc, priority, lastmod, changefreq)
     entries = [
-        (SITE_URL, "1.0", today, "weekly"),
-        (f"{SITE_URL}/projects", "0.8", today, "monthly"),
-        (f"{SITE_URL}/blog", "0.9", today, "weekly"),
-        (f"{SITE_URL}/resume", "0.7", today, "monthly"),
-        (f"{SITE_URL}/links", "0.6", today, "monthly"),
+        (CANONICAL_SITE_URL, "1.0", today, "weekly"),
+        (f"{CANONICAL_SITE_URL}/projects", "0.8", today, "monthly"),
+        (f"{CANONICAL_SITE_URL}/blog", "0.9", today, "weekly"),
+        (f"{CANONICAL_SITE_URL}/resume", "0.7", today, "monthly"),
+        (f"{CANONICAL_SITE_URL}/links", "0.6", today, "monthly"),
     ]
     if wegs:
-        entries.append((f"{SITE_URL}/wegoch", "0.7", today, "monthly"))
+        entries.append((f"{CANONICAL_SITE_URL}/wegoch", "0.7", today, "monthly"))
     if poems:
-        entries.append((f"{SITE_URL}/getem", "0.7", today, "monthly"))
+        entries.append((f"{CANONICAL_SITE_URL}/getem", "0.7", today, "monthly"))
     if geez_pages:
-        entries.append((f"{SITE_URL}/geez", "0.8", today, "monthly"))
+        entries.append((f"{CANONICAL_SITE_URL}/geez", "0.8", today, "monthly"))
     if misbak_pages:
-        entries.append((f"{SITE_URL}/misbak", "0.8", today, "monthly"))
+        entries.append((f"{CANONICAL_SITE_URL}/misbak", "0.8", today, "monthly"))
     if himamat_built:
-        entries.append((f"{SITE_URL}/himamat", "0.7", today, "yearly"))
+        entries.append((f"{CANONICAL_SITE_URL}/himamat", "0.7", today, "yearly"))
     if cs_articles:
-        entries.append((f"{SITE_URL}/cs", "0.8", today, "monthly"))
+        entries.append((f"{CANONICAL_SITE_URL}/cs", "0.8", today, "monthly"))
     for post in posts:
-        entries.append((f"{SITE_URL}{post['url']}", "0.6", post["date_str"], "yearly"))
+        entries.append((f"{CANONICAL_SITE_URL}{post['url']}", "0.6", post["date_str"], "yearly"))
     for weg in wegs:
-        entries.append((f"{SITE_URL}{weg['url']}", "0.6", weg["date"].strftime("%Y-%m-%d"), "yearly"))
+        entries.append((f"{CANONICAL_SITE_URL}{weg['url']}", "0.6", weg["date"].strftime("%Y-%m-%d"), "yearly"))
     for poem in poems:
-        entries.append((f"{SITE_URL}{poem['url']}", "0.6", poem["date"].strftime("%Y-%m-%d"), "yearly"))
+        entries.append((f"{CANONICAL_SITE_URL}{poem['url']}", "0.6", poem["date"].strftime("%Y-%m-%d"), "yearly"))
     for geez in geez_pages:
-        entries.append((f"{SITE_URL}{geez['url']}", "0.8", today, "yearly"))
+        entries.append((f"{CANONICAL_SITE_URL}{geez['url']}", "0.8", today, "yearly"))
     for misbak in misbak_pages:
-        entries.append((f"{SITE_URL}{misbak['url']}", "0.8", today, "yearly"))
+        entries.append((f"{CANONICAL_SITE_URL}{misbak['url']}", "0.8", today, "yearly"))
     for article in cs_articles:
-        entries.append((f"{SITE_URL}{article['url']}", "0.7", article["date"].strftime("%Y-%m-%d"), "yearly"))
+        entries.append((f"{CANONICAL_SITE_URL}{article['url']}", "0.7", article["date"].strftime("%Y-%m-%d"), "yearly"))
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n'
     sitemap += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     for loc, priority, lastmod, changefreq in entries:
@@ -1306,7 +1309,8 @@ def generate_og_images():
 def main():
     """Build the site."""
     print("\nBuilding site...\n")
-    
+    if SITE_URL != "https://esubalew.dev":
+        print(f"  SITE_URL = {SITE_URL} (assets) | CANONICAL_SITE_URL = {CANONICAL_SITE_URL} (SEO)\n")
     # Try to generate OG images first
     generate_og_images()
     print()
