@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="am">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{title_tag}}</title>
+    <meta name="description" content="{{description}}" />
+    <meta name="author" content="Esubalew Chekol" />
+    <meta name="keywords" content="{{keywords}}" />
+    <meta name="language" content="am" />
+    <meta name="robots" content="index, follow" />
+
+    <meta property="og:title" content="{{og_title}}" />
+    <meta property="og:description" content="{{og_description}}" />
+    <meta property="og:image" content="{{og_image}}" />
+    <meta property="og:url" content="{{canonical_url}}" />
+    <meta property="og:site_name" content="Esubalew Chekol - ህማማት" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@esubaalew" />
+
+    <script type="application/ld+json">
+    {{breadcrumb_json}}
+    </script>
+
+    <link rel="icon" type="image/png" href="/assets/favicon.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/css/fonts.css" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="canonical" href="{{canonical_url}}" />
+
+    <style>
+      .himamat-content { padding: 2rem 1.5rem 4rem; max-width: 900px; margin: 0 auto; }
+      .himamat-title { font-family: var(--font-tesfa), var(--font-ethiopic); font-size: clamp(1.8rem, 5vw, 2.5rem); color: var(--color-text); margin-bottom: 0.5rem; text-align: center; }
+      .himamat-subtitle { font-size: 1rem; color: var(--color-text-tertiary); text-align: center; margin-bottom: 2rem; }
+      .himamat-body { font-family: var(--font-addis), var(--font-ethiopic), serif; font-size: clamp(1rem, 2.5vw, 1.2rem); line-height: 1.8; color: var(--color-text); white-space: pre-wrap; word-wrap: break-word; background: var(--color-bg-elevated); border: 1px solid var(--color-border); border-radius: 12px; padding: 2rem; }
+      .himamat-credit { margin-top: 1.5rem; font-size: 0.85rem; color: var(--color-text-tertiary); text-align: center; }
+      .himamat-credit a { color: var(--color-text-tertiary); text-decoration: underline; }
+      .himamat-credit a:hover { color: var(--color-text-secondary); }
+      .himamat-back { display: inline-block; margin-top: 2rem; font-size: 0.9rem; color: var(--color-text-tertiary); text-decoration: none; padding: 0.5rem 1rem; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 20px; }
+      .himamat-back:hover { opacity: 0.9; color: var(--color-text-secondary); }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="header-left">
+          <a href="/" class="site-name">Esubalew Chekol</a>
+        </div>
+        <nav>
+          <a href="/projects">Projects</a>
+          <a href="/blog">Blog</a>
+          <a href="/resume">Resume</a>
+          <a href="/links">Links</a>
+        </nav>
+      </header>
+
+      <main class="himamat-content">
+        <h1 class="himamat-title">{{title}}</h1>
+        <p class="himamat-subtitle">{{subtitle}}</p>
+        <div class="himamat-body">{{body_text}}</div>
+        <p class="himamat-credit">ምንጭ / Source: <a href="https://mytewahdo.org/" target="_blank" rel="noopener">mytewahdo.org</a> — ተንሸራታች ትዕይንት (Slideshows) በቤተ ክርስቲያን ውስጥ በቅዳሴ ተሰጥኦ ፣ በኪዳን ጸሎት ፣ በማኅሌት ጊዜ የሚሰሙትን ድምፆች በጽሑፍ ለምእመናን ማሳያ።</p>
+        <a href="/" class="himamat-back">← Home</a>
+      </main>
+
+      <footer>
+        <div class="footer-left">
+          <span>Esubalew Chekol</span>
+          <span class="separator">·</span>
+          <span>Addis Ababa, Ethiopia</span>
+        </div>
+        <div class="footer-right">
+          <a href="https://github.com/Esubaalew" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://x.com/esubaalew" target="_blank" rel="noopener">X</a>
+          <a href="https://t.me/esubbalew" target="_blank" rel="noopener">Telegram</a>
+          <a href="https://linkedin.com/in/esubaalew" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="mailto:hi@esubalew.et">Email</a>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

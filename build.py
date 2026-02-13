@@ -756,13 +756,13 @@ def build_misbak():
     output_base = OUTPUT / "misbak"
     output_base.mkdir(exist_ok=True)
     works = []
-    # Order follows mytewahdo PDF numbering: habu-1.pdf, habu-2.pdf, ... habu-102.pdf, habu-122
+
     md_files = sorted(misbak_dir.glob("*.md"))
     for md_file in md_files:
         content = md_file.read_text(encoding="utf-8")
         meta, body = parse_frontmatter(content)
         misbak_content = parse_misbak_content(body)
-        # Slug: prefer frontmatter "slug" (romanized descriptive + -habu-N); else from filename
+        
         slug = meta.get("slug")
         if not slug:
             stem = md_file.stem
@@ -821,6 +821,69 @@ def build_misbak():
     if works:
         print(f"✓ Built {len(works)} Misbak pages")
     return works
+
+
+def parse_himamat_content(raw: str) -> str:
+    """Clean Himamat body: strip footer, remove page numbers, append closing lines."""
+    # Remove mytewahdo.org URL from top (often on its own line after leading content)
+    raw = raw.replace("https://www.mytewahdo.org", "").replace("http://www.mytewahdo.org", "")
+    # Remove footer: from "ይህ የዕለተ ዓርብ የስቅለት" to end
+    footer_marker = "ይህ የዕለተ ዓርብ የስቅለት"
+    if footer_marker in raw:
+        raw = raw.split(footer_marker)[0]
+    raw = raw.rstrip()
+    # Append closing lines (before the footer we removed)
+    closing = "\n\nንሴብሖ ንሴብሖ  ለእግዚያብሔር \nስቡሓ ዘተሰቡሐ ስቡሓ ዘተሰቡሐ  ። "
+    raw = raw + closing
+    # Process line by line: drop standalone page-number lines, strip trailing page numbers
+    lines = raw.split("\n")
+    out = []
+    for line in lines:
+        line = line.replace("\x0c", "").replace("\r", "")  # PDF form feed / CR
+        # Drop lines that are only whitespace and/or digits (page numbers)
+        if re.match(r"^[\s\d]+$", line):
+            continue
+        # Strip trailing page number (spaces + digits at end of line)
+        line = re.sub(r"\s+\d+$", "", line)
+        out.append(line)
+    return "\n".join(out)
+
+
+def build_himamat():
+    """Build single Himamat (ህማማት) page – ዕለተ ዐርብ ስቅለት (Friday Siklet before Ethiopian Easter)."""
+    body_file = CONTENT / "himamat" / "body.txt"
+    if not body_file.exists():
+        return False
+    template = read_template("himamat.html")
+    output_dir = OUTPUT / "himamat"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    raw_text = body_file.read_text(encoding="utf-8")
+    body_text = parse_himamat_content(raw_text)
+    title = "ህማማት"
+    subtitle = "ዕለተ ዐርብ ስቅለት – በኢትዮጵያ ኦርቶዶክስ ተዋህዶ ቤተ ክርስቲያን በእሑድ ከመዓልት በፊት በዓለ ስቅለት የሚከበር"
+    url = "/himamat"
+    canonical = f"{SITE_URL}{url}"
+    breadcrumb = breadcrumb_json_list([
+        ("Home", SITE_URL),
+        ("ህማማት", canonical),
+    ])
+    html = render_template(
+        template,
+        title=title,
+        title_tag=f"{title} - ዕለተ ዐርብ ስቅለት | Esubalew Chekol",
+        subtitle=subtitle,
+        description="ህማማት – ዕለተ ዐርብ ስቅለት (Friday Siklet) liturgy in Ge'ez and Amharic, Ethiopian Orthodox Tewahedo Church.",
+        keywords="ህማማት, ዕለተ ዐርብ ስቅለት, Siklet, Ethiopian Easter, Ehud, EOTC, liturgy",
+        og_title=f"{title} - ዕለተ ዐርብ ስቅለት",
+        og_description=subtitle,
+        og_image=f"{SITE_URL}/assets/og-image.png",
+        canonical_url=canonical,
+        body_text=body_text,
+        breadcrumb_json=breadcrumb,
+    )
+    (output_dir / "index.html").write_text(html, encoding="utf-8")
+    print("✓ Built Himamat page")
+    return True
 
 
 def build_geez():
@@ -1175,7 +1238,7 @@ def copy_static():
         print("✓ Copied geez images")
 
 
-def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], geez_pages: list[dict], misbak_pages: list[dict], cs_articles: list[dict]):
+def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], geez_pages: list[dict], misbak_pages: list[dict], cs_articles: list[dict], himamat_built: bool = False):
     """Generate sitemap.xml with lastmod and changefreq for SEO."""
     today = datetime.now().strftime("%Y-%m-%d")
     # (loc, priority, lastmod, changefreq)
@@ -1194,6 +1257,8 @@ def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], gee
         entries.append((f"{SITE_URL}/geez", "0.8", today, "monthly"))
     if misbak_pages:
         entries.append((f"{SITE_URL}/misbak", "0.8", today, "monthly"))
+    if himamat_built:
+        entries.append((f"{SITE_URL}/himamat", "0.7", today, "yearly"))
     if cs_articles:
         entries.append((f"{SITE_URL}/cs", "0.8", today, "monthly"))
     for post in posts:
@@ -1264,6 +1329,7 @@ def main():
     poems = build_getem()
     geez_pages = build_geez()
     misbak_pages = build_misbak()
+    himamat_built = build_himamat()
     cs_articles = build_cs()
     
     # Build index pages for works sections
@@ -1337,7 +1403,7 @@ def main():
     copy_static()
     
     # Generate sitemap
-    generate_sitemap(posts, wegs, poems, geez_pages, misbak_pages, cs_articles)
+    generate_sitemap(posts, wegs, poems, geez_pages, misbak_pages, cs_articles, himamat_built)
     
     print("\nSite built successfully!")
     print(f"   Output: {OUTPUT}\n")
