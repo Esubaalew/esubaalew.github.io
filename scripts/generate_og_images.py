@@ -202,8 +202,39 @@ def convert_svg_to_png(svg_path: Path, png_path: Path, width: int = None, height
             return False
 
 
+def _generate_favicon_png_pillow() -> bool:
+    """Generate favicon PNGs using Pillow + project TTFs so እ renders correctly. Returns True if done."""
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:
+        return False
+    # Use project TTFs (Ethiopic has እ)
+    font_path = ETHIOPIC_FONT_BOLD_PATH if ETHIOPIC_FONT_BOLD_PATH.exists() else ETHIOPIC_FONT_PATH
+    if not font_path.exists():
+        return False
+    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+    char = "እ"
+    bg = (10, 10, 10)  # #0a0a0a
+    fg = (255, 255, 255)
+    for size, out_name in [(32, "favicon.png"), (180, "apple-touch-icon.png")]:
+        img = Image.new("RGB", (size, size), bg)
+        draw = ImageDraw.Draw(img)
+        font_size = max(12, int(size * 0.65))
+        font = ImageFont.truetype(str(font_path), font_size)
+        # Get bbox to center the glyph
+        bbox = draw.textbbox((0, 0), char, font=font)
+        tw = bbox[2] - bbox[0]
+        th = bbox[3] - bbox[1]
+        x = (size - tw) // 2
+        y = (size - th) // 2 - bbox[1]
+        draw.text((x, y), char, font=font, fill=fg)
+        img.save(ASSETS_DIR / out_name, "PNG")
+        print(f"Generated {out_name} (Pillow + {font_path.name})")
+    return True
+
+
 def favicon_svg_with_embedded_font() -> str:
-    """SVG for favicon (እ) with embedded Ethiopic font so PNG conversion works without system fonts."""
+    """SVG for favicon (እ) with embedded Ethiopic font; used only if Pillow not available."""
     font_path = ETHIOPIC_FONT_PATH if ETHIOPIC_FONT_PATH.exists() else ETHIOPIC_FONT_BOLD_PATH
     font_base64 = get_embedded_font(font_path) if font_path.exists() else ""
     font_style = ""
@@ -228,7 +259,10 @@ def favicon_svg_with_embedded_font() -> str:
 
 
 def generate_favicon_png():
-    """Generate favicon.png and apple-touch-icon.png with እ using embedded font so it renders on all hosts."""
+    """Generate favicon.png and apple-touch-icon.png with እ using project TTFs (Pillow) or SVG fallback."""
+    if _generate_favicon_png_pillow():
+        print("✓ Favicon PNGs (እ) generated")
+        return
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     svg_content = favicon_svg_with_embedded_font()
     svg_path = ASSETS_DIR / "_favicon_embed.svg"
@@ -237,7 +271,7 @@ def generate_favicon_png():
         ok32 = convert_svg_to_png(svg_path, ASSETS_DIR / "favicon.png", width=32, height=32)
         ok180 = convert_svg_to_png(svg_path, ASSETS_DIR / "apple-touch-icon.png", width=180, height=180)
         if ok32 or ok180:
-            print("✓ Favicon PNGs (እ) generated")
+            print("✓ Favicon PNGs (እ) generated (SVG fallback)")
     finally:
         if svg_path.exists():
             svg_path.unlink()
