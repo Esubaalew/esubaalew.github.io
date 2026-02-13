@@ -1,5 +1,5 @@
 ---
-title: በአፋኒ አንትሙ ወበውሳጤኒ አንትሙ በገዳምኒ አንትሙ ብርሃኑ ለአለም
+title: በአፋኒ አንትሙ ወበውሳጤኒ አንትሙ
 title_transliterated: Be'afani Antemu Webewusateni Antemu Begedamni Antemu Berhanu Le'alem
 description: በአፋኒ አንትሙ ወበውሳጤኒ አንትሙ በገዳምኒ አንትሙ ብርሃኑ ለአለም። ወጽአ እምድረ ካራን ወቦአ ብሔረ ከነዓን፤ ተአመነ አብርሃም በእግዚአብሔር። አመ ፯ ለሐምሌ ሥላሴ - Ethiopian Ge'ez qine for Trinity (Selassie), 7 Hamle.
 keywords: በአፋኒ አንትሙ, ብርሃኑ ለአለም, ወጽአ እምድረ ካራን, ተአመነ አብርሃም, ሐምሌ, ሥላሴ, Hamle 7, Trinity, Ge'ez, ግእዝ, Ethiopian Orthodox, qine

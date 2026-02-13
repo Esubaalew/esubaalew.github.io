@@ -1,6 +1,6 @@
 ---
-title: አብርሐም ወሰዶ ለይስሐቅ ወልዶ ከመ ይሶ
-title_transliterated: Abrahem Wesedo Leyeshaq Weldo Keme Yiso
+title: አብርሐም ወሰዶ ለይስሐቅ ወልዶ
+title_transliterated: Abrahem Wesedo Leyeshaq Weldo
 description: አብርሐም ወሰዶ ለይስሐቅ ወልዶ ከመ ይሶ፤ አዉረደ ሎቱ ቤዛሁ በግአ ቤዛሁ በግ - Abraham took Isaac his son to offer him; he laid for him the wood of the sacrifice. Ethiopian Ge'ez qine.
 keywords: አብርሐም, ይስሐቅ, ወልዶ, ቤዛሁ በግ, Abraham, Isaac, Ge'ez, ግእዝ, Ethiopian Orthodox, qine
 og:title: አብርሐም ወሰዶ ለይስሐቅ ወልዶ - ግእዝ ቅኔ
