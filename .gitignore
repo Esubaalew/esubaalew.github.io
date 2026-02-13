@@ -26,3 +26,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Downloaded PDFs (re-run scripts/fill_misbak_from_pdf.py to re-fetch)
+tmp_misbak_pdfs/

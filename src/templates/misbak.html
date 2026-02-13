@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="am">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{title_tag}}</title>
+    <meta name="description" content="{{description}}" />
+    <meta name="author" content="Esubalew Chekol" />
+    <meta name="keywords" content="{{keywords}}, ምስባክ, Misbak, መዝሙረ ዳዊት, Ethiopian Orthodox" />
+    <meta name="language" content="am" />
+    <meta name="robots" content="index, follow" />
+    <meta name="googlebot" content="index, follow" />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="{{og_title}}" />
+    <meta property="og:description" content="{{og_description}}" />
+    <meta property="og:image" content="{{og_image}}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="{{og_image_alt}}" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="{{canonical_url}}" />
+    <meta property="og:site_name" content="Esubalew Chekol - ምስባክ" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@esubaalew" />
+    <meta name="twitter:creator" content="@esubaalew" />
+
+    <script type="application/ld+json">
+    {{breadcrumb_json}}
+    </script>
+
+    <!-- BreadcrumbList -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://esubalew.dev" },
+          { "@type": "ListItem", "position": 2, "name": "ምስባክ", "item": "https://esubalew.dev/misbak" },
+          { "@type": "ListItem", "position": 3, "name": "{{title}}", "item": "{{canonical_url}}" }
+        ]
+      }
+    </script>
+
+    <link rel="icon" type="image/png" href="/assets/favicon.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/css/fonts.css" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="canonical" href="{{canonical_url}}" />
+
+    <style>
+      .misbak-content { min-height: 70vh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 4rem 2rem; text-align: center; }
+      .misbak-container { background: var(--color-bg-elevated); border: 1px solid var(--color-border); border-radius: 12px; padding: 3rem 2.5rem; margin: 2rem 0; max-width: 800px; }
+      .misbak-title { font-family: var(--font-tesfa), var(--font-ethiopic); font-size: clamp(1.8rem, 5vw, 2.8rem); color: var(--color-text); margin-bottom: 1.5rem; text-align: center; }
+      .misbak-source { font-family: var(--font-addis), var(--font-body); font-size: 1rem; color: var(--color-text-tertiary); margin-bottom: 2rem; }
+      .misbak-num-wrap { display: inline; white-space: nowrap; margin: 0 0.15em; }
+      .misbak-western-num { font-size: 0.7em; font-weight: 600; vertical-align: super; line-height: 0; opacity: 0.9; }
+      .misbak-primary { font-family: var(--font-ethiopic), serif; font-size: clamp(1.5rem, 4vw, 2.2rem); line-height: 2.2; color: var(--color-text); text-align: center; }
+      .misbak-primary .line { display: block; margin-bottom: 0.5rem; }
+      .misbak-separator { margin: 2rem auto; width: 60px; height: 1px; background: var(--color-border); }
+      .misbak-tirgum { font-family: var(--font-addis); font-size: 1.1rem; color: var(--color-text-secondary); margin-bottom: 1rem; text-decoration: underline; }
+      .misbak-meaning { font-family: var(--font-desta), var(--font-body); font-size: clamp(1rem, 2.5vw, 1.3rem); line-height: 2; color: var(--color-text-secondary); text-align: center; }
+      .misbak-meaning .line { display: block; margin-bottom: 0.3rem; }
+      .misbak-back { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%); font-size: 0.85rem; color: var(--color-text-tertiary); text-decoration: none; padding: 0.5rem 1rem; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 20px; opacity: 0.8; }
+      .misbak-back:hover { opacity: 1; color: var(--color-text-secondary); }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="header-left">
+          <a href="/" class="site-name">Esubalew Chekol</a>
+        </div>
+        <nav>
+          <a href="/projects">Projects</a>
+          <a href="/blog">Blog</a>
+          <a href="/resume">Resume</a>
+          <a href="/links">Links</a>
+        </nav>
+      </header>
+
+      <main class="misbak-content">
+        <h1 class="misbak-title">{{title}}</h1>
+        <div class="misbak-container">
+          {{source_section}}
+          <div class="misbak-primary">{{geez_text}}</div>
+          {{meaning_section}}
+        </div>
+      </main>
+
+      <a href="/misbak" class="misbak-back">← ምስባክ</a>
+
+      <footer>
+        <div class="footer-left">
+          <span>Esubalew Chekol</span>
+          <span class="separator">·</span>
+          <span>Addis Ababa, Ethiopia</span>
+        </div>
+        <div class="footer-right">
+          <a href="https://github.com/Esubaalew" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://x.com/esubaalew" target="_blank" rel="noopener">X</a>
+          <a href="https://t.me/esubbalew" target="_blank" rel="noopener">Telegram</a>
+          <a href="https://linkedin.com/in/esubaalew" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="mailto:hi@esubalew.et">Email</a>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

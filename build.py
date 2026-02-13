@@ -661,6 +661,168 @@ def parse_geez_content(content: str) -> dict:
     return result
 
 
+# Ge'ez (Ethiopic) numeral code points → integer value (for Western superscript alongside)
+_GEZ_NUM_1_9 = {0x1369 + i: i + 1 for i in range(9)}   # ፩-፱ → 1-9
+_GEZ_NUM_10_90 = {0x1372 + i: (i + 1) * 10 for i in range(9)}  # ፲-፺ → 10-90
+_GEZ_NUM_100 = {0x137B: 100}   # ፻
+_GEZ_NUM_10000 = {0x137C: 10000}  # ፼
+_GEZ_NUM_MAP = {**_GEZ_NUM_1_9, **_GEZ_NUM_10_90, **_GEZ_NUM_100, **_GEZ_NUM_10000}
+
+
+def _geez_num_string_to_int(s: str) -> int | None:
+    """Parse a string of Ge'ez numerals to an integer (e.g. ፷፯ → 67)."""
+    if not s:
+        return None
+    total = 0
+    current = 0
+    for c in s:
+        v = _GEZ_NUM_MAP.get(ord(c))
+        if v is None:
+            return None
+        if v >= 100:
+            current = (current or 1) * v
+            if v == 10000:
+                total += current
+                current = 0
+        else:
+            current += v
+    return total + current if current is not None else total
+
+
+def _misbak_source_with_western_superscript(source_text: str) -> str:
+    """Wrap Ge'ez numeral runs with Western (Arabic) equivalent as superscript for readability."""
+    if not source_text:
+        return ""
+    result = []
+    i = 0
+    while i < len(source_text):
+        c = source_text[i]
+        if ord(c) in _GEZ_NUM_MAP:
+            run = []
+            while i < len(source_text) and ord(source_text[i]) in _GEZ_NUM_MAP:
+                run.append(source_text[i])
+                i += 1
+            geez_run = "".join(run)
+            western = _geez_num_string_to_int(geez_run)
+            if western is not None:
+                result.append(
+                    f'<span class="misbak-num-wrap">'
+                    f'<sup class="misbak-western-num" aria-label="{western}">{western}</sup>'
+                    f'{html_lib.escape(geez_run)}</span>'
+                )
+            else:
+                result.append(html_lib.escape(geez_run))
+            continue
+        result.append(html_lib.escape(c))
+        i += 1
+    return "".join(result)
+
+
+def parse_misbak_content(content: str) -> dict:
+    """Parse Misbak content sections (source:, geez:, meaning:)."""
+    result = {"source": "", "geez": "", "meaning": ""}
+    current_section = None
+    for line in content.split("\n"):
+        line_stripped = line.strip()
+        if line_stripped.startswith("source:"):
+            current_section = "source"
+            after = line_stripped[7:].strip()
+            if after:
+                result["source"] = after
+        elif line_stripped.startswith("geez:"):
+            current_section = "geez"
+            after = line_stripped[5:].strip()
+            if after:
+                result["geez"] = after
+        elif line_stripped.startswith("meaning:"):
+            current_section = "meaning"
+            after = line_stripped[8:].strip()
+            if after:
+                result["meaning"] = after
+        elif current_section and line_stripped:
+            if result[current_section]:
+                result[current_section] += "\n" + line_stripped
+            else:
+                result[current_section] = line_stripped
+    return result
+
+
+def build_misbak():
+    """Build all Misbak (ምስባክ) pages from mytewahdo-style list."""
+    misbak_dir = CONTENT / "misbak"
+    if not misbak_dir.exists():
+        return []
+    template = read_template("misbak.html")
+    output_base = OUTPUT / "misbak"
+    output_base.mkdir(exist_ok=True)
+    works = []
+    # Order follows mytewahdo PDF numbering: habu-1.pdf, habu-2.pdf, ... habu-102.pdf, habu-122
+    md_files = sorted(misbak_dir.glob("*.md"))
+    for md_file in md_files:
+        content = md_file.read_text(encoding="utf-8")
+        meta, body = parse_frontmatter(content)
+        misbak_content = parse_misbak_content(body)
+        # Slug: prefer frontmatter "slug" (romanized descriptive + -habu-N); else from filename
+        slug = meta.get("slug")
+        if not slug:
+            stem = md_file.stem
+            if stem and stem[0].isdigit():
+                parts = stem.split("-", 1)
+                slug = parts[1] if len(parts) > 1 else stem
+            else:
+                slug = stem
+        url = f"/misbak/{slug}"
+        geez_text_html = ""
+        for line in misbak_content["geez"].split("\n"):
+            if line.strip():
+                geez_text_html += f'<span class="line">{line.strip()}</span>\n'
+        meaning_html = ""
+        if misbak_content["meaning"]:
+            meaning_lines = "".join(
+                f'<span class="line">{line.strip()}</span>\n'
+                for line in misbak_content["meaning"].split("\n") if line.strip()
+            )
+            meaning_html = f'<div class="misbak-separator"></div><p class="misbak-tirgum">ትርጉም</p><div class="misbak-meaning">{meaning_lines}</div>'
+        source_html = f'<p class="misbak-source">{_misbak_source_with_western_superscript(misbak_content["source"])}</p>' if misbak_content["source"] else ""
+        title = meta.get("title", slug.replace("-", " ").title())
+        canonical = f"{SITE_URL}{url}"
+        breadcrumb = breadcrumb_json_list([
+            ("Home", SITE_URL),
+            ("ምስባክ", f"{SITE_URL}/misbak"),
+            (title, canonical),
+        ])
+        html = render_template(
+            template,
+            title=title,
+            title_tag=title_for_tag(title, " - ምስባክ | Esubalew Chekol"),
+            title_transliterated=meta.get("title_transliterated", ""),
+            description=meta.get("description", ""),
+            keywords=meta.get("keywords", ""),
+            og_title=meta.get("og:title", meta.get("title", "")),
+            og_description=meta.get("og:description", meta.get("description", "")),
+            og_image=f"{SITE_URL}{meta.get('og:image', '/assets/og-image.png')}",
+            og_image_alt=meta.get("og:image:alt", f"{title} - ምስባክ | Esubalew Chekol"),
+            canonical_url=canonical,
+            source_section=source_html,
+            geez_text=geez_text_html,
+            meaning_section=meaning_html,
+            breadcrumb_json=breadcrumb,
+        )
+        work_dir = output_base / slug
+        work_dir.mkdir(exist_ok=True)
+        (work_dir / "index.html").write_text(html, encoding="utf-8")
+        works.append({
+            "title": title,
+            "title_transliterated": meta.get("title_transliterated", ""),
+            "url": url,
+            "slug": slug,
+            "type": "misbak",
+        })
+    if works:
+        print(f"✓ Built {len(works)} Misbak pages")
+    return works
+
+
 def build_geez():
     """Build all Ge'ez qine pages (hidden SEO pages)."""
     geez_dir = CONTENT / "geez"
@@ -1013,7 +1175,7 @@ def copy_static():
         print("✓ Copied geez images")
 
 
-def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], geez_pages: list[dict], cs_articles: list[dict]):
+def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], geez_pages: list[dict], misbak_pages: list[dict], cs_articles: list[dict]):
     """Generate sitemap.xml with lastmod and changefreq for SEO."""
     today = datetime.now().strftime("%Y-%m-%d")
     # (loc, priority, lastmod, changefreq)
@@ -1030,6 +1192,8 @@ def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], gee
         entries.append((f"{SITE_URL}/getem", "0.7", today, "monthly"))
     if geez_pages:
         entries.append((f"{SITE_URL}/geez", "0.8", today, "monthly"))
+    if misbak_pages:
+        entries.append((f"{SITE_URL}/misbak", "0.8", today, "monthly"))
     if cs_articles:
         entries.append((f"{SITE_URL}/cs", "0.8", today, "monthly"))
     for post in posts:
@@ -1040,6 +1204,8 @@ def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], gee
         entries.append((f"{SITE_URL}{poem['url']}", "0.6", poem["date"].strftime("%Y-%m-%d"), "yearly"))
     for geez in geez_pages:
         entries.append((f"{SITE_URL}{geez['url']}", "0.8", today, "yearly"))
+    for misbak in misbak_pages:
+        entries.append((f"{SITE_URL}{misbak['url']}", "0.8", today, "yearly"))
     for article in cs_articles:
         entries.append((f"{SITE_URL}{article['url']}", "0.7", article["date"].strftime("%Y-%m-%d"), "yearly"))
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -1097,6 +1263,7 @@ def main():
     wegs = build_wegoch()
     poems = build_getem()
     geez_pages = build_geez()
+    misbak_pages = build_misbak()
     cs_articles = build_cs()
     
     # Build index pages for works sections
@@ -1138,6 +1305,18 @@ def main():
         "count_label": "ቅኔዎች",
     })
     
+    build_works_index(misbak_pages, "misbak", {
+        "lang": "am",
+        "title": "ምስባክ - Misbak",
+        "title_ethiopic": "ምስባክ",
+        "subtitle": "Responsorial psalms (Misbak) in Ge'ez with Amharic translation",
+        "description": "Ethiopian Orthodox Tewahedo Church Misbak – responsorial psalms from the Psalms (መዝሙረ ዳዊት) in Ge'ez with Amharic translation.",
+        "keywords": "ምስባክ, Misbak, መዝሙረ ዳዊት, Psalms, Ethiopian Orthodox, Ge'ez, Amharic",
+        "og_title": "ምስባክ - Misbak",
+        "og_description": "Responsorial psalms in Ge'ez with Amharic translation",
+        "count_label": "ምስባኮች",
+    })
+    
     build_works_index(cs_articles, "cs", {
         "lang": "en",
         "title": "CS - Computer Science",
@@ -1158,7 +1337,7 @@ def main():
     copy_static()
     
     # Generate sitemap
-    generate_sitemap(posts, wegs, poems, geez_pages, cs_articles)
+    generate_sitemap(posts, wegs, poems, geez_pages, misbak_pages, cs_articles)
     
     print("\nSite built successfully!")
     print(f"   Output: {OUTPUT}\n")

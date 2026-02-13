@@ -14,6 +14,7 @@ BLOG_DIR = Path("docs/blog")
 WEGOCH_DIR = Path("src/content/wegoch")
 GETEM_DIR = Path("src/content/getem")
 GEEZ_DIR = Path("src/content/geez")
+MISBAK_DIR = Path("src/content/misbak")
 CS_DIR = Path("src/content/cs")
 ASSETS_DIR = Path("docs/assets")
 FONT_DIR = Path("docs/assets")
@@ -366,11 +367,14 @@ def main():
     print("\n📿 Processing Ge'ez...")
     geez_gen, geez_skip = process_works(GEEZ_DIR, "geez", force_regenerate=force)
     
+    print("\n📿 Processing Misbak...")
+    misbak_gen, misbak_skip = process_works(MISBAK_DIR, "misbak", force_regenerate=force)
+    
     print("\n💻 Processing CS articles...")
     cs_gen, cs_skip = process_works(CS_DIR, "cs", force_regenerate=force)
     
-    total_gen = blog_gen + weg_gen + poem_gen + geez_gen + cs_gen
-    total_skip = blog_skip + weg_skip + poem_skip + geez_skip + cs_skip
+    total_gen = blog_gen + weg_gen + poem_gen + geez_gen + misbak_gen + cs_gen
+    total_skip = blog_skip + weg_skip + poem_skip + geez_skip + misbak_skip + cs_skip
     
     print(f"\n📊 Summary: {total_gen} generated, {total_skip} skipped")
 
