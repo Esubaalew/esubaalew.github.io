@@ -116,6 +116,8 @@ def render_template(template: str, **kwargs) -> str:
         f'<meta name="google-site-verification" content="{GOOGLE_SITE_VERIFICATION}" />' if GOOGLE_SITE_VERIFICATION else "",
     )
     kwargs.setdefault("website_schema_script", "")
+    kwargs.setdefault("favicon_url", f"{SITE_URL}/assets/favicon.png")
+    kwargs.setdefault("apple_touch_icon_url", f"{SITE_URL}/assets/apple-touch-icon.png")
     result = template
     for key, value in kwargs.items():
         result = result.replace("{{" + key + "}}", str(value) if value else "")
@@ -876,7 +878,7 @@ def build_himamat():
         keywords="ህማማት, ዕለተ ዐርብ ስቅለት, Siklet, Ethiopian Easter, Ehud, EOTC, liturgy",
         og_title=f"{title} - ዕለተ ዐርብ ስቅለት",
         og_description=subtitle,
-        og_image=f"{SITE_URL}/assets/og-image.png",
+        og_image=f"{SITE_URL}/assets/og-himamat.png",
         canonical_url=canonical,
         body_text=body_text,
         breadcrumb_json=breadcrumb,

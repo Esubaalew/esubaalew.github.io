@@ -341,6 +341,25 @@ def update_og_image_in_md(md_file: Path, og_image_path: str):
         print(f"Updated {md_file.name} with new OG image")
 
 
+def ensure_section_og_image(section: str, title: str, force: bool = False) -> bool:
+    """Generate section index OG image (e.g. og-misbak.png) if missing. Used for list page preview."""
+    out_png = ASSETS_DIR / f"og-{section}.png"
+    if out_png.exists() and not force:
+        return False
+    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+    svg_content = generate_svg(title)
+    svg_path = ASSETS_DIR / f"_og-section-{section}.svg"
+    svg_path.write_text(svg_content, encoding="utf-8")
+    try:
+        ok = convert_svg_to_png(svg_path, out_png)
+        if ok:
+            print(f"Generated section OG: {out_png.name}")
+        return ok
+    finally:
+        if svg_path.exists():
+            svg_path.unlink()
+
+
 def main():
     """Main function to generate missing OG images."""
     import sys
@@ -372,6 +391,15 @@ def main():
     
     print("\n💻 Processing CS articles...")
     cs_gen, cs_skip = process_works(CS_DIR, "cs", force_regenerate=force)
+    
+    # Section index OG images (for list page previews: /misbak, /wegoch, etc.)
+    print("\n🖼️  Ensuring section index OG images...")
+    ensure_section_og_image("misbak", "ምስባክ – Misbak", force=force)
+    ensure_section_og_image("wegoch", "ወጎች – Wegs", force=force)
+    ensure_section_og_image("getem", "ግጥሞች – Poems", force=force)
+    ensure_section_og_image("geez", "ግእዝ – Ge'ez", force=force)
+    ensure_section_og_image("cs", "CS – Computer Science", force=force)
+    ensure_section_og_image("himamat", "ህማማት – ዕለተ ዐርብ ስቅለት", force=force)
     
     total_gen = blog_gen + weg_gen + poem_gen + geez_gen + misbak_gen + cs_gen
     total_skip = blog_skip + weg_skip + poem_skip + geez_skip + misbak_skip + cs_skip
