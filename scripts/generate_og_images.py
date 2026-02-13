@@ -201,14 +201,45 @@ def convert_svg_to_png(svg_path: Path, png_path: Path, width: int = None, height
             return False
 
 
+def favicon_svg_with_embedded_font() -> str:
+    """SVG for favicon (እ) with embedded Ethiopic font so PNG conversion works without system fonts."""
+    font_path = ETHIOPIC_FONT_PATH if ETHIOPIC_FONT_PATH.exists() else ETHIOPIC_FONT_BOLD_PATH
+    font_base64 = get_embedded_font(font_path) if font_path.exists() else ""
+    font_style = ""
+    if font_base64:
+        font_style = f'''
+  <defs>
+    <style type="text/css">
+      @font-face {{
+        font-family: 'FaviconEthiopic';
+        src: url('data:font/truetype;charset=utf-8;base64,{font_base64}') format('truetype');
+        font-weight: normal;
+        font-style: normal;
+      }}
+    </style>
+  </defs>'''
+    font_family = "FaviconEthiopic, sans-serif" if font_base64 else "sans-serif"
+    return f'''<svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+{font_style}
+  <rect width="32" height="32" rx="6" fill="#0a0a0a"/>
+  <text x="16" y="24" font-family="{font_family}" font-size="22" font-weight="400" fill="#fff" text-anchor="middle">እ</text>
+</svg>'''
+
+
 def generate_favicon_png():
-    """Generate favicon.png and apple-touch-icon.png from favicon.svg."""
-    svg = ASSETS_DIR / "favicon.svg"
-    if not svg.exists():
-        print("⏭️  No favicon.svg in assets, skipping favicon PNG")
-        return
-    convert_svg_to_png(svg, ASSETS_DIR / "favicon.png", width=32, height=32)
-    convert_svg_to_png(svg, ASSETS_DIR / "apple-touch-icon.png", width=180, height=180)
+    """Generate favicon.png and apple-touch-icon.png with እ using embedded font so it renders on all hosts."""
+    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+    svg_content = favicon_svg_with_embedded_font()
+    svg_path = ASSETS_DIR / "_favicon_embed.svg"
+    svg_path.write_text(svg_content, encoding="utf-8")
+    try:
+        ok32 = convert_svg_to_png(svg_path, ASSETS_DIR / "favicon.png", width=32, height=32)
+        ok180 = convert_svg_to_png(svg_path, ASSETS_DIR / "apple-touch-icon.png", width=180, height=180)
+        if ok32 or ok180:
+            print("✓ Favicon PNGs (እ) generated")
+    finally:
+        if svg_path.exists():
+            svg_path.unlink()
 
 
 def process_blog_posts():
