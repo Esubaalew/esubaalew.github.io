@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="am">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{title_tag}}</title>
+    <meta name="description" content="{{description}}" />
+    <meta name="author" content="Esubalew Chekol" />
+    <meta name="keywords" content="{{keywords}}" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="{{og_title}}" />
+    <meta property="og:description" content="{{og_description}}" />
+    <meta property="og:image" content="{{og_image}}" />
+    <meta property="og:url" content="{{canonical_url}}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{{breadcrumb_json}}</script>
+    <link rel="icon" type="image/png" href="{{favicon_url}}" sizes="32x32" />
+    <link rel="apple-touch-icon" href="{{apple_touch_icon_url}}" sizes="180x180" />
+    <link rel="stylesheet" href="/css/fonts.css" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="canonical" href="{{canonical_url}}" />
+    <style>
+      .kidase-content { padding: 2rem 1.5rem 4rem; max-width: 900px; margin: 0 auto; }
+      .kidase-title { font-family: var(--font-tesfa), var(--font-ethiopic); font-size: clamp(1.8rem, 5vw, 2.5rem); color: var(--color-text); margin-bottom: 2rem; text-align: center; }
+      .kidase-body { display: flex; flex-direction: column; gap: 1.5rem; }
+      .kidase-section { border-radius: 12px; padding: 1.25rem 1.5rem; border: 1px solid var(--color-border); background: var(--color-bg-elevated); }
+      .kidase-section-label { display: block; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem; color: var(--color-text-tertiary); }
+      .kidase-section-text { font-family: var(--font-addis), var(--font-ethiopic), serif; font-size: clamp(1rem, 2.5vw, 1.2rem); line-height: 1.8; color: var(--color-text); white-space: pre-wrap; word-wrap: break-word; }
+      .kidase-credit { margin-top: 1.5rem; font-size: 0.85rem; color: var(--color-text-tertiary); text-align: center; }
+      .kidase-credit a { color: var(--color-text-tertiary); text-decoration: underline; }
+      .kidase-back { display: inline-block; margin-top: 2rem; font-size: 0.9rem; color: var(--color-text-tertiary); text-decoration: none; padding: 0.5rem 1rem; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 20px; }
+      .kidase-back:hover { opacity: 0.9; color: var(--color-text-secondary); }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="header-left"><a href="/" class="site-name">Esubalew Chekol</a></div>
+        <nav>
+          <a href="/projects">Projects</a>
+          <a href="/blog">Blog</a>
+          <a href="/resume">Resume</a>
+          <a href="/links">Links</a>
+        </nav>
+      </header>
+      <main class="kidase-content">
+        <h1 class="kidase-title">{{title}}</h1>
+        <div class="kidase-body">{{body_html}}</div>
+        <p class="kidase-credit">ምንጭ / Source: <a href="https://mytewahdo.org/" target="_blank" rel="noopener">mytewahdo.org</a></p>
+        <a href="/kidase" class="kidase-back">← Back to Kidase</a>
+      </main>
+      <footer>
+        <div class="footer-left"><span>Esubalew Chekol</span><span class="separator">·</span><span>Addis Ababa, Ethiopia</span></div>
+        <div class="footer-right">
+          <a href="https://github.com/Esubaalew" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://x.com/esubaalew" target="_blank" rel="noopener">X</a>
+          <a href="https://t.me/esubbalew" target="_blank" rel="noopener">Telegram</a>
+          <a href="https://linkedin.com/in/esubaalew" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="mailto:hi@esubalew.et">Email</a>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

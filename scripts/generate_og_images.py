@@ -9,7 +9,6 @@ import re
 import subprocess
 from pathlib import Path
 
-# Configuration
 BLOG_DIR = Path("docs/blog")
 WEGOCH_DIR = Path("src/content/wegoch")
 GETEM_DIR = Path("src/content/getem")
@@ -20,19 +19,14 @@ ASSETS_DIR = Path("docs/assets")
 FONT_DIR = Path("docs/assets")
 OUTPUT_WIDTH = 1200
 OUTPUT_HEIGHT = 630
-
-# Ethiopian font for Amharic text
 ETHIOPIC_FONT_PATH = FONT_DIR / "AddisAbebaUnicode.ttf"
 ETHIOPIC_FONT_BOLD_PATH = FONT_DIR / "EthiopicLeTewahedo-Bold.ttf"
-
-# Cache for embedded font
 _font_cache = {}
 
 
 def has_ethiopic(text: str) -> bool:
     """Check if text contains Ethiopic characters."""
     for char in text:
-        # Ethiopic Unicode range: U+1200 to U+137F
         if '\u1200' <= char <= '\u137F':
             return True
     return False
@@ -55,13 +49,9 @@ def get_embedded_font(font_path: Path) -> str:
 def extract_title_from_md(filepath: Path) -> str | None:
     """Extract title from markdown frontmatter."""
     content = filepath.read_text(encoding="utf-8")
-    
-    # Try YAML frontmatter
     match = re.search(r'^---\s*\n.*?title:\s*["\']?([^"\'\n]+)["\']?.*?\n---', content, re.DOTALL)
     if match:
         return match.group(1).strip()
-    
-    # Try first H1
     match = re.search(r'^#\s+(.+)$', content, re.MULTILINE)
     if match:
         return match.group(1).strip()
@@ -89,7 +79,7 @@ def wrap_text(text: str, max_chars: int = 35) -> list[str]:
     if current_line:
         lines.append(" ".join(current_line))
     
-    return lines[:3]  # Max 3 lines
+    return lines[:3]
 
 
 def escape_xml(text: str) -> str:
@@ -107,22 +97,17 @@ def generate_svg(title: str) -> str:
     """Generate minimal SVG content for the OG image with font support."""
     lines = wrap_text(title, 40)
     uses_ethiopic = has_ethiopic(title)
-    
-    # Font settings
     if uses_ethiopic:
-        # Use Ethiopian font for Amharic titles
         font_path = ETHIOPIC_FONT_BOLD_PATH if ETHIOPIC_FONT_BOLD_PATH.exists() else ETHIOPIC_FONT_PATH
         font_base64 = get_embedded_font(font_path)
         font_family = "EthiopicFont, Arial, sans-serif"
-        font_size = 48  # Slightly smaller for Ethiopic
-        max_chars = 25  # Fewer chars per line for Ethiopic
+        font_size = 48
+        max_chars = 25
         lines = wrap_text(title, max_chars)
     else:
         font_base64 = ""
         font_family = "Arial, sans-serif"
         font_size = 52
-    
-    # Calculate title positioning
     line_height = 70
     total_height = len(lines) * line_height
     start_y = (OUTPUT_HEIGHT // 2) - (total_height // 2) + 30
@@ -133,11 +118,7 @@ def generate_svg(title: str) -> str:
         f'font-weight="bold" text-anchor="middle" letter-spacing="0.01em">{escape_xml(line)}</text>'
         for i, line in enumerate(lines)
     )
-    
-    # Calculate underline position
     underline_y = start_y + len(lines) * line_height + 20
-    
-    # Font embedding style
     font_style = ""
     if font_base64:
         font_style = f'''
@@ -172,7 +153,6 @@ def generate_svg(title: str) -> str:
 def get_og_filename(md_file: Path) -> str:
     """Generate OG image filename from markdown filename."""
     stem = md_file.stem
-    # Create a shorter, cleaner name
     words = stem.split("-")[:4]
     return "og-" + "-".join(words)
 
@@ -208,20 +188,18 @@ def _generate_favicon_png_pillow() -> bool:
         from PIL import Image, ImageDraw, ImageFont
     except ImportError:
         return False
-    # Use project TTFs (Ethiopic has እ)
     font_path = ETHIOPIC_FONT_BOLD_PATH if ETHIOPIC_FONT_BOLD_PATH.exists() else ETHIOPIC_FONT_PATH
     if not font_path.exists():
         return False
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     char = "እ"
-    bg = (10, 10, 10)  # #0a0a0a
+    bg = (10, 10, 10)
     fg = (255, 255, 255)
     for size, out_name in [(32, "favicon.png"), (180, "apple-touch-icon.png")]:
         img = Image.new("RGB", (size, size), bg)
         draw = ImageDraw.Draw(img)
         font_size = max(12, int(size * 0.65))
         font = ImageFont.truetype(str(font_path), font_size)
-        # Get bbox to center the glyph
         bbox = draw.textbbox((0, 0), char, font=font)
         tw = bbox[2] - bbox[0]
         th = bbox[3] - bbox[1]
@@ -322,15 +300,10 @@ def process_works(content_dir: Path, work_type: str, force_regenerate: bool = Fa
     
     generated = 0
     skipped = 0
-    
-    # Ensure assets directory exists
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
-    
     for md_file in content_dir.glob("*.md"):
         if md_file.name == "index.md":
             continue
-        
-        # OG images go to assets with work type prefix
         og_base = f"og-{work_type}-{md_file.stem}"
         og_png = ASSETS_DIR / f"{og_base}.png"
         og_svg = ASSETS_DIR / f"{og_base}.svg"
@@ -350,8 +323,6 @@ def process_works(content_dir: Path, work_type: str, force_regenerate: bool = Fa
         print(f"Generated {og_svg.name}")
         
         convert_svg_to_png(og_svg, og_png)
-        
-        # Update the markdown file to use the new OG image
         update_og_image_in_md(md_file, f"/assets/{og_base}.png")
         
         generated += 1
@@ -397,8 +368,6 @@ def ensure_section_og_image(section: str, title: str, force: bool = False) -> bo
 def main():
     """Main function to generate missing OG images."""
     import sys
-    
-    # Check for --force flag to regenerate all
     force = "--force" in sys.argv
     
     if force:
@@ -425,8 +394,6 @@ def main():
     
     print("\n💻 Processing CS articles...")
     cs_gen, cs_skip = process_works(CS_DIR, "cs", force_regenerate=force)
-    
-    # Section index OG images (for list page previews: /misbak, /wegoch, etc.)
     print("\n🖼️  Ensuring section index OG images...")
     ensure_section_og_image("misbak", "ምስባክ – Misbak", force=force)
     ensure_section_og_image("wegoch", "ወጎች – Wegs", force=force)
@@ -434,6 +401,7 @@ def main():
     ensure_section_og_image("geez", "ግእዝ – Ge'ez", force=force)
     ensure_section_og_image("cs", "CS – Computer Science", force=force)
     ensure_section_og_image("himamat", "ህማማት – ዕለተ ዐርብ ስቅለት", force=force)
+    ensure_section_og_image("kidase", "ኪዳን – ሥርዓተ ቅዳሴ", force=force)
     
     total_gen = blog_gen + weg_gen + poem_gen + geez_gen + misbak_gen + cs_gen
     total_skip = blog_skip + weg_skip + poem_skip + geez_skip + misbak_skip + cs_skip

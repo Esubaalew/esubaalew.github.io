@@ -17,19 +17,15 @@ from markdown.extensions.fenced_code import FencedCodeExtension
 from markdown.extensions.tables import TableExtension
 from markdown.extensions.toc import TocExtension
 
-# Paths
 ROOT = Path(__file__).parent
 SRC = ROOT / "src"
 CONTENT = SRC / "content"
 TEMPLATES = SRC / "templates"
 CSS = SRC / "css"
-BLOG = ROOT / "docs" / "blog"  # Keep existing blog posts
+BLOG = ROOT / "docs" / "blog"
 ASSETS = ROOT / "docs" / "assets"
 OUTPUT = ROOT / "dist"
 
-# Site config
-# SITE_URL = where assets are served (favicon, og:image). For backup: SITE_URL=https://esubaalew.github.io
-# CANONICAL_SITE_URL = canonical + og:url + sitemap (for SEO). For backup, set to https://esubalew.dev so .io is not indexed as duplicate.
 SITE_URL = os.environ.get("SITE_URL", "https://esubalew.dev").rstrip("/")
 CANONICAL_SITE_URL = os.environ.get("CANONICAL_SITE_URL", SITE_URL).rstrip("/")
 GOOGLE_SITE_VERIFICATION = os.environ.get("GOOGLE_SITE_VERIFICATION", "")
@@ -82,14 +78,12 @@ def parse_frontmatter(content: str) -> tuple[dict, str]:
     
     frontmatter = {}
     for line in parts[1].strip().split("\n"):
-        # Split on ': ' to handle keys with colons like 'og:image'
         if ": " in line:
             idx = line.index(": ")
             key = line[:idx].strip()
             value = line[idx+2:].strip().strip('"').strip("'")
             frontmatter[key] = value
         elif ":" in line:
-            # Fallback for simple key: value
             key, value = line.split(":", 1)
             value = value.strip().strip('"').strip("'")
             frontmatter[key.strip()] = value
@@ -124,7 +118,6 @@ def render_template(template: str, **kwargs) -> str:
     result = template
     for key, value in kwargs.items():
         result = result.replace("{{" + key + "}}", str(value) if value else "")
-    # Remove any remaining template variables
     result = re.sub(r'\{\{[^}]+\}\}', '', result)
     return result
 
@@ -177,10 +170,8 @@ def get_blog_posts() -> list[dict]:
         content = md_file.read_text(encoding="utf-8")
         meta, body = parse_frontmatter(content)
         
-        # Extract date
         date_str = meta.get("date", "")
         if not date_str:
-            # Try to get from og:image or use file mtime
             date_str = "2025-01-01"
         
         try:
@@ -203,21 +194,18 @@ def get_blog_posts() -> list[dict]:
             "meta": meta,
         })
     
-    # Sort by date descending
     posts.sort(key=lambda x: x["date"], reverse=True)
     return posts
 
 
 def build_home(posts: list[dict]):
     """Build the home page."""
-    # Read index content
     index_content = (CONTENT / "index.md").read_text(encoding="utf-8")
     meta, body = parse_frontmatter(index_content)
     
-    # Build post list HTML
     post_list_html = '<ul class="post-list">\n'
     current_year = None
-    for post in posts[:10]:  # Show latest 10 posts
+    for post in posts[:10]:
         year_html = ""
         if post["year"] != current_year:
             current_year = post["year"]
@@ -230,8 +218,6 @@ def build_home(posts: list[dict]):
         <span class="title"><a href="{post["url"]}">{post["title"]}</a></span>
     </li>\n'''
     post_list_html += '</ul>'
-    
-    # Build content
     intro_html = render_markdown(body)
     
     content_html = f'''
@@ -360,7 +346,6 @@ def build_projects():
     content = (CONTENT / "projects.md").read_text(encoding="utf-8")
     meta, body = parse_frontmatter(content)
     
-    # Convert markdown to HTML
     body_html = render_markdown(body)
     
     content_html = f'''
@@ -488,16 +473,13 @@ def build_wegoch():
         content = md_file.read_text(encoding="utf-8")
         meta, body = parse_frontmatter(content)
         
-        # Extract date
         date_str = meta.get("date", "")
         if not date_str:
             date_str = datetime.now().strftime("%Y-%m-%d")
-        
         try:
             date = datetime.strptime(date_str, "%Y-%m-%d")
         except ValueError:
             date = datetime.now()
-        
         slug = md_file.stem
         url = f"/wegoch/{slug}"
         
@@ -543,9 +525,7 @@ def build_wegoch():
             "date_humanized": humanize_date(date),
         })
     
-    # Sort by date descending
     works.sort(key=lambda x: x["date"], reverse=True)
-    
     if works:
         print(f"✓ Built {len(works)} weg pages")
     return works
@@ -566,16 +546,13 @@ def build_getem():
         content = md_file.read_text(encoding="utf-8")
         meta, body = parse_frontmatter(content)
         
-        # Extract date
         date_str = meta.get("date", "")
         if not date_str:
             date_str = datetime.now().strftime("%Y-%m-%d")
-        
         try:
             date = datetime.strptime(date_str, "%Y-%m-%d")
         except ValueError:
             date = datetime.now()
-        
         slug = md_file.stem
         url = f"/getem/{slug}"
         
@@ -621,9 +598,7 @@ def build_getem():
             "date_humanized": humanize_date(date),
         })
     
-    # Sort by date descending
     works.sort(key=lambda x: x["date"], reverse=True)
-    
     if works:
         print(f"✓ Built {len(works)} poem pages")
     return works
@@ -638,7 +613,6 @@ def parse_geez_content(content: str) -> dict:
         line_stripped = line.strip()
         if line_stripped.startswith("geez:"):
             current_section = "geez"
-            # Get content after geez: if on same line
             after = line_stripped[5:].strip()
             if after:
                 result["geez"] = after
@@ -666,11 +640,10 @@ def parse_geez_content(content: str) -> dict:
     return result
 
 
-# Ge'ez (Ethiopic) numeral code points → integer value (for Western superscript alongside)
-_GEZ_NUM_1_9 = {0x1369 + i: i + 1 for i in range(9)}   # ፩-፱ → 1-9
-_GEZ_NUM_10_90 = {0x1372 + i: (i + 1) * 10 for i in range(9)}  # ፲-፺ → 10-90
-_GEZ_NUM_100 = {0x137B: 100}   # ፻
-_GEZ_NUM_10000 = {0x137C: 10000}  # ፼
+_GEZ_NUM_1_9 = {0x1369 + i: i + 1 for i in range(9)}
+_GEZ_NUM_10_90 = {0x1372 + i: (i + 1) * 10 for i in range(9)}
+_GEZ_NUM_100 = {0x137B: 100}
+_GEZ_NUM_10000 = {0x137C: 10000}
 _GEZ_NUM_MAP = {**_GEZ_NUM_1_9, **_GEZ_NUM_10_90, **_GEZ_NUM_100, **_GEZ_NUM_10000}
 
 
@@ -830,27 +803,165 @@ def build_misbak():
 
 def parse_himamat_content(raw: str) -> str:
     """Clean Himamat body: strip footer, remove page numbers, append closing lines."""
-    # Remove mytewahdo.org URL from top (often on its own line after leading content)
     raw = raw.replace("https://www.mytewahdo.org", "").replace("http://www.mytewahdo.org", "")
-    # Remove footer: from "ይህ የዕለተ ዓርብ የስቅለት" to end
     footer_marker = "ይህ የዕለተ ዓርብ የስቅለት"
     if footer_marker in raw:
         raw = raw.split(footer_marker)[0]
     raw = raw.rstrip()
-    # Append closing lines (before the footer we removed)
     closing = "\n\nንሴብሖ ንሴብሖ  ለእግዚያብሔር \nስቡሓ ዘተሰቡሐ ስቡሓ ዘተሰቡሐ  ። "
     raw = raw + closing
-    # Process line by line: drop standalone page-number lines, strip trailing page numbers
     lines = raw.split("\n")
     out = []
     for line in lines:
-        line = line.replace("\x0c", "").replace("\r", "")  # PDF form feed / CR
-        # Drop lines that are only whitespace and/or digits (page numbers)
+        line = line.replace("\x0c", "").replace("\r", "")
         if re.match(r"^[\s\d]+$", line):
             continue
-        # Strip trailing page number (spaces + digits at end of line)
         line = re.sub(r"\s+\d+$", "", line)
         out.append(line)
+    return "\n".join(out)
+
+
+def _ethiopic_char(c: str) -> bool:
+    """True if c is in the Ethiopic (Ge'ez/Amharic) Unicode blocks."""
+    o = ord(c)
+    return (0x1200 <= o <= 0x137F) or (0x1380 <= o <= 0x1399) or (0x2D80 <= o <= 0x2DDF)
+
+
+def _mostly_latin(line: str) -> bool:
+    """True if the line is mostly Latin script (e.g. English)."""
+    letters = [c for c in line if c.isalpha()]
+    if not letters:
+        return False
+    latin = sum(1 for c in letters if ord(c) < 0x0300 and c.isascii())
+    return latin / len(letters) >= 0.5
+
+
+def _section_header_kind(line: str) -> str | None:
+    """If line looks like a section header, return 'geez'|'amharic'|'english'; else None."""
+    s = line.strip()
+    if not s:
+        return None
+    lower = s.lower()
+    
+    if re.match(r"^english\s*[:.]?\s*$", lower) or s.startswith("እንግሊዝኛ") or re.match(r"^english\s*[:.]", lower):
+        return "english"
+    if re.match(r"^amharic\s*[:.]?\s*$", lower) or s.startswith("አማርኛ") or re.match(r"^amharic\s*[:.]", lower):
+        return "amharic"
+    if re.match(r"^(geez|ge'ez)\s*[:.]?\s*$", lower) or s.startswith("ግዕዝ") or re.match(r"^(geez|ge'ez)\s*[:.]", lower):
+        return "geez"
+    if lower.startswith("english") or lower.startswith("amharic") or lower.startswith("geez") or lower.startswith("ge'ez"):
+        return "english" if "english" in lower[:10] else "amharic" if "amharic" in lower[:10] else "geez"
+    return None
+
+
+def _is_role_label(line: str) -> str | None:
+    """If line is a liturgy role label, return slug for that role; else None."""
+    s = line.strip()
+    if re.match(r"^ካህን\s*\(Priest\)\s*$", s):
+        return "priest"
+    if re.match(r"^ንፍቅ\s+ካህን\s*\(Ass'?t Priest\)\s*$", s):
+        return "priest"
+    if re.match(r"^ሕዝብ\s*\(People\)\s*$", s):
+        return "people"
+    if re.match(r"^ዲይቆን\s*\(Deacon\)\s*$", s) or re.match(r"^ዲያቆን\s*\(Deacon\)\s*$", s):
+        return "deacon"
+    return None
+
+
+def clean_kidase_raw(raw: str) -> str:
+    """Strip intro, sources/footer block, URLs, page numbers. Keep liturgy body."""
+    raw = raw.replace("\x0c", "").replace("\r", "")
+    lines = raw.split("\n")
+    start_i = 0
+    for i, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped.startswith("በስመ አብ") or stripped.startswith("አንድ አምላክ በሆነ"):
+            start_i = i
+            break
+        if stripped.startswith("In the Name of the Father") or stripped.startswith("In the name of the Father"):
+            start_i = i
+            break
+    lines = lines[start_i:]
+    resume_markers = ("ኑ እንቅረብ", "ሥጋውን እንብላ", "ይህ ቁርባን ክቡር")
+    out = []
+    skip_block = False
+    for line in lines:
+        s = line.strip()
+        if "ምንጭና ዋቢ" in s:
+            skip_block = True
+            continue
+        if skip_block:
+            if any(m in s for m in resume_markers):
+                skip_block = False
+            else:
+                continue
+        if re.match(r"^https?://[\w.]*mytewahdo\.org\s*$", s) or s in ("https://www.mytewahdo.org", "http://www.mytewahdo.org"):
+            continue
+        if "ፋይሎች" in s and "Facebook" in s:
+            continue
+        if "ምስጋና ዘወትር ለእግዚአብሔር ይሁን።" in s and len(s) < 50:
+            continue
+        if re.match(r"^(English|Amharic|Geez|Ge'ez)\s*$", s, re.I):
+            continue
+        if re.match(r"^\d+$", s):
+            continue
+        if re.match(r"^[•]\s*መጽሐፈ", s) or re.match(r"^[•]\s*ethiopianorthodox", s, re.I) or re.match(r"^[•]\s*google translate", s, re.I) or "በምስካየ ኅዙናን መድኃኔዓለም" in s:
+            continue
+        if s in ("ጌታሁን ተሾመ", "ኃይለ ገብርኤል") or re.match(r"^Columbus,?\s*OHIO", s, re.I):
+            continue
+        if "@gmail.com" in s and len(s) < 60:
+            continue
+        if re.match(r"^\(\d{3}\)\d{3}-\d{4}\s*$", s):
+            continue
+        line = re.sub(r"\s+\d+$", "", line)
+        if re.match(r"^[\s\d]+$", line):
+            continue
+        out.append(line)
+    text = "\n".join(out)
+    text = re.sub(r"\n{4,}", "\n\n\n", text)
+    return text.strip()
+
+
+def parse_kidase_content(raw: str) -> str:
+    """Clean and split by role (Priest/People/Deacon) only. No language labeling or categorization."""
+    text = clean_kidase_raw(raw)
+    if not text:
+        return ""
+    lines = text.split("\n")
+    role_labels = {"priest": "ካህን / Priest", "people": "ሕዝብ / People", "deacon": "ዲያቆን / Deacon"}
+    sections = []
+    current_role = None
+    current_lines = []
+    for line in lines:
+        role = _is_role_label(line)
+        if role is not None:
+            if current_lines:
+                label = role_labels.get(current_role, "") if current_role else ""
+                sections.append((current_role or "opening", label, current_lines))
+                current_lines = []
+            current_role = role
+            continue
+        if current_role is None:
+            current_role = "opening"
+        current_lines.append(line)
+    if current_lines:
+        label = role_labels.get(current_role, "") if current_role and current_role != "opening" else ""
+        sections.append((current_role or "opening", label, current_lines))
+    if not sections:
+        escaped = html_lib.escape(text)
+        return '<section class="kidase-section"><div class="kidase-section-text">' + escaped + "</div></section>"
+    out = []
+    for role, role_label, section_lines in sections:
+        block = "\n".join(section_lines).strip()
+        if not block:
+            continue
+        escaped = html_lib.escape(block)
+        role_label_html = f'<span class="kidase-section-label">{html_lib.escape(role_label)}</span>' if role_label else ""
+        out.append(
+            f'<section class="kidase-section kidase-role" data-role="{html_lib.escape(role)}">'
+            f'{role_label_html}'
+            f'<div class="kidase-section-text">{escaped}</div></section>'
+        )
     return "\n".join(out)
 
 
@@ -891,6 +1002,106 @@ def build_himamat():
     return True
 
 
+KIDASE_PDF_URLS = {
+    "ቅዳሴ ሐዋርያት": "https://mytewahdo.org/wp-content/uploads/2025/06/1-1.pdf",
+    "ቅዳሴ እግዚእ": "https://mytewahdo.org/wp-content/uploads/2025/06/7.pdf",
+    "ዮሐንስ ወልደ ነጐድጓድ": "https://mytewahdo.org/wp-content/uploads/2025/06/15-2.pdf",
+    "ቅዳሴ ማርያም": "https://mytewahdo.org/wp-content/uploads/2025/06/2-1.pdf",
+    "ቅዳሴ ሠለስቱ ምዕት": "https://mytewahdo.org/wp-content/uploads/2025/06/8-1.pdf",
+    "ቅዳሴ አትናቴዎስ": "https://mytewahdo.org/wp-content/uploads/2025/06/5.pdf",
+    "ቅዳሴ ባስልዮስ": "https://mytewahdo.org/wp-content/uploads/2025/06/4.pdf",
+    "ቅዳሴ ጎርጎርዮስ የሆሣዕና": "https://mytewahdo.org/wp-content/uploads/2025/04/13.pdf",
+    "ቅዳሴ ኤጲፋንዮስ": "https://mytewahdo.org/wp-content/uploads/2025/06/6.pdf",
+    "ቅዳሴ ዮሐንስ አፈወርቅ": "https://mytewahdo.org/wp-content/uploads/2025/06/10-1.pdf",
+    "ቅዳሴ ቄርሎስ": "https://mytewahdo.org/wp-content/uploads/2025/06/3.pdf",
+    "ቅዳሴ ያዕቆብ ዘሥሩግ": "https://mytewahdo.org/wp-content/uploads/2025/06/9-1.pdf",
+    "ቅዳሴ ዲዮስቆሮስ": "https://mytewahdo.org/wp-content/uploads/2025/06/12.pdf",
+    "ቅዳሴ ዲዮስቆሮስ የትንሣኤ ወቅት": "https://mytewahdo.org/wp-content/uploads/2025/06/e18985e18bb3e188b4-e18bb2e18baee188b5e18986e188aee188b5-e18ba8e189b5e18a95e188a3e18aa4-e18b88e18985e189b5.pdf",
+    "ቅዳሴ ጎርጎርዮስ ካልዕ": "https://mytewahdo.org/wp-content/uploads/2025/06/14.pdf",
+}
+
+
+def build_kidase():
+    """Build Kidase (ኪዳን) list page and one page per liturgy (parsed text or PDF link). Source: mytewahdo.org."""
+    kidase_dir = CONTENT / "kidase"
+    list_file = kidase_dir / "list.json"
+    if not list_file.exists():
+        return []
+    items = json.loads(list_file.read_text(encoding="utf-8"))
+    if not items:
+        return []
+    output_base = OUTPUT / "kidase"
+    output_base.mkdir(parents=True, exist_ok=True)
+    template_index = read_template("kidase-index.html")
+    template_item = read_template("kidase-item.html")
+    list_html = '<ul class="kidase-list">\n'
+    for item in items:
+        title = item["title"]
+        slug = item["slug"]
+        url = f"/kidase/{slug}"
+        list_html += f'  <li><a href="{url}">{title}</a></li>\n'
+    list_html += "</ul>\n"
+    list_html += f'<p class="kidase-count">{len(items)} ቅዳሴዎች</p>'
+    html_index = render_template(
+        template_index,
+        title_tag="ኪዳን – ሥርዓተ ቅዳሴ | Esubalew Chekol",
+        title_ethiopic="ኪዳን",
+        subtitle="ሥርዓተ ቅዳሴና ፍሬ ቅዳሴዎች በአንድ ላይ። Ge'ez liturgy anaphoras.",
+        description="Ethiopian Orthodox Tewahedo Kidase – liturgy anaphoras (ቅዳሴ) in Ge'ez from mytewahdo.org.",
+        keywords="ኪዳን, ቅዳሴ, Kidase, liturgy, Ethiopian Orthodox, Ge'ez, mytewahdo",
+        og_title="ኪዳን – ሥርዓተ ቅዳሴ | Esubalew Chekol",
+        og_description="ሥርዓተ ቅዳሴና ፍሬ ቅዳሴዎች።",
+        og_image=f"{SITE_URL}/assets/og-kidase.png",
+        canonical_url=f"{CANONICAL_SITE_URL}/kidase",
+        content=list_html,
+    )
+    (output_base / "index.html").write_text(html_index, encoding="utf-8")
+    pages = []
+    for item in items:
+        title = item["title"]
+        slug = item["slug"]
+        body_file = kidase_dir / f"{slug}.txt"
+        pdf_url = KIDASE_PDF_URLS.get(title, "")
+        pdf_link = f'<a href="{html_lib.escape(pdf_url)}" target="_blank" rel="noopener">PDF (mytewahdo.org)</a>' if pdf_url else "mytewahdo.org"
+        placeholder = (
+            '<section class="kidase-section kidase-ethiopic">'
+            f'<div class="kidase-section-text">ጽሑፍ ገና አልተዋሀደም። Text not yet on site. Download {pdf_link} to read.</div>'
+            "</section>"
+        )
+        if body_file.exists():
+            raw_body = body_file.read_text(encoding="utf-8")
+            body_html = parse_kidase_content(raw_body)
+            if not body_html.strip():
+                body_html = placeholder
+        else:
+            body_html = placeholder
+        url = f"/kidase/{slug}"
+        canonical = f"{CANONICAL_SITE_URL}{url}"
+        breadcrumb = breadcrumb_json_list([
+            ("Home", CANONICAL_SITE_URL),
+            ("ኪዳን", f"{CANONICAL_SITE_URL}/kidase"),
+            (title, canonical),
+        ])
+        html = render_template(
+            template_item,
+            title=title,
+            title_tag=f"{title} | ኪዳን | Esubalew Chekol",
+            description=f"{title} – ቅዳሴ from Ethiopian Orthodox Tewahedo liturgy.",
+            keywords="ኪዳን, ቅዳሴ, Ge'ez, liturgy, Ethiopian Orthodox",
+            og_title=f"{title} | ኪዳን",
+            og_description=title,
+            og_image=f"{SITE_URL}/assets/og-kidase.png",
+            canonical_url=canonical,
+            body_html=body_html,
+            breadcrumb_json=breadcrumb,
+        )
+        (output_base / slug).mkdir(exist_ok=True)
+        (output_base / slug / "index.html").write_text(html, encoding="utf-8")
+        pages.append({"url": url, "title": title, "slug": slug})
+    print(f"✓ Built Kidase: list + {len(pages)} liturgy pages")
+    return pages
+
+
 def build_geez():
     """Build all Ge'ez qine pages (hidden SEO pages)."""
     geez_dir = CONTENT / "geez"
@@ -905,20 +1116,13 @@ def build_geez():
     for md_file in geez_dir.glob("*.md"):
         content = md_file.read_text(encoding="utf-8")
         meta, body = parse_frontmatter(content)
-        
-        # Parse the special Ge'ez content format
         geez_content = parse_geez_content(body)
-        
         slug = md_file.stem
         url = f"/geez/{slug}"
-        
-        # Format Ge'ez text with line breaks
         geez_text_html = ""
         for line in geez_content["geez"].split("\n"):
             if line.strip():
                 geez_text_html += f'<span class="line">{line.strip()}</span>\n'
-        
-        # Format meaning section with line breaks
         meaning_section = ""
         if geez_content["meaning"]:
             meaning_lines = ""
@@ -930,24 +1134,18 @@ def build_geez():
             <div class="geez-meaning">
               {meaning_lines}
             </div>'''
-        
-        # Format reference section
         reference_section = ""
         if geez_content["reference"]:
             reference_section = f'''
             <div class="geez-reference">
               {geez_content["reference"]}
             </div>'''
-        
-        # Format memorial section (ማስታወሻ)
         memorial_section = ""
         if geez_content["memorial"]:
             memorial_section = f'''
             <div class="geez-memorial">
               <span class="memorial-label">ማስታወሻ:</span> {geez_content["memorial"]}
             </div>'''
-
-        # Optional image inside the Ge'ez card (e.g. scanned text / manuscript)
         image_section = ""
         image_src = meta.get("image", "").strip() if isinstance(meta.get("image", ""), str) else ""
         if image_src:
@@ -1016,21 +1214,15 @@ def build_cs():
     for md_file in cs_dir.glob("*.md"):
         content = md_file.read_text(encoding="utf-8")
         meta, body = parse_frontmatter(content)
-        
-        # Extract date
         date_str = meta.get("date", "")
         if not date_str:
             date_str = datetime.now().strftime("%Y-%m-%d")
-        
         try:
             date = datetime.strptime(date_str, "%Y-%m-%d")
         except ValueError:
             date = datetime.now()
-        
         slug = md_file.stem
         url = f"/cs/{slug}"
-        
-        # For CS articles, render markdown (which preserves HTML blocks)
         content_html = render_markdown(body)
         
         title = meta.get("title", slug.replace("-", " ").title())
@@ -1072,9 +1264,7 @@ def build_cs():
             "type": "cs",
         })
     
-    # Sort by date descending
     articles.sort(key=lambda x: x["date"], reverse=True)
-    
     if articles:
         print(f"✓ Built {len(articles)} CS articles")
     return articles
@@ -1088,18 +1278,12 @@ def build_works_index(works: list[dict], section: str, config: dict):
     template = read_template("works-index.html")
     output_dir = OUTPUT / section
     output_dir.mkdir(exist_ok=True)
-    
-    # Check if this section should show dates
     show_dates = config.get("show_dates", False)
-    
-    # Build the list HTML
     list_html = '<ul class="works-list">\n'
     for work in works:
         title = work.get("title", work["slug"])
         transliterated = work.get("title_transliterated", "")
         trans_html = f'<span class="work-transliterated">{transliterated}</span>' if transliterated else ""
-        
-        # Date display for sections that support it
         date_html = ""
         if show_dates and work.get("date"):
             date_formatted = work.get("date_formatted", "")
@@ -1171,39 +1355,28 @@ def build_404():
 
 def copy_static():
     """Copy static assets."""
-    # Copy CSS
     css_out = OUTPUT / "css"
     css_out.mkdir(exist_ok=True)
     for css_file in CSS.glob("*.css"):
         shutil.copy(css_file, css_out / css_file.name)
     print("✓ Copied CSS files")
-    
-    # Copy assets (fonts, images, etc.)
     assets_out = OUTPUT / "assets"
     if ASSETS.exists():
         shutil.copytree(ASSETS, assets_out, dirs_exist_ok=True)
         print("✓ Copied assets")
-    
-    # Copy CNAME
     cname = ROOT / "CNAME"
     if cname.exists():
         shutil.copy(cname, OUTPUT / "CNAME")
         print("✓ Copied CNAME")
-    
-    # Copy robots.txt
     robots = ROOT / "docs" / "robots.txt"
     if robots.exists():
         shutil.copy(robots, OUTPUT / "robots.txt")
         print("✓ Copied robots.txt")
-
-    # AdSense ads.txt (root of domain)
     (OUTPUT / "ads.txt").write_text(
         "google.com, pub-8324796388482112, DIRECT, f08c47fec0942fa0\n",
         encoding="utf-8",
     )
     print("✓ Wrote ads.txt")
-    
-    # Copy OG images from blog
     blog_out = OUTPUT / "blog"
     blog_out.mkdir(exist_ok=True)
     for og_file in BLOG.glob("og-*.png"):
@@ -1211,8 +1384,6 @@ def copy_static():
     for og_file in BLOG.glob("og-*.svg"):
         shutil.copy(og_file, blog_out / og_file.name)
     print("✓ Copied blog OG images")
-    
-    # Copy wegoch images (misloch)
     wegoch_misloch = CONTENT / "wegoch" / "misloch"
     if wegoch_misloch.exists():
         wegoch_out = OUTPUT / "wegoch" / "misloch"
@@ -1221,8 +1392,6 @@ def copy_static():
             if img_file.is_file():
                 shutil.copy(img_file, wegoch_out / img_file.name)
         print("✓ Copied wegoch images")
-    
-    # Copy getem images (misloch)
     getem_misloch = CONTENT / "getem" / "misloch"
     if getem_misloch.exists():
         getem_out = OUTPUT / "getem" / "misloch"
@@ -1231,8 +1400,6 @@ def copy_static():
             if img_file.is_file():
                 shutil.copy(img_file, getem_out / img_file.name)
         print("✓ Copied getem images")
-
-    # Copy Ge'ez images (misloch)
     geez_misloch = CONTENT / "geez" / "misloch"
     if geez_misloch.exists():
         geez_out = OUTPUT / "geez" / "misloch"
@@ -1243,10 +1410,9 @@ def copy_static():
         print("✓ Copied geez images")
 
 
-def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], geez_pages: list[dict], misbak_pages: list[dict], cs_articles: list[dict], himamat_built: bool = False):
+def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], geez_pages: list[dict], misbak_pages: list[dict], cs_articles: list[dict], himamat_built: bool = False, kidase_pages: list[dict] = None):
     """Generate sitemap.xml with lastmod and changefreq for SEO."""
     today = datetime.now().strftime("%Y-%m-%d")
-    # (loc, priority, lastmod, changefreq)
     entries = [
         (CANONICAL_SITE_URL, "1.0", today, "weekly"),
         (f"{CANONICAL_SITE_URL}/projects", "0.8", today, "monthly"),
@@ -1264,6 +1430,10 @@ def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], gee
         entries.append((f"{CANONICAL_SITE_URL}/misbak", "0.8", today, "monthly"))
     if himamat_built:
         entries.append((f"{CANONICAL_SITE_URL}/himamat", "0.7", today, "yearly"))
+    if kidase_pages is not None:
+        entries.append((f"{CANONICAL_SITE_URL}/kidase", "0.7", today, "monthly"))
+        for k in kidase_pages:
+            entries.append((f"{CANONICAL_SITE_URL}{k['url']}", "0.7", today, "yearly"))
     if cs_articles:
         entries.append((f"{CANONICAL_SITE_URL}/cs", "0.8", today, "monthly"))
     for post in posts:
@@ -1311,20 +1481,13 @@ def main():
     print("\nBuilding site...\n")
     if SITE_URL != "https://esubalew.dev":
         print(f"  SITE_URL = {SITE_URL} (assets) | CANONICAL_SITE_URL = {CANONICAL_SITE_URL} (SEO)\n")
-    # Try to generate OG images first
     generate_og_images()
     print()
-    
-    # Clean output directory
     if OUTPUT.exists():
         shutil.rmtree(OUTPUT)
     OUTPUT.mkdir()
-    
-    # Get blog posts
     posts = get_blog_posts()
     print(f"Found {len(posts)} blog posts\n")
-    
-    # Build pages
     build_home(posts)
     build_blog_index(posts)
     build_blog_posts(posts)
@@ -1336,9 +1499,8 @@ def main():
     geez_pages = build_geez()
     misbak_pages = build_misbak()
     himamat_built = build_himamat()
+    kidase_pages = build_kidase()
     cs_articles = build_cs()
-    
-    # Build index pages for works sections
     build_works_index(wegs, "wegoch", {
         "lang": "am",
         "title": "ወጎች - Wegs",
@@ -1403,13 +1565,9 @@ def main():
     })
     
     build_404()
-    
-    # Copy static files
     print()
     copy_static()
-    
-    # Generate sitemap
-    generate_sitemap(posts, wegs, poems, geez_pages, misbak_pages, cs_articles, himamat_built)
+    generate_sitemap(posts, wegs, poems, geez_pages, misbak_pages, cs_articles, himamat_built, kidase_pages)
     
     print("\nSite built successfully!")
     print(f"   Output: {OUTPUT}\n")

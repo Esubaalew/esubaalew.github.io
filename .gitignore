@@ -30,5 +30,8 @@ Thumbs.db
 # Downloaded PDFs (re-run scripts/fill_misbak_from_pdf.py to re-fetch)
 tmp_misbak_pdfs/
 
+# Kidase PDFs (place <slug>.pdf here, run scripts/extract_kidase_from_pdf.py)
+tmp_kidase_pdfs/
+
 # Local PDFs (Himamat/Siklet source – parsed text is in src/content/himamat/)
 *.pdf
