@@ -859,7 +859,11 @@ def _is_role_label(line: str) -> str | None:
     s = line.strip()
     if re.match(r"^ካህን\s*\(Priest\)\s*$", s):
         return "priest"
-    if re.match(r"^ንፍቅ\s+ካህን\s*\(Ass'?t Priest\)\s*$", s):
+    if re.match(r"^ካህን\s*/\s*[Pp]riest\s*/?\s*$", s) or re.match(r"^ካህን\s+/\s*[Pp]riest", s):
+        return "priest"
+    if re.match(r"^ንፍቅ\s+ካህን\s*\(Ass'?t Priest\)\s*$", s) or re.match(r"^ንፍቅ\s+ካህን\s*\(Assistant priest\)\s*$", s, re.I):
+        return "priest"
+    if re.match(r"^ካህን\s+ንፍቅ\s*\(Assistant priest\)\s*$", s, re.I):
         return "priest"
     if re.match(r"^ሕዝብ\s*\(People\)\s*$", s):
         return "people"
@@ -1082,15 +1086,17 @@ def build_kidase():
             ("ቅዳሴ", f"{CANONICAL_SITE_URL}/kidase"),
             (title, canonical),
         ])
+        og_image_path = f"{SITE_URL}/assets/og-kidase-{slug}.png"
         html = render_template(
             template_item,
             title=title,
             title_tag=f"{title} | ቅዳሴ | Esubalew Chekol",
             description=f"{title} – ቅዳሴ from Ethiopian Orthodox Tewahedo liturgy.",
             keywords="ቅዳሴ, Ge'ez, liturgy, Ethiopian Orthodox",
-            og_title=f"{title} | ቅዳሴ",
-            og_description=title,
-            og_image=f"{SITE_URL}/assets/og-kidase.png",
+            og_title=f"{title} – ቅዳሴ | Kidase | Esubalew Chekol",
+            og_description=f"{title} – Ge'ez liturgy (ቅዳሴ) from Ethiopian Orthodox Tewahedo.",
+            og_image=og_image_path,
+            og_image_alt=f"{title} – ቅዳሴ | Esubalew Chekol",
             canonical_url=canonical,
             body_html=body_html,
             breadcrumb_json=breadcrumb,
