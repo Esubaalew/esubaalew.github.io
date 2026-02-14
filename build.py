@@ -1044,12 +1044,12 @@ def build_kidase():
     list_html += f'<p class="kidase-count">{len(items)} ቅዳሴዎች</p>'
     html_index = render_template(
         template_index,
-        title_tag="ኪዳን – ሥርዓተ ቅዳሴ | Esubalew Chekol",
-        title_ethiopic="ኪዳን",
+        title_tag="ቅዳሴ | Kidase | Esubalew Chekol",
+        title_ethiopic="ቅዳሴ",
         subtitle="ሥርዓተ ቅዳሴና ፍሬ ቅዳሴዎች በአንድ ላይ። Ge'ez liturgy anaphoras.",
         description="Ethiopian Orthodox Tewahedo Kidase – liturgy anaphoras (ቅዳሴ) in Ge'ez from mytewahdo.org.",
-        keywords="ኪዳን, ቅዳሴ, Kidase, liturgy, Ethiopian Orthodox, Ge'ez, mytewahdo",
-        og_title="ኪዳን – ሥርዓተ ቅዳሴ | Esubalew Chekol",
+        keywords="ቅዳሴ, Kidase, liturgy, Ethiopian Orthodox, Ge'ez, mytewahdo",
+        og_title="ቅዳሴ | Kidase | Esubalew Chekol",
         og_description="ሥርዓተ ቅዳሴና ፍሬ ቅዳሴዎች።",
         og_image=f"{SITE_URL}/assets/og-kidase.png",
         canonical_url=f"{CANONICAL_SITE_URL}/kidase",
@@ -1079,16 +1079,16 @@ def build_kidase():
         canonical = f"{CANONICAL_SITE_URL}{url}"
         breadcrumb = breadcrumb_json_list([
             ("Home", CANONICAL_SITE_URL),
-            ("ኪዳን", f"{CANONICAL_SITE_URL}/kidase"),
+            ("ቅዳሴ", f"{CANONICAL_SITE_URL}/kidase"),
             (title, canonical),
         ])
         html = render_template(
             template_item,
             title=title,
-            title_tag=f"{title} | ኪዳን | Esubalew Chekol",
+            title_tag=f"{title} | ቅዳሴ | Esubalew Chekol",
             description=f"{title} – ቅዳሴ from Ethiopian Orthodox Tewahedo liturgy.",
-            keywords="ኪዳን, ቅዳሴ, Ge'ez, liturgy, Ethiopian Orthodox",
-            og_title=f"{title} | ኪዳን",
+            keywords="ቅዳሴ, Ge'ez, liturgy, Ethiopian Orthodox",
+            og_title=f"{title} | ቅዳሴ",
             og_description=title,
             og_image=f"{SITE_URL}/assets/og-kidase.png",
             canonical_url=canonical,
