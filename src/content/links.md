@@ -48,7 +48,9 @@ og_type: "website"
 
 - [የኢትጵያ ኦርቶዶክስ ተዋህዶ ቤተክርስቲያን እምነት እና ስርዓት](https://www.ethiopianorthodox.org/) - Ethiopian Orthodox Tewahedo Church - Faith and System
 
-- [ምስባክ](https://mytewahdo.org/%E1%88%9D%E1%88%B5%E1%89%A3%E1%8A%AD-2/) - ምስባክ
+- [ምስባክ](/misbak) - ምስባክ
+
+- [ጸሎተ ነግህ](/tselote-negih)
 
 - [ማኅሌት](https://mytewahdo.org/%e1%88%9b%e1%8a%85%e1%88%8c%e1%89%b5/) - ማኅሌት
 

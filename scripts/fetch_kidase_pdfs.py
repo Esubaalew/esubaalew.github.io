@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Download Kidase (ኪዳን) PDFs from mytewahdo.org and extract text to
+Download Kidase (ቅዳሴ) PDFs from mytewahdo.org and extract text to
 src/content/kidase/<slug>.txt. Uses the same link list as the Kidase index page.
 Requires: requests, pdftotext (poppler). Run from project root.
 """

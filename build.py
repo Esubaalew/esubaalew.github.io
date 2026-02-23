@@ -1026,7 +1026,7 @@ KIDASE_PDF_URLS = {
 
 
 def build_kidase():
-    """Build Kidase (ኪዳን) list page and one page per liturgy (parsed text or PDF link). Source: mytewahdo.org."""
+    """Build Kidase (ቅዳሴ) list page and one page per liturgy (parsed text or PDF link). Source: mytewahdo.org."""
     kidase_dir = CONTENT / "kidase"
     list_file = kidase_dir / "list.json"
     if not list_file.exists():
@@ -1105,6 +1105,89 @@ def build_kidase():
         (output_base / slug / "index.html").write_text(html, encoding="utf-8")
         pages.append({"url": url, "title": title, "slug": slug})
     print(f"✓ Built Kidase: list + {len(pages)} liturgy pages")
+    return pages
+
+
+def build_tselote_negih():
+    """Build ጸሎተ ነግህ list page and one page per item (PDF link). Source: mytewahdo.org."""
+    sn_dir = CONTENT / "tselote-negih"
+    list_file = sn_dir / "list.json"
+    if not list_file.exists():
+        return []
+    items = json.loads(list_file.read_text(encoding="utf-8"))
+    if not items:
+        return []
+    output_base = OUTPUT / "tselote-negih"
+    output_base.mkdir(parents=True, exist_ok=True)
+    template_index = read_template("tselote-negih-index.html")
+    template_item = read_template("tselote-negih-item.html")
+    list_html = '<ul class="tselote-negih-list">\n'
+    for item in items:
+        title = item["title"]
+        slug = item["slug"]
+        url = f"/tselote-negih/{slug}"
+        list_html += f'  <li><a href="{url}">{html_lib.escape(title)}</a></li>\n'
+    list_html += "</ul>\n"
+    list_html += f'<p class="tselote-negih-count">{len(items)} ጸሎቶች</p>'
+    html_index = render_template(
+        template_index,
+        title_tag="ጸሎተ ነግህ | Esubalew Chekol",
+        title_ethiopic="ጸሎተ ነግህ",
+        subtitle="",
+        description="ጸሎተ ነግህ (Prayer of the Covenant): daily morning service of prayer and supplication based on the promises of mercy given by Christ to humanity and to the saints; a time of repentance and protection. Ethiopian Orthodox Tewahedo.",
+        keywords="ጸሎተ ነግህ, Kidan, Covenant, Ethiopian Orthodox, Ge'ez, prayers",
+        og_title="ጸሎተ ነግህ | Esubalew Chekol",
+        og_description="ጸሎተ ነግህ – Prayer of the Covenant: daily morning service of prayer and supplication.",
+        og_image=f"{SITE_URL}/assets/og-tselote-negih.png",
+        canonical_url=f"{CANONICAL_SITE_URL}/tselote-negih",
+        content=list_html,
+    )
+    (output_base / "index.html").write_text(html_index, encoding="utf-8")
+    pages = []
+    for item in items:
+        title = item["title"]
+        slug = item["slug"]
+        pdf_url = item.get("pdf_url", "")
+        pdf_link = f'<a href="{html_lib.escape(pdf_url)}" target="_blank" rel="noopener">PDF (mytewahdo.org)</a>' if pdf_url else "mytewahdo.org"
+        placeholder = (
+            '<section class="tselote-negih-section tselote-negih-placeholder">'
+            f'<div class="tselote-negih-section-text">ጽሑፍ ገና አልተዋሀደም። Text not yet on site. Download {pdf_link} to read.</div>'
+            "</section>"
+        )
+        body_file = sn_dir / f"{slug}.txt"
+        if body_file.exists():
+            raw_body = body_file.read_text(encoding="utf-8")
+            body_html = parse_kidase_content(raw_body)
+            body_html = body_html.replace("kidase-section", "tselote-negih-section").replace("kidase-section-text", "tselote-negih-section-text").replace("kidase-section-label", "tselote-negih-section-label")
+            if not body_html.strip():
+                body_html = placeholder
+        else:
+            body_html = placeholder
+        url = f"/tselote-negih/{slug}"
+        canonical = f"{CANONICAL_SITE_URL}{url}"
+        breadcrumb = breadcrumb_json_list([
+            ("Home", CANONICAL_SITE_URL),
+            ("ጸሎተ ነግህ", f"{CANONICAL_SITE_URL}/tselote-negih"),
+            (title, canonical),
+        ])
+        html = render_template(
+            template_item,
+            title=title,
+            title_tag=f"{title} | ጸሎተ ነግህ | Esubalew Chekol",
+            description=f"{title} – ጸሎተ ነግህ (Prayer of the Covenant), Ethiopian Orthodox Tewahedo.",
+            keywords="ጸሎተ ነግህ, Ge'ez, Ethiopian Orthodox",
+            og_title=f"{title} – ጸሎተ ነግህ | Esubalew Chekol",
+            og_description=f"{title} – ጸሎተ ነግህ (Prayer of the Covenant).",
+            og_image=f"{SITE_URL}/assets/og-tselote-negih-{slug}.png",
+            og_image_alt=f"{title} – ጸሎተ ነግህ | Esubalew Chekol",
+            canonical_url=canonical,
+            body_html=body_html,
+            breadcrumb_json=breadcrumb,
+        )
+        (output_base / slug).mkdir(exist_ok=True)
+        (output_base / slug / "index.html").write_text(html, encoding="utf-8")
+        pages.append({"url": url, "title": title, "slug": slug})
+    print(f"✓ Built ጸሎተ ነግህ: list + {len(pages)} pages")
     return pages
 
 
@@ -1416,7 +1499,7 @@ def copy_static():
         print("✓ Copied geez images")
 
 
-def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], geez_pages: list[dict], misbak_pages: list[dict], cs_articles: list[dict], himamat_built: bool = False, kidase_pages: list[dict] = None):
+def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], geez_pages: list[dict], misbak_pages: list[dict], cs_articles: list[dict], himamat_built: bool = False, kidase_pages: list[dict] = None, tselote_negih_pages: list[dict] = None):
     """Generate sitemap.xml with lastmod and changefreq for SEO."""
     today = datetime.now().strftime("%Y-%m-%d")
     entries = [
@@ -1440,6 +1523,10 @@ def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], gee
         entries.append((f"{CANONICAL_SITE_URL}/kidase", "0.7", today, "monthly"))
         for k in kidase_pages:
             entries.append((f"{CANONICAL_SITE_URL}{k['url']}", "0.7", today, "yearly"))
+    if tselote_negih_pages is not None:
+        entries.append((f"{CANONICAL_SITE_URL}/tselote-negih", "0.7", today, "monthly"))
+        for s in tselote_negih_pages:
+            entries.append((f"{CANONICAL_SITE_URL}{s['url']}", "0.7", today, "yearly"))
     if cs_articles:
         entries.append((f"{CANONICAL_SITE_URL}/cs", "0.8", today, "monthly"))
     for post in posts:
@@ -1506,6 +1593,7 @@ def main():
     misbak_pages = build_misbak()
     himamat_built = build_himamat()
     kidase_pages = build_kidase()
+    tselote_negih_pages = build_tselote_negih()
     cs_articles = build_cs()
     build_works_index(wegs, "wegoch", {
         "lang": "am",
@@ -1573,7 +1661,7 @@ def main():
     build_404()
     print()
     copy_static()
-    generate_sitemap(posts, wegs, poems, geez_pages, misbak_pages, cs_articles, himamat_built, kidase_pages)
+    generate_sitemap(posts, wegs, poems, geez_pages, misbak_pages, cs_articles, himamat_built, kidase_pages, tselote_negih_pages)
     
     print("\nSite built successfully!")
     print(f"   Output: {OUTPUT}\n")

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Extract text from Kidase (ኪዳን) PDFs into src/content/kidase/<slug>.txt.
+Extract text from Kidase (ቅዳሴ) PDFs into src/content/kidase/<slug>.txt.
 Place PDFs in tmp_kidase_pdfs/ named by slug (e.g. kedase-hawaryat.pdf).
 Requires: pdftotext (poppler). Run from project root.
 """

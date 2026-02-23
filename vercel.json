@@ -1,5 +1,23 @@
 {
   "installCommand": "uv venv && uv pip install -r requirements.txt",
   "buildCommand": ".venv/bin/python scripts/generate_og_images.py && .venv/bin/python build.py",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "query", "key": "q" }],
+      "destination": "/:path*",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    { "source": "/misbak/:path", "destination": "/misbak/:path/index.html" },
+    { "source": "/kidase/:path", "destination": "/kidase/:path/index.html" },
+    { "source": "/tselote-negih/:path", "destination": "/tselote-negih/:path/index.html" },
+    { "source": "/geez/:path", "destination": "/geez/:path/index.html" },
+    { "source": "/getem/:path", "destination": "/getem/:path/index.html" },
+    { "source": "/wegoch/:path", "destination": "/wegoch/:path/index.html" },
+    { "source": "/cs/:path", "destination": "/cs/:path/index.html" },
+    { "source": "/blog/:path", "destination": "/blog/:path/index.html" }
+  ]
 }

@@ -16,6 +16,7 @@ GEEZ_DIR = Path("src/content/geez")
 MISBAK_DIR = Path("src/content/misbak")
 CS_DIR = Path("src/content/cs")
 KIDASE_LIST = Path("src/content/kidase/list.json")
+TSELOTE_NEGIH_LIST = Path("src/content/tselote-negih/list.json")
 ASSETS_DIR = Path("docs/assets")
 FONT_DIR = Path("docs/assets")
 OUTPUT_WIDTH = 1200
@@ -362,6 +363,37 @@ def process_kidase(force_regenerate: bool = False):
     return generated, skipped
 
 
+def process_tselote_negih(force_regenerate: bool = False):
+    """Generate OG image per item from list.json (title + slug). Same pattern as Kidase."""
+    if not TSELOTE_NEGIH_LIST.exists():
+        return 0, 0
+    import json
+    items = json.loads(TSELOTE_NEGIH_LIST.read_text(encoding="utf-8"))
+    if not items:
+        return 0, 0
+    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+    generated = 0
+    skipped = 0
+    for item in items:
+        title = item.get("title", "")
+        slug = item.get("slug", "")
+        if not slug:
+            continue
+        og_base = f"og-tselote-negih-{slug}"
+        og_png = ASSETS_DIR / f"{og_base}.png"
+        og_svg = ASSETS_DIR / f"{og_base}.svg"
+        if not force_regenerate and (og_png.exists() or og_svg.exists()):
+            skipped += 1
+            continue
+        if not title:
+            continue
+        svg_content = generate_svg(title)
+        og_svg.write_text(svg_content, encoding="utf-8")
+        convert_svg_to_png(og_svg, og_png)
+        generated += 1
+    return generated, skipped
+
+
 def update_og_image_in_md(md_file: Path, og_image_path: str):
     """Update the og_image field in markdown frontmatter."""
     content = md_file.read_text(encoding="utf-8")
@@ -428,6 +460,8 @@ def main():
     cs_gen, cs_skip = process_works(CS_DIR, "cs", force_regenerate=force)
     print("\n📿 Processing Kidase...")
     kidase_gen, kidase_skip = process_kidase(force_regenerate=force)
+    print("\n📿 Processing ጸሎተ ነግህ...")
+    tselote_negih_gen, tselote_negih_skip = process_tselote_negih(force_regenerate=force)
     print("\n🖼️  Ensuring section index OG images...")
     ensure_section_og_image("misbak", "ምስባክ – Misbak", force=force)
     ensure_section_og_image("wegoch", "ወጎች – Wegs", force=force)
@@ -436,8 +470,9 @@ def main():
     ensure_section_og_image("cs", "CS – Computer Science", force=force)
     ensure_section_og_image("himamat", "ህማማት – ዕለተ ዐርብ ስቅለት", force=force)
     ensure_section_og_image("kidase", "ቅዳሴ – Kidase", force=force)
-    total_gen = blog_gen + weg_gen + poem_gen + geez_gen + misbak_gen + cs_gen + kidase_gen
-    total_skip = blog_skip + weg_skip + poem_skip + geez_skip + misbak_skip + cs_skip + kidase_skip
+    ensure_section_og_image("tselote-negih", "ጸሎተ ነግህ", force=force)
+    total_gen = blog_gen + weg_gen + poem_gen + geez_gen + misbak_gen + cs_gen + kidase_gen + tselote_negih_gen
+    total_skip = blog_skip + weg_skip + poem_skip + geez_skip + misbak_skip + cs_skip + kidase_skip + tselote_negih_skip
     
     print(f"\n📊 Summary: {total_gen} generated, {total_skip} skipped")
 
