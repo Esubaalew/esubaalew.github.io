@@ -1046,6 +1046,10 @@ def build_kidase():
         list_html += f'  <li><a href="{url}">{title}</a></li>\n'
     list_html += "</ul>\n"
     list_html += f'<p class="kidase-count">{len(items)} ቅዳሴዎች</p>'
+    kidase_breadcrumb = breadcrumb_json_list([
+        ("Home", CANONICAL_SITE_URL),
+        ("ቅዳሴ", f"{CANONICAL_SITE_URL}/kidase"),
+    ])
     html_index = render_template(
         template_index,
         title_tag="ቅዳሴ | Kidase | Esubalew Chekol",
@@ -1057,6 +1061,7 @@ def build_kidase():
         og_description="ሥርዓተ ቅዳሴና ፍሬ ቅዳሴዎች።",
         og_image=f"{SITE_URL}/assets/og-kidase.png",
         canonical_url=f"{CANONICAL_SITE_URL}/kidase",
+        breadcrumb_json=kidase_breadcrumb,
         content=list_html,
     )
     (output_base / "index.html").write_text(html_index, encoding="utf-8")
@@ -1129,6 +1134,10 @@ def build_tselote_negih():
         list_html += f'  <li><a href="{url}">{html_lib.escape(title)}</a></li>\n'
     list_html += "</ul>\n"
     list_html += f'<p class="tselote-negih-count">{len(items)} ጸሎቶች</p>'
+    tselote_breadcrumb = breadcrumb_json_list([
+        ("Home", CANONICAL_SITE_URL),
+        ("ጸሎተ ነግህ", f"{CANONICAL_SITE_URL}/tselote-negih"),
+    ])
     html_index = render_template(
         template_index,
         title_tag="ጸሎተ ነግህ | Esubalew Chekol",
@@ -1140,6 +1149,7 @@ def build_tselote_negih():
         og_description="ጸሎተ ነግህ – Prayer of the Covenant: daily morning service of prayer and supplication.",
         og_image=f"{SITE_URL}/assets/og-tselote-negih.png",
         canonical_url=f"{CANONICAL_SITE_URL}/tselote-negih",
+        breadcrumb_json=tselote_breadcrumb,
         content=list_html,
     )
     (output_base / "index.html").write_text(html_index, encoding="utf-8")
@@ -1401,6 +1411,10 @@ def build_metshaf_qidus():
                 f'</li>\n'
             )
         index_html += f'  </ul>\n</div>\n'
+    mq_breadcrumb = breadcrumb_json_list([
+        ("Home", CANONICAL_SITE_URL),
+        ("መጽሐፍ ቅዱስ", f"{CANONICAL_SITE_URL}/metshaf-qidus"),
+    ])
     html_out = render_template(
         tpl_index,
         title_tag="መጽሐፍ ቅዱስ — Ethiopic Bible | Esubalew Chekol",
@@ -1410,6 +1424,7 @@ def build_metshaf_qidus():
         og_description="The complete Ethiopic Bible in Ge'ez script",
         og_image=f"{SITE_URL}/assets/og-metshaf-qidus.png",
         canonical_url=f"{CANONICAL_SITE_URL}/metshaf-qidus",
+        breadcrumb_json=mq_breadcrumb,
         content=index_html,
         book_count=str(len(books)),
         chapter_count=str(total_chapters),
@@ -1512,7 +1527,7 @@ def build_metshaf_qidus():
             ch_og = f"{SITE_URL}/assets/og-metshaf-qidus-{slug}-{ch}.png"
             ch_html = render_template(
                 tpl_chapter,
-                title_tag=f"{geez} {ch} — {latin} | መጽሐፍ ቅዱስ",
+                title_tag=f"{geez} {ch} — {latin} | መጽሐፍ ቅዱስ | Esubalew Chekol",
                 description=f"{geez} chapter {ch} ({english}) — Ethiopic Bible in Ge'ez script.",
                 keywords=f"{geez}, {latin}, chapter {ch}, መጽሐፍ ቅዱስ, Ge'ez",
                 og_title=f"{geez} {ch} — {latin}",
@@ -1613,10 +1628,14 @@ def build_404():
         og_image=f"{SITE_URL}/assets/og-404.png",
         og_image_alt="404 - Esubalew Chekol",
         og_type="website",
-        canonical_url=CANONICAL_SITE_URL,
+        canonical_url=f"{CANONICAL_SITE_URL}/404",
         content=content_html,
     )
-    
+    html = html.replace(
+        '<meta name="robots" content="index, follow" />',
+        '<meta name="robots" content="noindex, nofollow" />',
+        1,
+    )
     (OUTPUT / "404.html").write_text(html, encoding="utf-8")
     print("✓ Built 404.html")
 
@@ -1698,11 +1717,11 @@ def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], gee
         entries.append((f"{CANONICAL_SITE_URL}/misbak", "0.8", today, "monthly"))
     if himamat_built:
         entries.append((f"{CANONICAL_SITE_URL}/himamat", "0.7", today, "yearly"))
-    if kidase_pages is not None:
+    if kidase_pages:
         entries.append((f"{CANONICAL_SITE_URL}/kidase", "0.7", today, "monthly"))
         for k in kidase_pages:
             entries.append((f"{CANONICAL_SITE_URL}{k['url']}", "0.7", today, "yearly"))
-    if tselote_negih_pages is not None:
+    if tselote_negih_pages:
         entries.append((f"{CANONICAL_SITE_URL}/tselote-negih", "0.7", today, "monthly"))
         for s in tselote_negih_pages:
             entries.append((f"{CANONICAL_SITE_URL}{s['url']}", "0.7", today, "yearly"))

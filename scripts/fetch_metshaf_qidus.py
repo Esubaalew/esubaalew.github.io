@@ -243,6 +243,9 @@ def extract_geez_text(html_content: str) -> str:
     for line in body.split('\n'):
         line = line.strip()
         line = re.sub(r'\s+', ' ', line)
+        if re.match(r'^Nr\.\s*Vers', line):
+            continue
+        line = re.sub(r'[◉◎]\s*(?:Rahlf|Ludolf)\s*', '', line).strip()
         if line and line != '\xa0' and line != '&nbsp;':
             lines.append(line)
 

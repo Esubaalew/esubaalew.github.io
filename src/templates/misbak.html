@@ -19,10 +19,13 @@
     <meta property="og:type" content="article" />
     <meta property="og:url" content="{{canonical_url}}" />
     <meta property="og:site_name" content="Esubalew Chekol - ምስባክ" />
+    <meta property="og:locale" content="am_ET" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@esubaalew" />
     <meta name="twitter:creator" content="@esubaalew" />
-
+    <meta name="twitter:title" content="{{og_title}}" />
+    <meta name="twitter:description" content="{{og_description}}" />
+    <meta name="twitter:image" content="{{og_image}}" />
     <script type="application/ld+json">
     {{breadcrumb_json}}
     </script>
@@ -76,12 +79,14 @@
       </header>
 
       <main class="misbak-content">
-        <h1 class="misbak-title">{{title}}</h1>
-        <div class="misbak-container">
-          {{source_section}}
-          <div class="misbak-primary">{{geez_text}}</div>
-          {{meaning_section}}
-        </div>
+        <article>
+          <h1 class="misbak-title">{{title}}</h1>
+          <div class="misbak-container">
+            {{source_section}}
+            <div class="misbak-primary">{{geez_text}}</div>
+            {{meaning_section}}
+          </div>
+        </article>
       </main>
 
       <a href="/misbak" class="misbak-back">← ምስባክ</a>

@@ -13,11 +13,15 @@
     <meta property="og:title" content="{{og_title}}" />
     <meta property="og:description" content="{{og_description}}" />
     <meta property="og:image" content="{{og_image}}" />
+    <meta property="og:type" content="article" />
     <meta property="og:url" content="{{canonical_url}}" />
-    <meta property="og:site_name" content="Esubalew Chekol - ህማማት" />
-
+    <meta property="og:site_name" content="Esubalew Chekol" />
+    <meta property="og:locale" content="am_ET" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@esubaalew" />
+    <meta name="twitter:title" content="{{og_title}}" />
+    <meta name="twitter:description" content="{{og_description}}" />
+    <meta name="twitter:image" content="{{og_image}}" />
 
     <script type="application/ld+json">
     {{breadcrumb_json}}
@@ -56,9 +60,11 @@
       </header>
 
       <main class="himamat-content">
-        <h1 class="himamat-title">{{title}}</h1>
-        <p class="himamat-subtitle">{{subtitle}}</p>
-        <div class="himamat-body">{{body_text}}</div>
+        <article>
+          <h1 class="himamat-title">{{title}}</h1>
+          <p class="himamat-subtitle">{{subtitle}}</p>
+          <div class="himamat-body">{{body_text}}</div>
+        </article>
         <p class="himamat-credit">ምንጭ / Source: <a href="https://mytewahdo.org/" target="_blank" rel="noopener">mytewahdo.org</a></p>
         <a href="/" class="himamat-back">← Home</a>
       </main>

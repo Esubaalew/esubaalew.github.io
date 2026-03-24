@@ -11,6 +11,7 @@
     }
   ],
   "rewrites": [
+    { "source": "/favicon.ico", "destination": "/assets/favicon.png" },
     { "source": "/misbak/:path", "destination": "/misbak/:path/index.html" },
     { "source": "/kidase/:path", "destination": "/kidase/:path/index.html" },
     { "source": "/tselote-negih/:path", "destination": "/tselote-negih/:path/index.html" },

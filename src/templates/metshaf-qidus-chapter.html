@@ -12,8 +12,14 @@
     <meta property="og:description" content="{{og_description}}" />
     <meta property="og:image" content="{{og_image}}" />
     <meta property="og:image:alt" content="{{og_image_alt}}" />
+    <meta property="og:type" content="article" />
     <meta property="og:url" content="{{canonical_url}}" />
+    <meta property="og:site_name" content="Esubalew Chekol" />
+    <meta property="og:locale" content="gez" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{{og_title}}" />
+    <meta name="twitter:description" content="{{og_description}}" />
+    <meta name="twitter:image" content="{{og_image}}" />
     <script type="application/ld+json">{{breadcrumb_json}}</script>
     <link rel="icon" type="image/png" href="{{favicon_url}}" sizes="32x32" />
     <link rel="apple-touch-icon" href="{{apple_touch_icon_url}}" sizes="180x180" />
@@ -51,13 +57,15 @@
         </nav>
       </header>
       <main class="mq-chapter">
-        <div class="mq-chapter-header">
-          <h1 class="mq-chapter-title">{{geez_title}} {{chapter_num}}</h1>
-          <p class="mq-chapter-sub">{{latin_title}} {{chapter_num}} · {{english_title}}</p>
-        </div>
-        <div class="mq-text">
-          <div class="mq-verse">{{body_html}}</div>
-        </div>
+        <article>
+          <div class="mq-chapter-header">
+            <h1 class="mq-chapter-title">{{geez_title}} {{chapter_num}}</h1>
+            <p class="mq-chapter-sub">{{latin_title}} {{chapter_num}} · {{english_title}}</p>
+          </div>
+          <div class="mq-text">
+            <div class="mq-verse">{{body_html}}</div>
+          </div>
+        </article>
         <p class="mq-credit">Source: <a href="https://www.tau.ac.il/~hacohen/Biblia.html" target="_blank" rel="noopener">Ran HaCohen, Tel Aviv University</a></p>
         <div class="mq-chapter-nav">
           {{prev_chapter_link}}

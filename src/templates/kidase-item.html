@@ -12,8 +12,14 @@
     <meta property="og:description" content="{{og_description}}" />
     <meta property="og:image" content="{{og_image}}" />
     <meta property="og:image:alt" content="{{og_image_alt}}" />
+    <meta property="og:type" content="article" />
     <meta property="og:url" content="{{canonical_url}}" />
+    <meta property="og:site_name" content="Esubalew Chekol" />
+    <meta property="og:locale" content="am_ET" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{{og_title}}" />
+    <meta name="twitter:description" content="{{og_description}}" />
+    <meta name="twitter:image" content="{{og_image}}" />
     <script type="application/ld+json">{{breadcrumb_json}}</script>
     <link rel="icon" type="image/png" href="{{favicon_url}}" sizes="32x32" />
     <link rel="apple-touch-icon" href="{{apple_touch_icon_url}}" sizes="180x180" />
@@ -45,8 +51,10 @@
         </nav>
       </header>
       <main class="kidase-content">
-        <h1 class="kidase-title">{{title}}</h1>
-        <div class="kidase-body">{{body_html}}</div>
+        <article>
+          <h1 class="kidase-title">{{title}}</h1>
+          <div class="kidase-body">{{body_html}}</div>
+        </article>
         <p class="kidase-credit">ምንጭ / Source: <a href="https://mytewahdo.org/" target="_blank" rel="noopener">mytewahdo.org</a></p>
         <a href="/kidase" class="kidase-back">← Back to Kidase</a>
       </main>
