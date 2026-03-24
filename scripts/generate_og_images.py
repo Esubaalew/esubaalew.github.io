@@ -95,6 +95,49 @@ def escape_xml(text: str) -> str:
     )
 
 
+def _generate_og_pillow(title: str, png_path: Path) -> bool:
+    """Generate OG image directly with Pillow. Handles Ethiopic text reliably."""
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:
+        return False
+    font_path = ETHIOPIC_FONT_BOLD_PATH if ETHIOPIC_FONT_BOLD_PATH.exists() else ETHIOPIC_FONT_PATH
+    if not font_path.exists():
+        return False
+    bg = (10, 10, 10)
+    fg = (237, 237, 237)
+    grey = (102, 102, 102)
+    img = Image.new("RGB", (OUTPUT_WIDTH, OUTPUT_HEIGHT), bg)
+    draw = ImageDraw.Draw(img)
+    lines = wrap_text(title, 25 if has_ethiopic(title) else 40)
+    font_size = 48 if has_ethiopic(title) else 52
+    font = ImageFont.truetype(str(font_path), font_size)
+    line_height = 70
+    total_text_h = len(lines) * line_height
+    y = (OUTPUT_HEIGHT // 2) - (total_text_h // 2)
+    for line in lines:
+        bbox = draw.textbbox((0, 0), line, font=font)
+        tw = bbox[2] - bbox[0]
+        x = (OUTPUT_WIDTH - tw) // 2
+        draw.text((x, y), line, font=font, fill=fg)
+        y += line_height
+    underline_y = y + 20
+    draw.line([(300, underline_y), (900, underline_y)], fill=(66, 66, 66), width=1)
+    footer_font = ImageFont.truetype(str(font_path), 18) if has_ethiopic(title) else ImageFont.load_default()
+    try:
+        footer_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 18)
+    except (OSError, IOError):
+        try:
+            footer_font = ImageFont.truetype("Arial", 18)
+        except (OSError, IOError):
+            footer_font = ImageFont.load_default()
+    fb = draw.textbbox((0, 0), "esubalew.dev", font=footer_font)
+    fw = fb[2] - fb[0]
+    draw.text(((OUTPUT_WIDTH - fw) // 2, 565), "esubalew.dev", font=footer_font, fill=grey)
+    img.save(png_path, "PNG")
+    return True
+
+
 def generate_svg(title: str) -> str:
     """Generate minimal SVG content for the OG image with font support."""
     lines = wrap_text(title, 40)
@@ -320,11 +363,13 @@ def process_works(content_dir: Path, work_type: str, force_regenerate: bool = Fa
             print(f"Skipping {md_file.name} - No title found")
             continue
         
-        svg_content = generate_svg(title)
-        og_svg.write_text(svg_content, encoding="utf-8")
-        print(f"Generated {og_svg.name}")
-        
-        convert_svg_to_png(og_svg, og_png)
+        if has_ethiopic(title) and _generate_og_pillow(title, og_png):
+            print(f"Generated {og_png.name} (Pillow)")
+        else:
+            svg_content = generate_svg(title)
+            og_svg.write_text(svg_content, encoding="utf-8")
+            print(f"Generated {og_svg.name}")
+            convert_svg_to_png(og_svg, og_png)
         update_og_image_in_md(md_file, f"/assets/{og_base}.png")
         
         generated += 1
@@ -356,9 +401,12 @@ def process_kidase(force_regenerate: bool = False):
             continue
         if not title:
             continue
-        svg_content = generate_svg(title)
-        og_svg.write_text(svg_content, encoding="utf-8")
-        convert_svg_to_png(og_svg, og_png)
+        if has_ethiopic(title) and _generate_og_pillow(title, og_png):
+            print(f"Generated {og_png.name} (Pillow)")
+        else:
+            svg_content = generate_svg(title)
+            og_svg.write_text(svg_content, encoding="utf-8")
+            convert_svg_to_png(og_svg, og_png)
         generated += 1
     return generated, skipped
 
@@ -387,9 +435,12 @@ def process_tselote_negih(force_regenerate: bool = False):
             continue
         if not title:
             continue
-        svg_content = generate_svg(title)
-        og_svg.write_text(svg_content, encoding="utf-8")
-        convert_svg_to_png(og_svg, og_png)
+        if has_ethiopic(title) and _generate_og_pillow(title, og_png):
+            print(f"Generated {og_png.name} (Pillow)")
+        else:
+            svg_content = generate_svg(title)
+            og_svg.write_text(svg_content, encoding="utf-8")
+            convert_svg_to_png(og_svg, og_png)
         generated += 1
     return generated, skipped
 
@@ -416,6 +467,9 @@ def ensure_section_og_image(section: str, title: str, force: bool = False) -> bo
     if out_png.exists() and not force:
         return False
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+    if has_ethiopic(title) and _generate_og_pillow(title, out_png):
+        print(f"Generated section OG: {out_png.name} (Pillow)")
+        return True
     svg_content = generate_svg(title)
     svg_path = ASSETS_DIR / f"_og-section-{section}.svg"
     svg_path.write_text(svg_content, encoding="utf-8")
