@@ -461,6 +461,91 @@ def update_og_image_in_md(md_file: Path, og_image_path: str):
         print(f"Updated {md_file.name} with new OG image")
 
 
+def process_metshaf_qidus(force_regenerate: bool = False):
+    """Generate per-book OG images for the Ethiopic Bible section."""
+    import json
+    list_file = Path("src/content/metshaf-qidus/list.json")
+    if not list_file.exists():
+        return 0, 0
+    books = json.loads(list_file.read_text(encoding="utf-8"))
+    if not books:
+        return 0, 0
+    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+    generated = 0
+    skipped = 0
+    for book in books:
+        slug = book.get("slug", "")
+        geez = book.get("geez", "")
+        latin = book.get("latin", "")
+        if not slug or not geez:
+            continue
+        og_base = f"og-metshaf-qidus-{slug}"
+        og_png = ASSETS_DIR / f"{og_base}.png"
+        if not force_regenerate and og_png.exists():
+            print(f"⏭️  Skipping {slug} - OG image exists")
+            skipped += 1
+            continue
+        title = f"{geez} — {latin}"
+        if _generate_og_pillow(title, og_png):
+            print(f"Generated {og_png.name} (Pillow)")
+        else:
+            svg_content = generate_svg(title)
+            svg_path = ASSETS_DIR / f"_og-mq-{slug}.svg"
+            svg_path.write_text(svg_content, encoding="utf-8")
+            convert_svg_to_png(svg_path, og_png)
+            if svg_path.exists():
+                svg_path.unlink()
+        generated += 1
+    return generated, skipped
+
+
+def process_metshaf_qidus_chapters(force_regenerate: bool = False):
+    """Generate per-chapter OG images for the Ethiopic Bible section."""
+    import json
+    list_file = Path("src/content/metshaf-qidus/list.json")
+    if not list_file.exists():
+        return 0, 0
+    books = json.loads(list_file.read_text(encoding="utf-8"))
+    if not books:
+        return 0, 0
+    content_base = Path("src/content/metshaf-qidus")
+    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+    generated = 0
+    skipped = 0
+    for book in books:
+        slug = book.get("slug", "")
+        geez = book.get("geez", "")
+        latin = book.get("latin", "")
+        ch_count = book.get("chapters", 0)
+        if not slug or not geez:
+            continue
+        book_dir = content_base / slug
+        img_dir = book_dir / "misloch"
+        for ch in range(1, ch_count + 1):
+            has_text = (book_dir / f"{ch}.txt").exists()
+            has_img = img_dir.exists() and (img_dir / f"{ch}.png").exists()
+            if not has_text and not has_img:
+                continue
+            og_base = f"og-metshaf-qidus-{slug}-{ch}"
+            og_png = ASSETS_DIR / f"{og_base}.png"
+            if not force_regenerate and og_png.exists():
+                skipped += 1
+                continue
+            title = f"{geez} {ch} — {latin}"
+            if _generate_og_pillow(title, og_png):
+                pass
+            else:
+                svg_content = generate_svg(title)
+                svg_path = ASSETS_DIR / f"_og-mqc-{slug}-{ch}.svg"
+                svg_path.write_text(svg_content, encoding="utf-8")
+                convert_svg_to_png(svg_path, og_png)
+                if svg_path.exists():
+                    svg_path.unlink()
+            generated += 1
+    print(f"  Generated {generated} chapter OG images, skipped {skipped}")
+    return generated, skipped
+
+
 def ensure_section_og_image(section: str, title: str, force: bool = False) -> bool:
     """Generate section index OG image (e.g. og-misbak.png) if missing. Used for list page preview."""
     out_png = ASSETS_DIR / f"og-{section}.png"
@@ -516,6 +601,10 @@ def main():
     kidase_gen, kidase_skip = process_kidase(force_regenerate=force)
     print("\n📿 Processing ጸሎተ ነግህ...")
     tselote_negih_gen, tselote_negih_skip = process_tselote_negih(force_regenerate=force)
+    print("\n📖 Processing መጽሐፍ ቅዱስ books...")
+    mq_gen, mq_skip = process_metshaf_qidus(force_regenerate=force)
+    print("\n📖 Processing መጽሐፍ ቅዱስ chapters...")
+    mqc_gen, mqc_skip = process_metshaf_qidus_chapters(force_regenerate=force)
     print("\n🖼️  Ensuring section index OG images...")
     ensure_section_og_image("misbak", "ምስባክ – Misbak", force=force)
     ensure_section_og_image("wegoch", "ወጎች – Wegs", force=force)
@@ -526,8 +615,8 @@ def main():
     ensure_section_og_image("kidase", "ቅዳሴ – Kidase", force=force)
     ensure_section_og_image("tselote-negih", "ጸሎተ ነግህ", force=force)
     ensure_section_og_image("metshaf-qidus", "መጽሐፍ ቅዱስ – Ethiopic Bible", force=force)
-    total_gen = blog_gen + weg_gen + poem_gen + geez_gen + misbak_gen + cs_gen + kidase_gen + tselote_negih_gen
-    total_skip = blog_skip + weg_skip + poem_skip + geez_skip + misbak_skip + cs_skip + kidase_skip + tselote_negih_skip
+    total_gen = blog_gen + weg_gen + poem_gen + geez_gen + misbak_gen + cs_gen + kidase_gen + tselote_negih_gen + mq_gen + mqc_gen
+    total_skip = blog_skip + weg_skip + poem_skip + geez_skip + misbak_skip + cs_skip + kidase_skip + tselote_negih_skip + mq_skip + mqc_skip
     
     print(f"\n📊 Summary: {total_gen} generated, {total_skip} skipped")
 

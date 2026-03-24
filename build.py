@@ -1446,6 +1446,7 @@ def build_metshaf_qidus():
             ("መጽሐፍ ቅዱስ", f"{CANONICAL_SITE_URL}/metshaf-qidus"),
             (geez, canonical),
         ])
+        book_og = f"{SITE_URL}/assets/og-metshaf-qidus-{slug}.png"
         book_html = render_template(
             tpl_book,
             title_tag=f"{geez} — {latin} | መጽሐፍ ቅዱስ | Esubalew Chekol",
@@ -1453,7 +1454,7 @@ def build_metshaf_qidus():
             keywords=f"{geez}, {latin}, {english}, መጽሐፍ ቅዱስ, Ethiopic Bible, Ge'ez",
             og_title=f"{geez} — {latin}",
             og_description=f"{geez} ({english}) — {ch_count} chapters in Ge'ez",
-            og_image=f"{SITE_URL}/assets/og-metshaf-qidus.png",
+            og_image=book_og,
             og_image_alt=f"{geez} — መጽሐፍ ቅዱስ",
             canonical_url=canonical,
             breadcrumb_json=breadcrumb,
@@ -1508,6 +1509,7 @@ def build_metshaf_qidus():
                 (geez, f"{CANONICAL_SITE_URL}/metshaf-qidus/{slug}"),
                 (f"Ch. {ch}", ch_canonical),
             ])
+            ch_og = f"{SITE_URL}/assets/og-metshaf-qidus-{slug}-{ch}.png"
             ch_html = render_template(
                 tpl_chapter,
                 title_tag=f"{geez} {ch} — {latin} | መጽሐፍ ቅዱስ",
@@ -1515,7 +1517,7 @@ def build_metshaf_qidus():
                 keywords=f"{geez}, {latin}, chapter {ch}, መጽሐፍ ቅዱስ, Ge'ez",
                 og_title=f"{geez} {ch} — {latin}",
                 og_description=f"{geez} chapter {ch} in Ge'ez",
-                og_image=f"{SITE_URL}/assets/og-metshaf-qidus.png",
+                og_image=ch_og,
                 og_image_alt=f"{geez} {ch} — መጽሐፍ ቅዱስ",
                 canonical_url=ch_canonical,
                 breadcrumb_json=ch_breadcrumb,
