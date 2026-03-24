@@ -1,0 +1,1 @@
+src/content/metshaf-qidus/**/misloch/*.png filter=lfs diff=lfs merge=lfs -text

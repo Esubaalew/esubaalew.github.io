@@ -1359,6 +1359,183 @@ def build_cs():
     return articles
 
 
+def build_metshaf_qidus():
+    """Build the Ethiopic Bible section: index, book pages, and chapter pages."""
+    mq_dir = CONTENT / "metshaf-qidus"
+    list_file = mq_dir / "list.json"
+    if not list_file.exists():
+        return []
+    books = json.loads(list_file.read_text(encoding="utf-8"))
+    if not books:
+        return []
+    output_base = OUTPUT / "metshaf-qidus"
+    output_base.mkdir(parents=True, exist_ok=True)
+    tpl_index = read_template("metshaf-qidus-index.html")
+    tpl_book = read_template("metshaf-qidus-book.html")
+    tpl_chapter = read_template("metshaf-qidus-chapter.html")
+    all_pages = []
+    categories_order = []
+    categories = {}
+    for book in books:
+        cat = book["category"]
+        if cat not in categories:
+            categories[cat] = {"latin": book["category_latin"], "books": []}
+            categories_order.append(cat)
+        categories[cat]["books"].append(book)
+    index_html = ""
+    total_chapters = 0
+    for cat in categories_order:
+        info = categories[cat]
+        index_html += f'<div class="mq-category">\n'
+        index_html += f'  <h2 class="mq-category-title">{html_lib.escape(cat)}</h2>\n'
+        index_html += f'  <span class="mq-category-latin">{html_lib.escape(info["latin"])}</span>\n'
+        index_html += f'  <ul class="mq-books">\n'
+        for b in info["books"]:
+            ch = b["chapters"]
+            total_chapters += ch
+            index_html += (
+                f'    <li>'
+                f'<a class="mq-book-link" href="/metshaf-qidus/{html_lib.escape(b["slug"])}">{html_lib.escape(b["geez"])}</a>'
+                f' <span class="mq-book-latin">{html_lib.escape(b["latin"])}</span>'
+                f' <span class="mq-book-chapters">{ch} ch.</span>'
+                f'</li>\n'
+            )
+        index_html += f'  </ul>\n</div>\n'
+    html_out = render_template(
+        tpl_index,
+        title_tag="መጽሐፍ ቅዱስ — Ethiopic Bible | Esubalew Chekol",
+        description="መጽሐፍ ቅዱስ — the complete Ethiopic Bible in Ge'ez script. Digitized from Dillmann et al., preserved for accessibility.",
+        keywords="መጽሐፍ ቅዱስ, Ethiopic Bible, Ge'ez, Ethiopian Orthodox, Biblia Aethiopica, ኦሪት, መዝሙራት",
+        og_title="መጽሐፍ ቅዱስ — Ethiopic Bible",
+        og_description="The complete Ethiopic Bible in Ge'ez script",
+        og_image=f"{SITE_URL}/assets/og-metshaf-qidus.png",
+        canonical_url=f"{CANONICAL_SITE_URL}/metshaf-qidus",
+        content=index_html,
+        book_count=str(len(books)),
+        chapter_count=str(total_chapters),
+    )
+    (output_base / "index.html").write_text(html_out, encoding="utf-8")
+    for idx, book in enumerate(books):
+        slug = book["slug"]
+        geez = book["geez"]
+        latin = book["latin"]
+        english = book["english"]
+        ch_count = book["chapters"]
+        book_dir = output_base / slug
+        book_dir.mkdir(exist_ok=True)
+        content_dir = mq_dir / slug
+        img_dir = content_dir / "misloch"
+        grid_html = ""
+        for ch in range(1, ch_count + 1):
+            ch_file = content_dir / f"{ch}.txt" if content_dir.exists() else None
+            ch_img = img_dir / f"{ch}.png" if img_dir.exists() else None
+            has_text = ch_file and ch_file.exists() and ch_file.stat().st_size > 0
+            has_img = ch_img and ch_img.exists() and ch_img.stat().st_size > 0
+            has_content = has_text or has_img
+            cls = "mq-chapter-link" if has_content else "mq-chapter-link mq-missing"
+            if has_content:
+                grid_html += f'<a class="{cls}" href="/metshaf-qidus/{slug}/{ch}">{ch}</a>\n'
+            else:
+                grid_html += f'<span class="{cls}">{ch}</span>\n'
+        prev_link = f'<a href="/metshaf-qidus/{books[idx-1]["slug"]}">← {html_lib.escape(books[idx-1]["geez"])}</a>' if idx > 0 else ""
+        next_link = f'<a href="/metshaf-qidus/{books[idx+1]["slug"]}">{html_lib.escape(books[idx+1]["geez"])} →</a>' if idx < len(books) - 1 else ""
+        book_url = f"/metshaf-qidus/{slug}"
+        canonical = f"{CANONICAL_SITE_URL}{book_url}"
+        breadcrumb = breadcrumb_json_list([
+            ("Home", CANONICAL_SITE_URL),
+            ("መጽሐፍ ቅዱስ", f"{CANONICAL_SITE_URL}/metshaf-qidus"),
+            (geez, canonical),
+        ])
+        book_html = render_template(
+            tpl_book,
+            title_tag=f"{geez} — {latin} | መጽሐፍ ቅዱስ | Esubalew Chekol",
+            description=f"{geez} ({english}) — Ethiopic Bible in Ge'ez. {ch_count} chapters.",
+            keywords=f"{geez}, {latin}, {english}, መጽሐፍ ቅዱስ, Ethiopic Bible, Ge'ez",
+            og_title=f"{geez} — {latin}",
+            og_description=f"{geez} ({english}) — {ch_count} chapters in Ge'ez",
+            og_image=f"{SITE_URL}/assets/og-metshaf-qidus.png",
+            og_image_alt=f"{geez} — መጽሐፍ ቅዱስ",
+            canonical_url=canonical,
+            breadcrumb_json=breadcrumb,
+            geez_title=geez,
+            latin_title=latin,
+            english_title=english,
+            chapter_count=str(ch_count),
+            chapter_grid=grid_html,
+            prev_book_link=prev_link,
+            next_book_link=next_link,
+        )
+        (book_dir / "index.html").write_text(book_html, encoding="utf-8")
+        all_pages.append({"url": book_url, "title": geez, "slug": slug})
+        if not content_dir.exists():
+            continue
+        for ch in range(1, ch_count + 1):
+            ch_file = content_dir / f"{ch}.txt"
+            ch_img_src = img_dir / f"{ch}.png" if img_dir.exists() else None
+            has_text = ch_file.exists() and ch_file.stat().st_size > 0
+            has_img = ch_img_src and ch_img_src.exists() and ch_img_src.stat().st_size > 0
+            if not has_text and not has_img:
+                continue
+            if has_text:
+                raw = ch_file.read_text(encoding="utf-8").strip()
+                body_html = ""
+                for line in raw.split("\n"):
+                    line = line.strip()
+                    if not line:
+                        body_html += "<br/>\n"
+                        continue
+                    line_esc = html_lib.escape(line)
+                    line_esc = re.sub(r'\[(\d+)\]', r'<span class="mq-verse-num">\1</span>', line_esc)
+                    body_html += line_esc + "\n"
+            else:
+                img_rel = f"/metshaf-qidus/{slug}/misloch/{ch}.png"
+                ch_out_img_dir = book_dir / "misloch"
+                ch_out_img_dir.mkdir(exist_ok=True)
+                shutil.copy2(ch_img_src, ch_out_img_dir / f"{ch}.png")
+                body_html = (
+                    f'<div class="mq-scan">'
+                    f'<img src="{img_rel}" alt="{html_lib.escape(geez)} {ch}" loading="lazy" />'
+                    f'<p class="mq-scan-note">Scanned manuscript page — digitized text not yet available</p>'
+                    f'</div>'
+                )
+            ch_url = f"/metshaf-qidus/{slug}/{ch}"
+            ch_canonical = f"{CANONICAL_SITE_URL}{ch_url}"
+            prev_ch = f'<a href="/metshaf-qidus/{slug}/{ch-1}">← {ch-1}</a>' if ch > 1 else ""
+            next_ch = f'<a href="/metshaf-qidus/{slug}/{ch+1}">{ch+1} →</a>' if ch < ch_count else ""
+            ch_breadcrumb = breadcrumb_json_list([
+                ("Home", CANONICAL_SITE_URL),
+                ("መጽሐፍ ቅዱስ", f"{CANONICAL_SITE_URL}/metshaf-qidus"),
+                (geez, f"{CANONICAL_SITE_URL}/metshaf-qidus/{slug}"),
+                (f"Ch. {ch}", ch_canonical),
+            ])
+            ch_html = render_template(
+                tpl_chapter,
+                title_tag=f"{geez} {ch} — {latin} | መጽሐፍ ቅዱስ",
+                description=f"{geez} chapter {ch} ({english}) — Ethiopic Bible in Ge'ez script.",
+                keywords=f"{geez}, {latin}, chapter {ch}, መጽሐፍ ቅዱስ, Ge'ez",
+                og_title=f"{geez} {ch} — {latin}",
+                og_description=f"{geez} chapter {ch} in Ge'ez",
+                og_image=f"{SITE_URL}/assets/og-metshaf-qidus.png",
+                og_image_alt=f"{geez} {ch} — መጽሐፍ ቅዱስ",
+                canonical_url=ch_canonical,
+                breadcrumb_json=ch_breadcrumb,
+                geez_title=geez,
+                latin_title=latin,
+                english_title=english,
+                chapter_num=str(ch),
+                book_slug=slug,
+                body_html=body_html,
+                prev_chapter_link=prev_ch,
+                next_chapter_link=next_ch,
+            )
+            ch_dir = book_dir / str(ch)
+            ch_dir.mkdir(exist_ok=True)
+            (ch_dir / "index.html").write_text(ch_html, encoding="utf-8")
+            all_pages.append({"url": ch_url, "title": f"{geez} {ch}", "slug": f"{slug}-{ch}"})
+    print(f"✓ Built መጽሐፍ ቅዱስ: {len(books)} books, {len(all_pages)} total pages")
+    return all_pages
+
+
 def build_works_index(works: list[dict], section: str, config: dict):
     """Build index page for a works section (geez, getem, wegoch)."""
     if not works:
@@ -1499,7 +1676,7 @@ def copy_static():
         print("✓ Copied geez images")
 
 
-def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], geez_pages: list[dict], misbak_pages: list[dict], cs_articles: list[dict], himamat_built: bool = False, kidase_pages: list[dict] = None, tselote_negih_pages: list[dict] = None):
+def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], geez_pages: list[dict], misbak_pages: list[dict], cs_articles: list[dict], himamat_built: bool = False, kidase_pages: list[dict] = None, tselote_negih_pages: list[dict] = None, metshaf_qidus_pages: list[dict] = None):
     """Generate sitemap.xml with lastmod and changefreq for SEO."""
     today = datetime.now().strftime("%Y-%m-%d")
     entries = [
@@ -1541,6 +1718,10 @@ def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], gee
         entries.append((f"{CANONICAL_SITE_URL}{misbak['url']}", "0.8", today, "yearly"))
     for article in cs_articles:
         entries.append((f"{CANONICAL_SITE_URL}{article['url']}", "0.7", article["date"].strftime("%Y-%m-%d"), "yearly"))
+    if metshaf_qidus_pages:
+        entries.append((f"{CANONICAL_SITE_URL}/metshaf-qidus", "0.9", today, "monthly"))
+        for mq in metshaf_qidus_pages:
+            entries.append((f"{CANONICAL_SITE_URL}{mq['url']}", "0.7", today, "yearly"))
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n'
     sitemap += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     for loc, priority, lastmod, changefreq in entries:
@@ -1595,6 +1776,7 @@ def main():
     kidase_pages = build_kidase()
     tselote_negih_pages = build_tselote_negih()
     cs_articles = build_cs()
+    metshaf_qidus_pages = build_metshaf_qidus()
     build_works_index(wegs, "wegoch", {
         "lang": "am",
         "title": "ወጎች - Wegs",
@@ -1661,7 +1843,7 @@ def main():
     build_404()
     print()
     copy_static()
-    generate_sitemap(posts, wegs, poems, geez_pages, misbak_pages, cs_articles, himamat_built, kidase_pages, tselote_negih_pages)
+    generate_sitemap(posts, wegs, poems, geez_pages, misbak_pages, cs_articles, himamat_built, kidase_pages, tselote_negih_pages, metshaf_qidus_pages)
     
     print("\nSite built successfully!")
     print(f"   Output: {OUTPUT}\n")

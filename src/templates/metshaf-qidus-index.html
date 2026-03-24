@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="gez">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{title_tag}}</title>
+    <meta name="description" content="{{description}}" />
+    <meta name="author" content="Esubalew Chekol" />
+    <meta name="keywords" content="{{keywords}}" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="{{og_title}}" />
+    <meta property="og:description" content="{{og_description}}" />
+    <meta property="og:image" content="{{og_image}}" />
+    <meta property="og:url" content="{{canonical_url}}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="{{favicon_url}}" sizes="32x32" />
+    <link rel="apple-touch-icon" href="{{apple_touch_icon_url}}" sizes="180x180" />
+    <link rel="stylesheet" href="/css/fonts.css" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="canonical" href="{{canonical_url}}" />
+    <style>
+      .mq-index { padding: 2rem 0 4rem; max-width: 800px; margin: 0 auto; }
+      .mq-index h1 { font-family: var(--font-tesfa), var(--font-ethiopic); font-size: 2.4rem; color: var(--color-text); margin-bottom: 0.3rem; }
+      .mq-index .subtitle { color: var(--color-text-secondary); margin-bottom: 2.5rem; font-size: 1rem; }
+      .mq-category { margin-bottom: 2.5rem; }
+      .mq-category-title { font-family: var(--font-ethiopic), serif; font-size: 1.4rem; color: var(--color-text); margin-bottom: 0.3rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.5rem; }
+      .mq-category-latin { font-size: 0.85rem; color: var(--color-text-tertiary); margin-bottom: 1rem; display: block; }
+      .mq-books { list-style: none; padding: 0; margin: 0; }
+      .mq-books li { margin-bottom: 0.75rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+      .mq-books li:last-child { border-bottom: none; }
+      .mq-book-link { text-decoration: none; font-family: var(--font-ethiopic), var(--font-body); font-size: 1.15rem; color: var(--color-text); }
+      .mq-book-link:hover { color: var(--color-text-secondary); }
+      .mq-book-latin { font-size: 0.85rem; color: var(--color-text-tertiary); font-family: var(--font-body); }
+      .mq-book-chapters { font-size: 0.8rem; color: var(--color-text-tertiary); white-space: nowrap; }
+      .mq-count { color: var(--color-text-tertiary); font-size: 0.9rem; margin-top: 2rem; }
+      .mq-credit { margin-top: 1.5rem; font-size: 0.85rem; color: var(--color-text-tertiary); line-height: 1.6; }
+      .mq-credit a { color: var(--color-text-tertiary); text-decoration: underline; }
+      .mq-back { display: inline-block; margin-top: 1.5rem; font-size: 0.9rem; color: var(--color-text-tertiary); text-decoration: none; padding: 0.5rem 1rem; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 20px; }
+      .mq-back:hover { color: var(--color-text-secondary); }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="header-left"><a href="/" class="site-name">Esubalew Chekol</a></div>
+        <nav>
+          <a href="/projects">Projects</a>
+          <a href="/blog">Blog</a>
+          <a href="/resume">Resume</a>
+          <a href="/links">Links</a>
+        </nav>
+      </header>
+      <main class="mq-index">
+        <h1>መጽሐፍ ቅዱስ</h1>
+        <p class="subtitle">Ethiopic Bible in Ge'ez — Biblia Veteris Testamenti Aethiopica</p>
+        {{content}}
+        <p class="mq-count">{{book_count}} መጻሕፍት · {{chapter_count}} ምዕራፎች</p>
+        <p class="mq-credit">Digitized by <a href="https://www.tau.ac.il/~hacohen/Biblia.html" target="_blank" rel="noopener">Ran HaCohen, Tel Aviv University</a>. Texts edited by Augustus Dillmann et al. Preserved here for accessibility and archival.</p>
+        <a href="/" class="mq-back">← Home</a>
+      </main>
+      <footer>
+        <div class="footer-left"><span>Esubalew Chekol</span><span class="separator">·</span><span>Addis Ababa, Ethiopia</span></div>
+        <div class="footer-right">
+          <a href="https://github.com/Esubaalew" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://x.com/esubaalew" target="_blank" rel="noopener">X</a>
+          <a href="https://t.me/esubbalew" target="_blank" rel="noopener">Telegram</a>
+          <a href="https://linkedin.com/in/esubaalew" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="mailto:hi@esubalew.et">Email</a>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

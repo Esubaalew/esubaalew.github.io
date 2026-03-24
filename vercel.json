@@ -18,6 +18,7 @@
     { "source": "/getem/:path", "destination": "/getem/:path/index.html" },
     { "source": "/wegoch/:path", "destination": "/wegoch/:path/index.html" },
     { "source": "/cs/:path", "destination": "/cs/:path/index.html" },
-    { "source": "/blog/:path", "destination": "/blog/:path/index.html" }
+    { "source": "/blog/:path", "destination": "/blog/:path/index.html" },
+    { "source": "/metshaf-qidus/:path", "destination": "/metshaf-qidus/:path/index.html" }
   ]
 }
