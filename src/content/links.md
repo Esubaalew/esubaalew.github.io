@@ -48,9 +48,17 @@ og_type: "website"
 
 - [የኢትጵያ ኦርቶዶክስ ተዋህዶ ቤተክርስቲያን እምነት እና ስርዓት](https://www.ethiopianorthodox.org/) - Ethiopian Orthodox Tewahedo Church - Faith and System
 
-- [ምስባክ](/misbak) - ምስባክ
+- [መጽሐፍ ቅዱስ](/metshaf-qidus) - Ethiopic Bible in Ge'ez — 47 books
 
-- [ጸሎተ ነግህ](/tselote-negih)
+- [ምስባክ](/misbak) - ምስባክ — መዝሙረ ዳዊት
+
+- [ቅዳሴ](/kidase) - ሥርዓተ ቅዳሴ — Kidase liturgy anaphoras
+
+- [ጸሎተ ነግህ](/tselote-negih) - ጸሎተ ነግህ
+
+- [ግእዝ](/geez) - ግእዝ — Ge'ez qine and hymns
+
+- [ህማማት](/himamat) - ዕለተ ዐርብ ስቅለት
 
 - [ማኅሌት](https://mytewahdo.org/%e1%88%9b%e1%8a%85%e1%88%8c%e1%89%b5/) - ማኅሌት
 
