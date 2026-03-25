@@ -20,6 +20,7 @@ from markdown.extensions.toc import TocExtension
 ROOT = Path(__file__).parent
 SRC = ROOT / "src"
 CONTENT = SRC / "content"
+DATA = SRC / "data"
 TEMPLATES = SRC / "templates"
 CSS = SRC / "css"
 BLOG = ROOT / "docs" / "blog"
@@ -157,6 +158,161 @@ def website_schema_json() -> str:
         "inLanguage": "en",
     }
     return json.dumps(data, ensure_ascii=False)
+
+
+def parse_iso_datetime(value: str | None) -> datetime | None:
+    """Parse an ISO 8601 datetime string."""
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def format_iso_date(value: str | None, fmt: str = "%b %d, %Y") -> str:
+    """Format an ISO datetime string for display."""
+    dt = parse_iso_datetime(value)
+    return dt.strftime(fmt) if dt else ""
+
+
+def load_merged_prs_data() -> dict:
+    """Load merged OSS PR snapshot data."""
+    empty = {
+        "username": "esubaalew",
+        "generated_at": "",
+        "source": "local",
+        "stats": {
+            "total_merged_prs": 0,
+            "total_public_prs": 0,
+            "merge_success_rate": 0.0,
+            "average_pr_size": 0.0,
+            "average_changed_files": 0.0,
+            "repo_count": 0,
+            "org_count": 0,
+        },
+        "top_repos": [],
+        "contributions_by_org": [],
+        "timeline": [],
+        "prs": [],
+    }
+    data_path = DATA / "merged_prs.json"
+    if not data_path.exists():
+        return empty
+    try:
+        data = json.loads(data_path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return empty
+    for key, value in empty.items():
+        if key not in data:
+            data[key] = value
+    for key, value in empty["stats"].items():
+        data["stats"].setdefault(key, value)
+    return data
+
+
+def render_contribution_chart(timeline: list[dict]) -> str:
+    """Render a lightweight monthly contributions chart."""
+    if not timeline:
+        return '<p class="contributions-empty">No merged OSS PR history has been captured yet.</p>'
+
+    recent = timeline[-12:]
+    max_count = max((item.get("count", 0) for item in recent), default=0) or 1
+    items = []
+    for item in recent:
+        count = int(item.get("count", 0))
+        label = html_lib.escape(item.get("label", item.get("month", "")))
+        width_pct = max(8, round((count / max_count) * 100))
+        items.append(
+            f'''
+            <li>
+                <span class="chart-label">{label}</span>
+                <span class="chart-track"><span class="chart-bar" style="width: {width_pct}%"></span></span>
+                <span class="chart-value">{count}</span>
+            </li>'''
+        )
+    return f'<ol class="contribution-chart">{"".join(items)}</ol>'
+
+
+def render_ranked_list(items: list[dict], empty_message: str) -> str:
+    """Render ranked repo/org contribution lists."""
+    if not items:
+        return f'<p class="contributions-empty">{html_lib.escape(empty_message)}</p>'
+    parts = ['<ul class="contribution-ranked-list">']
+    for item in items:
+        name = html_lib.escape(item.get("name", "Unknown"))
+        url = item.get("url", "")
+        count = int(item.get("count", 0))
+        meta_bits = []
+        if item.get("type"):
+            meta_bits.append(html_lib.escape(item["type"]))
+        meta_bits.append(f"{count} merged PR{'s' if count != 1 else ''}")
+        meta = " · ".join(meta_bits)
+        title_html = f'<a href="{url}" target="_blank" rel="noopener">{name}</a>' if url else name
+        parts.append(
+            f'''
+            <li>
+                <div>
+                    <span class="contribution-ranked-title">{title_html}</span>
+                    <p class="contribution-ranked-meta">{meta}</p>
+                </div>
+            </li>'''
+        )
+    parts.append("</ul>")
+    return "".join(parts)
+
+
+def render_merged_pr_feed(prs: list[dict]) -> str:
+    """Render the merged PR feed."""
+    if not prs:
+        return '<p class="contributions-empty">Merged pull requests will appear here after the first successful snapshot refresh.</p>'
+    items = ['<ul class="contribution-feed">']
+    for pr in prs:
+        title = html_lib.escape(pr.get("title", "Untitled PR"))
+        url = pr.get("url", "#")
+        repo = html_lib.escape(pr.get("repo", "unknown/repo"))
+        repo_url = pr.get("repo_url", "")
+        owner = html_lib.escape(pr.get("owner", ""))
+        merged_date = format_iso_date(pr.get("merged_at"))
+        merged_title = f'<time datetime="{pr.get("merged_at", "")}">Merged {merged_date}</time>' if merged_date else ""
+        additions = int(pr.get("additions", 0))
+        deletions = int(pr.get("deletions", 0))
+        changed_files = int(pr.get("changed_files", 0))
+        size_bits = []
+        if additions or deletions:
+            size_bits.append(f"+{additions} / -{deletions}")
+        if changed_files:
+            size_bits.append(f"{changed_files} file{'s' if changed_files != 1 else ''}")
+        labels = pr.get("labels", [])[:6]
+        label_html = "".join(
+            f'<span class="contribution-label">{html_lib.escape(label)}</span>'
+            for label in labels
+        )
+        repo_html = (
+            f'<a href="{repo_url}" target="_blank" rel="noopener">{repo}</a>'
+            if repo_url
+            else repo
+        )
+        meta_parts = [repo_html]
+        if owner and owner.lower() not in repo.lower():
+            meta_parts.append(owner)
+        if merged_title:
+            meta_parts.append(merged_title)
+        if size_bits:
+            meta_parts.append(" · ".join(size_bits))
+        items.append(
+            f'''
+            <li>
+                <div class="contribution-feed-main">
+                    <a class="contribution-title" href="{url}" target="_blank" rel="noopener">{title}</a>
+                    <p class="contribution-meta">{" · ".join(meta_parts)}</p>
+                    {f'<div class="contribution-labels">{label_html}</div>' if label_html else ''}
+                </div>
+                <a class="contribution-action" href="{url}" target="_blank" rel="noopener">View PR</a>
+            </li>'''
+        )
+    items.append("</ul>")
+    return "".join(items)
 
 
 def get_blog_posts() -> list[dict]:
@@ -456,6 +612,96 @@ def build_links():
     links_dir.mkdir(exist_ok=True)
     (links_dir / "index.html").write_text(html, encoding="utf-8")
     print("✓ Built links/index.html")
+
+
+def build_contributions():
+    """Build the OSS contributions page."""
+    content = (CONTENT / "contributions.md").read_text(encoding="utf-8")
+    meta, body = parse_frontmatter(content)
+    snapshot = load_merged_prs_data()
+    stats = snapshot.get("stats", {})
+    body_html = render_markdown(body)
+    generated_at = format_iso_date(snapshot.get("generated_at"), "%B %d, %Y")
+    source_label = {
+        "graphql": "GitHub GraphQL",
+        "rest-fallback": "GitHub public API",
+    }.get(snapshot.get("source"), "GitHub snapshot")
+    generated_note = (
+        f'<p class="contributions-updated">Updated {generated_at} from {source_label}.</p>'
+        if generated_at
+        else '<p class="contributions-updated">Using the latest saved GitHub snapshot for merged public pull requests.</p>'
+    )
+    stat_cards = [
+        ("Total merged PRs", f'{int(stats.get("total_merged_prs", 0))}'),
+        ("Merge success rate", f'{float(stats.get("merge_success_rate", 0.0)):.1f}%'),
+        ("Avg PR size", f'{round(float(stats.get("average_pr_size", 0.0)))} lines'),
+        ("Reach", f'{int(stats.get("org_count", 0))} orgs · {int(stats.get("repo_count", 0))} repos'),
+    ]
+    stat_cards_html = "".join(
+        f'''
+        <article class="contribution-stat-card">
+            <p class="contribution-stat-label">{label}</p>
+            <p class="contribution-stat-value">{value}</p>
+        </article>'''
+        for label, value in stat_cards
+    )
+    content_html = f'''
+        <section>
+            <h1 class="section-header">Contributions</h1>
+            <div class="projects-content contributions-content">
+                {body_html}
+                {generated_note}
+                <div class="contribution-stat-grid">
+                    {stat_cards_html}
+                </div>
+
+                <h2>Contributions over time</h2>
+                {render_contribution_chart(snapshot.get("timeline", []))}
+
+                <div class="contribution-panels">
+                    <div>
+                        <h2>Top repos contributed to</h2>
+                        {render_ranked_list(snapshot.get("top_repos", []), "No repository contribution data yet.")}
+                    </div>
+                    <div>
+                        <h2>Contributions by org</h2>
+                        {render_ranked_list(snapshot.get("contributions_by_org", []), "No organization contribution data yet.")}
+                    </div>
+                </div>
+
+                <h2>Merged PR feed</h2>
+                {render_merged_pr_feed(snapshot.get("prs", []))}
+            </div>
+        </section>
+    '''
+    template = read_template("base.html")
+    title = meta.get("title", "Contributions")
+    html = render_template(
+        template,
+        title=title,
+        title_tag=title_for_tag(title),
+        description=meta.get("description", ""),
+        keywords=meta.get("keywords", ""),
+        og_title=meta.get("og_title", title),
+        og_description=meta.get("og_description", meta.get("description", "")),
+        og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-projects.png')}",
+        og_image_alt=meta.get("og_image_alt", "Open source contributions - Esubalew Chekol"),
+        og_type=meta.get("og_type", "website"),
+        canonical_url=f"{CANONICAL_SITE_URL}/contributions",
+        content=content_html,
+    )
+    contributions_dir = OUTPUT / "contributions"
+    contributions_dir.mkdir(exist_ok=True)
+    (contributions_dir / "index.html").write_text(html, encoding="utf-8")
+
+    data_dir = OUTPUT / "data"
+    data_dir.mkdir(exist_ok=True)
+    (data_dir / "merged-prs.json").write_text(
+        json.dumps(snapshot, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    print("✓ Built contributions/index.html")
+    print("✓ Wrote data/merged-prs.json")
 
 
 def build_wegoch():
@@ -1713,12 +1959,21 @@ def _content_lastmod(section: str, slug: str, extensions: tuple = (".md",)) -> s
     return datetime.now().strftime("%Y-%m-%d")
 
 
+def _latest_lastmod(*paths: Path) -> str:
+    """Get the latest modification date among the provided existing paths."""
+    existing = [datetime.fromtimestamp(path.stat().st_mtime) for path in paths if path.exists()]
+    if not existing:
+        return datetime.now().strftime("%Y-%m-%d")
+    return max(existing).strftime("%Y-%m-%d")
+
+
 def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], geez_pages: list[dict], misbak_pages: list[dict], cs_articles: list[dict], himamat_built: bool = False, kidase_pages: list[dict] = None, tselote_negih_pages: list[dict] = None, metshaf_qidus_pages: list[dict] = None):
     """Generate sitemap.xml with lastmod and changefreq for SEO."""
     today = datetime.now().strftime("%Y-%m-%d")
     home_mod = _file_lastmod(CONTENT / "index.md")
     entries = [
         (CANONICAL_SITE_URL, "1.0", home_mod, "weekly"),
+        (f"{CANONICAL_SITE_URL}/contributions", "0.8", _latest_lastmod(CONTENT / "contributions.md", DATA / "merged_prs.json"), "daily"),
         (f"{CANONICAL_SITE_URL}/projects", "0.8", _file_lastmod(CONTENT / "projects.md"), "monthly"),
         (f"{CANONICAL_SITE_URL}/blog", "0.9", today, "weekly"),
         (f"{CANONICAL_SITE_URL}/resume", "0.7", _file_lastmod(CONTENT / "resume.md"), "monthly"),
@@ -1823,6 +2078,7 @@ def main():
     build_home(posts)
     build_blog_index(posts)
     build_blog_posts(posts)
+    build_contributions()
     build_projects()
     build_resume()
     build_links()

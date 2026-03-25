@@ -365,6 +365,176 @@ main {
     color: var(--color-text-secondary);
 }
 
+.contributions-content > p:first-of-type {
+    color: var(--color-text-secondary);
+    margin-bottom: 1rem;
+}
+
+.contributions-updated {
+    color: var(--color-text-tertiary);
+    font-size: 0.9rem;
+    margin: 0 0 1.5rem;
+}
+
+.contribution-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0 2.5rem;
+}
+
+.contribution-stat-card {
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 1rem;
+    background: var(--color-bg);
+}
+
+.contribution-stat-label {
+    color: var(--color-text-tertiary);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.4rem;
+}
+
+.contribution-stat-value {
+    font-family: var(--font-desta);
+    font-size: 1.25rem;
+    color: var(--color-text);
+}
+
+.contribution-chart {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 2.5rem;
+}
+
+.contribution-chart li {
+    display: grid;
+    grid-template-columns: minmax(84px, 96px) 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.contribution-chart li:last-child {
+    border-bottom: none;
+}
+
+.chart-label,
+.chart-value {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
+}
+
+.chart-track {
+    height: 0.6rem;
+    border-radius: 999px;
+    background: var(--color-border);
+    overflow: hidden;
+}
+
+.chart-bar {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-accent);
+}
+
+.contribution-panels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+}
+
+.contribution-ranked-list,
+.contribution-feed {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.contribution-ranked-list li,
+.contribution-feed li {
+    border-bottom: 1px solid var(--color-border);
+}
+
+.contribution-ranked-list li:last-child,
+.contribution-feed li:last-child {
+    border-bottom: none;
+}
+
+.contribution-ranked-list li {
+    padding: 0.85rem 0;
+}
+
+.contribution-ranked-title {
+    font-family: var(--font-desta);
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.contribution-ranked-meta {
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+    margin-top: 0.25rem;
+}
+
+.contribution-feed li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0;
+}
+
+.contribution-feed-main {
+    min-width: 0;
+}
+
+.contribution-title {
+    font-family: var(--font-desta);
+    font-size: 1rem;
+    color: var(--color-text);
+}
+
+.contribution-meta {
+    color: var(--color-text-secondary);
+    font-size: 0.92rem;
+    margin-top: 0.35rem;
+}
+
+.contribution-labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+}
+
+.contribution-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--color-text-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    padding: 0.15rem 0.5rem;
+}
+
+.contribution-action {
+    flex-shrink: 0;
+    align-self: flex-start;
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+}
+
+.contributions-empty {
+    color: var(--color-text-secondary);
+    margin: 0 0 1rem;
+}
+
 .project-list .project-title .arrow {
     color: var(--color-text-tertiary);
     font-size: 0.9rem;
@@ -682,7 +852,22 @@ footer a:hover {
     }
     
     nav {
+        flex-wrap: wrap;
         gap: 1rem;
+    }
+
+    .contribution-stat-grid,
+    .contribution-panels {
+        grid-template-columns: 1fr;
+    }
+
+    .contribution-chart li {
+        grid-template-columns: 72px 1fr 32px;
+        gap: 0.5rem;
+    }
+
+    .contribution-feed li {
+        flex-direction: column;
     }
     
     .post-list li {

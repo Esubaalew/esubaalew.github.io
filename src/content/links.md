@@ -66,6 +66,8 @@ og_type: "website"
 
 ## የኔ ስራዎች
 
+- [Open Source Contributions](/contributions) - Merged public OSS pull requests, stats, and recent contribution feed
+
 ### ወጎች
 
 - [የሁለት ዓለም ሰዎች](/wegoch/yehulet-alem-sewoch) - የባህል፣ የአለባበስ እና የሰው ልጅ ግንኙነት ታሪክ
