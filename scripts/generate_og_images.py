@@ -615,6 +615,7 @@ def main():
     ensure_section_og_image("kidase", "ቅዳሴ – Kidase", force=force)
     ensure_section_og_image("tselote-negih", "ጸሎተ ነግህ", force=force)
     ensure_section_og_image("metshaf-qidus", "መጽሐፍ ቅዱስ – Ethiopic Bible", force=force)
+    ensure_section_og_image("contributions", "Open Source Contributions", force=force)
     total_gen = blog_gen + weg_gen + poem_gen + geez_gen + misbak_gen + cs_gen + kidase_gen + tselote_negih_gen + mq_gen + mqc_gen
     total_skip = blog_skip + weg_skip + poem_skip + geez_skip + misbak_skip + cs_skip + kidase_skip + tselote_negih_skip + mq_skip + mqc_skip
     
