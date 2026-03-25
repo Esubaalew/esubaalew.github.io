@@ -1697,15 +1697,32 @@ def copy_static():
         print("✓ Copied geez images")
 
 
+def _file_lastmod(path: Path) -> str:
+    """Get file modification date as YYYY-MM-DD string."""
+    if path.exists():
+        return datetime.fromtimestamp(path.stat().st_mtime).strftime("%Y-%m-%d")
+    return datetime.now().strftime("%Y-%m-%d")
+
+
+def _content_lastmod(section: str, slug: str, extensions: tuple = (".md",)) -> str:
+    """Get lastmod for a content file by section/slug."""
+    for ext in extensions:
+        p = CONTENT / section / f"{slug}{ext}"
+        if p.exists():
+            return _file_lastmod(p)
+    return datetime.now().strftime("%Y-%m-%d")
+
+
 def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], geez_pages: list[dict], misbak_pages: list[dict], cs_articles: list[dict], himamat_built: bool = False, kidase_pages: list[dict] = None, tselote_negih_pages: list[dict] = None, metshaf_qidus_pages: list[dict] = None):
     """Generate sitemap.xml with lastmod and changefreq for SEO."""
     today = datetime.now().strftime("%Y-%m-%d")
+    home_mod = _file_lastmod(CONTENT / "index.md")
     entries = [
-        (CANONICAL_SITE_URL, "1.0", today, "weekly"),
-        (f"{CANONICAL_SITE_URL}/projects", "0.8", today, "monthly"),
+        (CANONICAL_SITE_URL, "1.0", home_mod, "weekly"),
+        (f"{CANONICAL_SITE_URL}/projects", "0.8", _file_lastmod(CONTENT / "projects.md"), "monthly"),
         (f"{CANONICAL_SITE_URL}/blog", "0.9", today, "weekly"),
-        (f"{CANONICAL_SITE_URL}/resume", "0.7", today, "monthly"),
-        (f"{CANONICAL_SITE_URL}/links", "0.6", today, "monthly"),
+        (f"{CANONICAL_SITE_URL}/resume", "0.7", _file_lastmod(CONTENT / "resume.md"), "monthly"),
+        (f"{CANONICAL_SITE_URL}/links", "0.6", _file_lastmod(CONTENT / "links.md"), "monthly"),
     ]
     if wegs:
         entries.append((f"{CANONICAL_SITE_URL}/wegoch", "0.7", today, "monthly"))
@@ -1716,15 +1733,20 @@ def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], gee
     if misbak_pages:
         entries.append((f"{CANONICAL_SITE_URL}/misbak", "0.8", today, "monthly"))
     if himamat_built:
-        entries.append((f"{CANONICAL_SITE_URL}/himamat", "0.7", today, "yearly"))
+        himamat_mod = _file_lastmod(CONTENT / "himamat.txt")
+        entries.append((f"{CANONICAL_SITE_URL}/himamat", "0.7", himamat_mod, "yearly"))
     if kidase_pages:
-        entries.append((f"{CANONICAL_SITE_URL}/kidase", "0.7", today, "monthly"))
+        kidase_mod = _file_lastmod(CONTENT / "kidase" / "list.json")
+        entries.append((f"{CANONICAL_SITE_URL}/kidase", "0.7", kidase_mod, "monthly"))
         for k in kidase_pages:
-            entries.append((f"{CANONICAL_SITE_URL}{k['url']}", "0.7", today, "yearly"))
+            slug = k.get("slug", "")
+            entries.append((f"{CANONICAL_SITE_URL}{k['url']}", "0.7", _content_lastmod("kidase", slug, (".txt",)), "yearly"))
     if tselote_negih_pages:
-        entries.append((f"{CANONICAL_SITE_URL}/tselote-negih", "0.7", today, "monthly"))
+        tn_mod = _file_lastmod(CONTENT / "tselote-negih" / "list.json")
+        entries.append((f"{CANONICAL_SITE_URL}/tselote-negih", "0.7", tn_mod, "monthly"))
         for s in tselote_negih_pages:
-            entries.append((f"{CANONICAL_SITE_URL}{s['url']}", "0.7", today, "yearly"))
+            slug = s.get("slug", "")
+            entries.append((f"{CANONICAL_SITE_URL}{s['url']}", "0.7", _content_lastmod("tselote-negih", slug, (".txt",)), "yearly"))
     if cs_articles:
         entries.append((f"{CANONICAL_SITE_URL}/cs", "0.8", today, "monthly"))
     for post in posts:
@@ -1734,15 +1756,30 @@ def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], gee
     for poem in poems:
         entries.append((f"{CANONICAL_SITE_URL}{poem['url']}", "0.6", poem["date"].strftime("%Y-%m-%d"), "yearly"))
     for geez in geez_pages:
-        entries.append((f"{CANONICAL_SITE_URL}{geez['url']}", "0.8", today, "yearly"))
+        slug = geez.get("slug", "")
+        entries.append((f"{CANONICAL_SITE_URL}{geez['url']}", "0.8", _content_lastmod("geez", slug), "yearly"))
     for misbak in misbak_pages:
-        entries.append((f"{CANONICAL_SITE_URL}{misbak['url']}", "0.8", today, "yearly"))
+        slug = misbak.get("slug", "")
+        entries.append((f"{CANONICAL_SITE_URL}{misbak['url']}", "0.8", _content_lastmod("misbak", slug), "yearly"))
     for article in cs_articles:
         entries.append((f"{CANONICAL_SITE_URL}{article['url']}", "0.7", article["date"].strftime("%Y-%m-%d"), "yearly"))
     if metshaf_qidus_pages:
-        entries.append((f"{CANONICAL_SITE_URL}/metshaf-qidus", "0.9", today, "monthly"))
+        mq_mod = _file_lastmod(CONTENT / "metshaf-qidus" / "list.json")
+        entries.append((f"{CANONICAL_SITE_URL}/metshaf-qidus", "0.9", mq_mod, "monthly"))
+        mq_base = CONTENT / "metshaf-qidus"
         for mq in metshaf_qidus_pages:
-            entries.append((f"{CANONICAL_SITE_URL}{mq['url']}", "0.7", today, "yearly"))
+            slug = mq.get("slug", "")
+            parts = slug.split("-", 1)
+            if parts[0].isdigit() and len(parts) > 1:
+                book_slug = slug.rsplit("-", 1)[0] if "-" in slug else slug
+                ch = slug.rsplit("-", 1)[1] if "-" in slug else ""
+                ch_file = mq_base / book_slug / f"{ch}.txt"
+                ch_img = mq_base / book_slug / "misloch" / f"{ch}.png"
+                mod = _file_lastmod(ch_file) if ch_file.exists() else (_file_lastmod(ch_img) if ch_img.exists() else mq_mod)
+            else:
+                book_dir = mq_base / slug
+                mod = _file_lastmod(book_dir) if book_dir.exists() else mq_mod
+            entries.append((f"{CANONICAL_SITE_URL}{mq['url']}", "0.7", mod, "yearly"))
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n'
     sitemap += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     for loc, priority, lastmod, changefreq in entries:
