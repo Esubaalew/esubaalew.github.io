@@ -540,20 +540,7 @@ def build_home(posts: list[dict]):
 
 
 def build_blog_index(posts: list[dict]):
-    """Build the blog index page with intro copy, excerpts, and tag links."""
-    all_tags = extract_all_tags(posts)
-    tag_slugs = {tag: re.sub(r'[^a-z0-9]+', '-', tag.lower()).strip('-') for tag in all_tags}
-
-    tags_html = ""
-    if all_tags:
-        sorted_tags = sorted(all_tags.keys(), key=lambda t: (-len(all_tags[t]), t))
-        tags_html = '<div class="blog-tags">\n'
-        for tag in sorted_tags:
-            slug = tag_slugs[tag]
-            count = len(all_tags[tag])
-            tags_html += f'  <a href="/blog/tags/{slug}" class="blog-tag">{html_lib.escape(tag)} <span class="tag-count">({count})</span></a>\n'
-        tags_html += '</div>\n'
-
+    """Build the blog index page."""
     post_list_html = '<ul class="post-list">\n'
     current_year = None
     for post in posts:
@@ -564,27 +551,15 @@ def build_blog_index(posts: list[dict]):
         else:
             year_html = '<span class="year"></span>'
 
-        desc = post.get("description", "")
-        excerpt_html = f'<span class="post-excerpt">{html_lib.escape(desc[:160])}</span>' if desc else ""
-
         post_list_html += f'''    <li>
         {year_html}
         <span class="title"><a href="{post["url"]}">{post["title"]}</a></span>
-        {excerpt_html}
     </li>\n'''
     post_list_html += '</ul>'
-    
-    intro_html = (
-        '<p class="blog-intro">Technical writing on Rust, Python, machine learning, '
-        'software architecture, and Ethiopian computing. From polyglot code runners '
-        'to deep learning pipelines.</p>'
-    )
 
     content_html = f'''
         <section>
             <h1 class="section-header">Blog</h1>
-            {intro_html}
-            {tags_html}
             {post_list_html}
         </section>
     '''
