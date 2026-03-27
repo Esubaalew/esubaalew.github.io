@@ -11,8 +11,8 @@
       content="{{keywords}}, ግእዝ, Ge'ez, ቅኔ, qine, Ethiopian poetry, Ethiopian Orthodox, Ethiopic literature"
     />
     <meta name="language" content="gez" />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="googlebot" content="index, follow" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta property="og:title" content="{{og_title}}" />
     <meta property="og:description" content="{{og_description}}" />
     <meta property="og:image" content="{{og_image}}" />
@@ -77,32 +77,6 @@
     </script>
     <script type="application/ld+json">
     {{breadcrumb_json}}
-    </script>
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "Home",
-            "item": "https://esubalew.dev"
-          },
-          {
-            "@type": "ListItem",
-            "position": 2,
-            "name": "ግእዝ",
-            "item": "https://esubalew.dev/geez"
-          },
-          {
-            "@type": "ListItem",
-            "position": 3,
-            "name": "{{title}}",
-            "item": "{{canonical_url}}"
-          }
-        ]
-      }
     </script>
     <link rel="icon" type="image/png" href="{{favicon_url}}" sizes="32x32" />
     <link rel="apple-touch-icon" href="{{apple_touch_icon_url}}" sizes="180x180" />

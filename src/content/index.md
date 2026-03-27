@@ -1,9 +1,9 @@
 ---
 title: "Esubalew Chekol"
-description: "Esubalew Chekol – Software Engineer & MSc AI student. Building systems in Rust, Python, and C#. Addis Ababa University. Portfolio, blog, and resume."
-keywords: "esubalew, Esubalew Chekol, Software Engineer, MSc AI, Rust Developer, Python Developer, Machine Learning, Addis Ababa University, Ethiopian Software Engineer, AI Researcher"
-og_title: "Esubalew Chekol - Software Engineer & AI Researcher"
-og_description: "Esubalew Chekol – Software Engineer & MSc AI student at Addis Ababa University. Rust, Python, C#."
+description: "Esubalew Chekol – Software Engineer at INTAPS & MSc AI student at Addis Ababa University. Open-source contributor building in Rust, Python, and C#. Ge'ez literature, blog, projects, and resume."
+keywords: "Esubalew Chekol, Software Engineer, MSc AI, Rust Developer, Python Developer, Machine Learning, Addis Ababa University, Ethiopian Software Engineer, AI Researcher, INTAPS, open source, Ge'ez, portfolio"
+og_title: "Esubalew Chekol – Software Engineer & AI Researcher"
+og_description: "Software Engineer at INTAPS, MSc AI at Addis Ababa University. Rust, Python, C#. Open-source projects, blog, and Ge'ez literature."
 og_image: "/assets/og-image.png"
 og_type: "website"
 ---

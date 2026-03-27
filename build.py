@@ -12,6 +12,7 @@ from pathlib import Path
 from datetime import datetime
 import json
 import markdown
+import yaml
 from markdown.extensions.codehilite import CodeHiliteExtension
 from markdown.extensions.fenced_code import FencedCodeExtension
 from markdown.extensions.tables import TableExtension
@@ -68,28 +69,61 @@ def read_template(name: str) -> str:
     return (TEMPLATES / name).read_text(encoding="utf-8")
 
 
-def parse_frontmatter(content: str) -> tuple[dict, str]:
-    """Parse YAML frontmatter from markdown content."""
-    if not content.startswith("---"):
-        return {}, content
-    
-    parts = content.split("---", 2)
-    if len(parts) < 3:
-        return {}, content
-    
-    frontmatter = {}
-    for line in parts[1].strip().split("\n"):
+def _simple_frontmatter_parse(raw: str) -> dict:
+    """Fallback line-splitting parser for frontmatter that isn't strict YAML."""
+    frontmatter: dict[str, str | list] = {}
+    for line in raw.strip().split("\n"):
         if ": " in line:
             idx = line.index(": ")
             key = line[:idx].strip()
-            value = line[idx+2:].strip().strip('"').strip("'")
+            value = line[idx + 2:].strip().strip('"').strip("'")
+            if value.startswith("[") and value.endswith("]"):
+                try:
+                    parsed = json.loads(value)
+                    if isinstance(parsed, list):
+                        frontmatter[key] = parsed
+                        continue
+                except (json.JSONDecodeError, ValueError):
+                    pass
             frontmatter[key] = value
         elif ":" in line:
             key, value = line.split(":", 1)
             value = value.strip().strip('"').strip("'")
             frontmatter[key.strip()] = value
-    
-    return frontmatter, parts[2].strip()
+    return frontmatter
+
+
+def parse_frontmatter(content: str) -> tuple[dict, str]:
+    """Parse YAML frontmatter from markdown content.
+
+    Tries PyYAML first (handles lists, nested keys) then falls back to a
+    simple line splitter for files with unquoted colons inside values.
+    """
+    if not content.startswith("---"):
+        return {}, content
+
+    parts = content.split("---", 2)
+    if len(parts) < 3:
+        return {}, content
+
+    raw_fm = parts[1]
+    frontmatter: dict | None = None
+
+    try:
+        frontmatter = yaml.safe_load(raw_fm)
+    except yaml.YAMLError:
+        frontmatter = None
+
+    if not isinstance(frontmatter, dict):
+        frontmatter = _simple_frontmatter_parse(raw_fm)
+
+    normalized: dict[str, str | list] = {}
+    for key, value in frontmatter.items():
+        if isinstance(value, list):
+            normalized[str(key)] = value
+        else:
+            normalized[str(key)] = str(value) if value is not None else ""
+    return normalized, parts[2].strip()
 
 
 def render_markdown(content: str) -> str:
@@ -123,13 +157,26 @@ def render_template(template: str, **kwargs) -> str:
     return result
 
 
-def title_for_tag(title: str, suffix: str = " - Esubalew Chekol") -> str:
-    """Return title safe for <title> (max 60 chars for SEO). Avoid duplicating site name."""
+def title_for_tag(title: str, suffix: str = " | Esubalew Chekol") -> str:
+    """Return a <title> tag value optimised for SERP click-through.
+
+    Uses pipe separator (better CTR than dash). Google shows ~60-65 chars
+    in SERPs. We prefer keeping the full keyword-rich title over the suffix.
+    """
+    MAX_LEN = 65
     t = title.strip()
-    if t == "Esubalew Chekol" or t.endswith(" - Esubalew Chekol"):
-        return t[:60]
+    if t == "Esubalew Chekol" or t.endswith(" | Esubalew Chekol") or t.endswith(" - Esubalew Chekol"):
+        return t[:MAX_LEN]
     full = t + suffix
-    return full[:60] if len(full) > 60 else full
+    if len(full) <= MAX_LEN:
+        return full
+    short_suffix = " | Esubalew"
+    short = t + short_suffix
+    if len(short) <= MAX_LEN:
+        return short
+    if len(t) <= MAX_LEN:
+        return t
+    return t[:MAX_LEN]
 
 
 def breadcrumb_json_list(items: list[tuple[str, str]]) -> str:
@@ -146,18 +193,98 @@ def breadcrumb_json_list(items: list[tuple[str, str]]) -> str:
 
 
 def website_schema_json() -> str:
-    """WebSite schema for homepage. Helps Google understand site structure and consider sitelinks."""
+    """WebSite schema for homepage with sitelinks search potential."""
     data = {
         "@context": "https://schema.org",
         "@type": "WebSite",
         "name": "Esubalew Chekol",
-        "alternateName": "Esubalew",
+        "alternateName": ["Esubalew", "esubalew.dev"],
         "url": CANONICAL_SITE_URL,
-        "description": "Software Engineer & MSc AI Student. Portfolio, blog, projects, and resume.",
-        "publisher": {"@type": "Person", "name": "Esubalew Chekol", "url": CANONICAL_SITE_URL},
-        "inLanguage": "en",
+        "description": "Software Engineer & MSc AI student at Addis Ababa University. Portfolio, blog, open-source projects, Ge'ez literature, and resume.",
+        "publisher": {
+            "@type": "Person",
+            "name": "Esubalew Chekol",
+            "url": CANONICAL_SITE_URL,
+            "jobTitle": "Software Engineer",
+            "alumniOf": {"@type": "EducationalOrganization", "name": "Addis Ababa University"},
+        },
+        "inLanguage": ["en", "am", "gez"],
     }
     return json.dumps(data, ensure_ascii=False)
+
+
+def collection_page_schema(name: str, description: str, url: str, items: list[dict] | None = None) -> str:
+    """CollectionPage JSON-LD for index/hub pages."""
+    data: dict = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": name,
+        "description": description,
+        "url": url,
+        "isPartOf": {"@type": "WebSite", "name": "Esubalew Chekol", "url": CANONICAL_SITE_URL},
+    }
+    if items:
+        data["mainEntity"] = {
+            "@type": "ItemList",
+            "numberOfItems": len(items),
+            "itemListElement": [
+                {"@type": "ListItem", "position": i + 1, "name": it.get("title", ""), "url": f"{CANONICAL_SITE_URL}{it.get('url', '')}"}
+                for i, it in enumerate(items[:50])
+            ],
+        }
+    return json.dumps(data, ensure_ascii=False)
+
+
+def blog_schema(posts: list[dict]) -> str:
+    """Blog JSON-LD for the /blog index."""
+    data = {
+        "@context": "https://schema.org",
+        "@type": "Blog",
+        "name": "Blog | Esubalew Chekol",
+        "description": "Technical blog covering Rust, Python, machine learning, software engineering, and Ethiopian computing.",
+        "url": f"{CANONICAL_SITE_URL}/blog",
+        "author": {"@type": "Person", "name": "Esubalew Chekol", "url": CANONICAL_SITE_URL},
+        "inLanguage": "en",
+        "blogPost": [
+            {
+                "@type": "BlogPosting",
+                "headline": p["title"],
+                "url": f"{CANONICAL_SITE_URL}{p['url']}",
+                "datePublished": p["date_str"],
+                "author": {"@type": "Person", "name": "Esubalew Chekol"},
+            }
+            for p in posts[:20]
+        ],
+    }
+    return json.dumps(data, ensure_ascii=False)
+
+
+def article_tag_meta(tags: list | str) -> str:
+    """Return <meta property='article:tag'> elements for a list of tags."""
+    if isinstance(tags, str):
+        tags = [t.strip() for t in tags.split(",") if t.strip()]
+    if not tags or not isinstance(tags, list):
+        return ""
+    return "\n    ".join(
+        f'<meta property="article:tag" content="{html_lib.escape(str(t), quote=True)}" />'
+        for t in tags
+    )
+
+
+def extract_all_tags(posts: list[dict]) -> dict[str, list[dict]]:
+    """Collect a tag -> list[post] mapping from all blog posts."""
+    tags: dict[str, list[dict]] = {}
+    for post in posts:
+        raw = post["meta"].get("tags", [])
+        if isinstance(raw, str):
+            raw = [t.strip() for t in raw.split(",") if t.strip()]
+        if not isinstance(raw, list):
+            continue
+        for tag in raw:
+            tag_str = str(tag).strip()
+            if tag_str:
+                tags.setdefault(tag_str, []).append(post)
+    return tags
 
 
 def parse_iso_datetime(value: str | None) -> datetime | None:
@@ -386,6 +513,7 @@ def build_home(posts: list[dict]):
         <section>
             <h2 class="section-header">Latest Posts</h2>
             {post_list_html}
+            <p><a href="/blog">All posts</a> · <a href="/blog/tags">Browse by topic</a></p>
         </section>
     '''
     
@@ -412,7 +540,20 @@ def build_home(posts: list[dict]):
 
 
 def build_blog_index(posts: list[dict]):
-    """Build the blog index page."""
+    """Build the blog index page with intro copy, excerpts, and tag links."""
+    all_tags = extract_all_tags(posts)
+    tag_slugs = {tag: re.sub(r'[^a-z0-9]+', '-', tag.lower()).strip('-') for tag in all_tags}
+
+    tags_html = ""
+    if all_tags:
+        sorted_tags = sorted(all_tags.keys(), key=lambda t: (-len(all_tags[t]), t))
+        tags_html = '<div class="blog-tags">\n'
+        for tag in sorted_tags:
+            slug = tag_slugs[tag]
+            count = len(all_tags[tag])
+            tags_html += f'  <a href="/blog/tags/{slug}" class="blog-tag">{html_lib.escape(tag)} <span class="tag-count">({count})</span></a>\n'
+        tags_html += '</div>\n'
+
     post_list_html = '<ul class="post-list">\n'
     current_year = None
     for post in posts:
@@ -422,40 +563,175 @@ def build_blog_index(posts: list[dict]):
             year_html = f'<span class="year">{current_year}</span>'
         else:
             year_html = '<span class="year"></span>'
-        
+
+        desc = post.get("description", "")
+        excerpt_html = f'<span class="post-excerpt">{html_lib.escape(desc[:160])}</span>' if desc else ""
+
         post_list_html += f'''    <li>
         {year_html}
         <span class="title"><a href="{post["url"]}">{post["title"]}</a></span>
+        {excerpt_html}
     </li>\n'''
     post_list_html += '</ul>'
     
+    intro_html = (
+        '<p class="blog-intro">Technical writing on Rust, Python, machine learning, '
+        'software architecture, and Ethiopian computing. From polyglot code runners '
+        'to deep learning pipelines.</p>'
+    )
+
     content_html = f'''
         <section>
             <h1 class="section-header">Blog</h1>
+            {intro_html}
+            {tags_html}
             {post_list_html}
         </section>
     '''
+    
+    blog_url = f"{CANONICAL_SITE_URL}/blog"
+    blog_schema_json = blog_schema(posts)
+    breadcrumb = breadcrumb_json_list([
+        ("Home", CANONICAL_SITE_URL),
+        ("Blog", blog_url),
+    ])
+    extra_schema = (
+        '<script type="application/ld+json">\n' + blog_schema_json + '\n</script>\n'
+        '<script type="application/ld+json">\n' + breadcrumb + '\n</script>'
+    )
     
     template = read_template("base.html")
     html = render_template(
         template,
         title="Blog",
         title_tag=title_for_tag("Blog"),
-        description="Technical blog about Rust, Python, machine learning, and software engineering.",
-        keywords="software engineering blog, Rust, Python, machine learning, AI, systems programming, technical blog",
-        og_title="Blog - Esubalew Chekol",
-        og_description="Thoughts on software engineering, machine learning, and computing.",
+        description="Technical blog covering Rust, Python, machine learning, software engineering, polyglot programming, and Ethiopian computing by Esubalew Chekol.",
+        keywords="software engineering blog, Rust, Python, machine learning, AI, systems programming, technical blog, polyglot, PyO3, Ethiopian developer",
+        og_title="Blog | Esubalew Chekol",
+        og_description="Technical writing on Rust, Python, ML, and software architecture.",
         og_image=f"{SITE_URL}/assets/og-blog.png",
-        og_image_alt="Blog - Esubalew Chekol - Software Engineer & AI Researcher",
+        og_image_alt="Blog | Esubalew Chekol",
         og_type="website",
-        canonical_url=f"{CANONICAL_SITE_URL}/blog",
+        canonical_url=blog_url,
         content=content_html,
+        website_schema_script=extra_schema,
     )
     
     blog_dir = OUTPUT / "blog"
     blog_dir.mkdir(exist_ok=True)
     (blog_dir / "index.html").write_text(html, encoding="utf-8")
     print("✓ Built blog/index.html")
+
+
+def build_blog_tag_pages(posts: list[dict]):
+    """Generate /blog/tags/<slug>/ archive pages for each tag found in blog posts."""
+    all_tags = extract_all_tags(posts)
+    if not all_tags:
+        return
+
+    template = read_template("base.html")
+    tags_base = OUTPUT / "blog" / "tags"
+    tags_base.mkdir(parents=True, exist_ok=True)
+
+    tag_index_items = []
+    for tag, tag_posts in sorted(all_tags.items()):
+        slug = re.sub(r'[^a-z0-9]+', '-', tag.lower()).strip('-')
+        tag_posts_sorted = sorted(tag_posts, key=lambda p: p["date"], reverse=True)
+
+        post_list_html = '<ul class="post-list">\n'
+        for post in tag_posts_sorted:
+            post_list_html += f'''    <li>
+        <span class="year">{post["year"]}</span>
+        <span class="title"><a href="{post["url"]}">{post["title"]}</a></span>
+    </li>\n'''
+        post_list_html += '</ul>'
+
+        content_html = f'''
+            <section>
+                <h1 class="section-header">Posts tagged &ldquo;{html_lib.escape(tag)}&rdquo;</h1>
+                <p class="blog-intro">{len(tag_posts_sorted)} article{"s" if len(tag_posts_sorted) != 1 else ""} about {html_lib.escape(tag)}.</p>
+                {post_list_html}
+                <p><a href="/blog">← All posts</a></p>
+            </section>
+        '''
+
+        tag_url = f"{CANONICAL_SITE_URL}/blog/tags/{slug}"
+        breadcrumb = breadcrumb_json_list([
+            ("Home", CANONICAL_SITE_URL),
+            ("Blog", f"{CANONICAL_SITE_URL}/blog"),
+            (tag, tag_url),
+        ])
+        page_schema = collection_page_schema(
+            f"Posts tagged \"{tag}\"",
+            f"Blog posts about {tag} by Esubalew Chekol.",
+            tag_url,
+            tag_posts_sorted,
+        )
+        extra_schema = (
+            '<script type="application/ld+json">\n' + page_schema + '\n</script>\n'
+            '<script type="application/ld+json">\n' + breadcrumb + '\n</script>'
+        )
+
+        html = render_template(
+            template,
+            title=f"{tag} Articles",
+            title_tag=title_for_tag(f"{tag} Articles"),
+            description=f"Blog posts about {tag} by Esubalew Chekol. {len(tag_posts_sorted)} articles on {tag.lower()}, software engineering, and more.",
+            keywords=f"{tag}, blog, software engineering, Esubalew Chekol",
+            og_title=f"{tag} Articles | Esubalew Chekol",
+            og_description=f"{len(tag_posts_sorted)} articles about {tag}.",
+            og_image=f"{SITE_URL}/assets/og-blog.png",
+            og_image_alt=f"{tag} Articles | Esubalew Chekol",
+            og_type="website",
+            canonical_url=tag_url,
+            content=content_html,
+            website_schema_script=extra_schema,
+        )
+
+        tag_dir = tags_base / slug
+        tag_dir.mkdir(exist_ok=True)
+        (tag_dir / "index.html").write_text(html, encoding="utf-8")
+        tag_index_items.append({"tag": tag, "slug": slug, "count": len(tag_posts_sorted)})
+
+    tag_list_html = '<ul class="post-list">\n'
+    for item in sorted(tag_index_items, key=lambda x: -x["count"]):
+        tag_list_html += f'''    <li>
+        <span class="title"><a href="/blog/tags/{item["slug"]}">{html_lib.escape(item["tag"])}</a></span>
+        <span class="year">{item["count"]} posts</span>
+    </li>\n'''
+    tag_list_html += '</ul>'
+
+    tags_index_content = f'''
+        <section>
+            <h1 class="section-header">Blog Topics</h1>
+            <p class="blog-intro">Browse articles by topic.</p>
+            {tag_list_html}
+            <p><a href="/blog">← All posts</a></p>
+        </section>
+    '''
+    tags_index_url = f"{CANONICAL_SITE_URL}/blog/tags"
+    tags_breadcrumb = breadcrumb_json_list([
+        ("Home", CANONICAL_SITE_URL),
+        ("Blog", f"{CANONICAL_SITE_URL}/blog"),
+        ("Topics", tags_index_url),
+    ])
+    tags_index_html = render_template(
+        template,
+        title="Blog Topics",
+        title_tag=title_for_tag("Blog Topics"),
+        description="Browse blog posts by topic: Rust, Python, machine learning, tutorials, and more.",
+        keywords="blog topics, tags, Rust, Python, machine learning, tutorials",
+        og_title="Blog Topics | Esubalew Chekol",
+        og_description="Browse articles by topic.",
+        og_image=f"{SITE_URL}/assets/og-blog.png",
+        og_image_alt="Blog Topics | Esubalew Chekol",
+        og_type="website",
+        canonical_url=tags_index_url,
+        content=tags_index_content,
+        website_schema_script='<script type="application/ld+json">\n' + tags_breadcrumb + '\n</script>',
+    )
+    (tags_base / "index.html").write_text(tags_index_html, encoding="utf-8")
+    print(f"✓ Built {len(tag_index_items)} blog tag pages + tags index")
 
 
 def build_blog_posts(posts: list[dict]):
@@ -466,6 +742,8 @@ def build_blog_posts(posts: list[dict]):
     
     for post in posts:
         content_html = render_markdown(post["content"])
+        tags_raw = post["meta"].get("tags", [])
+        tags_meta = article_tag_meta(tags_raw)
         
         breadcrumb = breadcrumb_json_list([
             ("Home", CANONICAL_SITE_URL),
@@ -488,6 +766,7 @@ def build_blog_posts(posts: list[dict]):
             date_formatted=post["date_formatted"],
             content=content_html,
             breadcrumb_json=breadcrumb,
+            article_tags=tags_meta,
         )
         
         post_dir = blog_dir / post["slug"]
@@ -513,6 +792,17 @@ def build_projects():
         </section>
     '''
     
+    breadcrumb = breadcrumb_json_list([
+        ("Home", CANONICAL_SITE_URL),
+        ("Projects", f"{CANONICAL_SITE_URL}/projects"),
+    ])
+    page_url = f"{CANONICAL_SITE_URL}/projects"
+    page_schema = collection_page_schema("Projects", meta.get("description", ""), page_url)
+    extra_schema = (
+        '<script type="application/ld+json">\n' + page_schema + '\n</script>\n'
+        '<script type="application/ld+json">\n' + breadcrumb + '\n</script>'
+    )
+    
     template = read_template("base.html")
     title = meta.get("title", "Projects")
     html = render_template(
@@ -526,8 +816,9 @@ def build_projects():
         og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-projects.png')}",
         og_image_alt=meta.get("og_image_alt", "Projects - Esubalew Chekol"),
         og_type="website",
-        canonical_url=f"{CANONICAL_SITE_URL}/projects",
+        canonical_url=page_url,
         content=content_html,
+        website_schema_script=extra_schema,
     )
     
     projects_dir = OUTPUT / "projects"
@@ -552,6 +843,12 @@ def build_resume():
         </section>
     '''
     
+    breadcrumb = breadcrumb_json_list([
+        ("Home", CANONICAL_SITE_URL),
+        ("Resume", f"{CANONICAL_SITE_URL}/resume"),
+    ])
+    extra_schema = '<script type="application/ld+json">\n' + breadcrumb + '\n</script>'
+    
     template = read_template("base.html")
     title = meta.get("title", "Resume")
     html = render_template(
@@ -567,6 +864,7 @@ def build_resume():
         og_type="profile",
         canonical_url=f"{CANONICAL_SITE_URL}/resume",
         content=content_html,
+        website_schema_script=extra_schema,
     )
     
     resume_dir = OUTPUT / "resume"
@@ -591,6 +889,12 @@ def build_links():
         </section>
     '''
     
+    breadcrumb = breadcrumb_json_list([
+        ("Home", CANONICAL_SITE_URL),
+        ("Links", f"{CANONICAL_SITE_URL}/links"),
+    ])
+    extra_schema = '<script type="application/ld+json">\n' + breadcrumb + '\n</script>'
+    
     template = read_template("base.html")
     title = meta.get("title", "Links")
     html = render_template(
@@ -606,6 +910,7 @@ def build_links():
         og_type="website",
         canonical_url=f"{CANONICAL_SITE_URL}/links",
         content=content_html,
+        website_schema_script=extra_schema,
     )
     
     links_dir = OUTPUT / "links"
@@ -674,6 +979,12 @@ def build_contributions():
             </div>
         </section>
     '''
+    breadcrumb = breadcrumb_json_list([
+        ("Home", CANONICAL_SITE_URL),
+        ("Contributions", f"{CANONICAL_SITE_URL}/contributions"),
+    ])
+    extra_schema = '<script type="application/ld+json">\n' + breadcrumb + '\n</script>'
+    
     template = read_template("base.html")
     title = meta.get("title", "Contributions")
     html = render_template(
@@ -689,6 +1000,7 @@ def build_contributions():
         og_type=meta.get("og_type", "website"),
         canonical_url=f"{CANONICAL_SITE_URL}/contributions",
         content=content_html,
+        website_schema_script=extra_schema,
     )
     contributions_dir = OUTPUT / "contributions"
     contributions_dir.mkdir(exist_ok=True)
@@ -1664,6 +1976,8 @@ def build_metshaf_qidus():
     html_out = render_template(
         tpl_index,
         title_tag="መጽሐፍ ቅዱስ — Ethiopic Bible | Esubalew Chekol",
+        title_ethiopic="መጽሐፍ ቅዱስ",
+        subtitle="Ethiopic Bible in Ge'ez — Biblia Veteris Testamenti Aethiopica",
         description="መጽሐፍ ቅዱስ — the complete Ethiopic Bible in Ge'ez script. Digitized from Dillmann et al., preserved for accessibility.",
         keywords="መጽሐፍ ቅዱስ, Ethiopic Bible, Ge'ez, Ethiopian Orthodox, Biblia Aethiopica, ኦሪት, መዝሙራት",
         og_title="መጽሐፍ ቅዱስ — Ethiopic Bible",
@@ -1787,6 +2101,7 @@ def build_metshaf_qidus():
                 english_title=english,
                 chapter_num=str(ch),
                 book_slug=slug,
+                book_url=f"{CANONICAL_SITE_URL}/metshaf-qidus/{slug}",
                 body_html=body_html,
                 prev_chapter_link=prev_ch,
                 next_chapter_link=next_ch,
@@ -1831,6 +2146,13 @@ def build_works_index(works: list[dict], section: str, config: dict):
     list_html += '</ul>\n'
     list_html += f'<p class="works-count">{len(works)} {config["count_label"]}</p>'
     
+    section_url = f"{CANONICAL_SITE_URL}/{section}"
+    breadcrumb = breadcrumb_json_list([
+        ("Home", CANONICAL_SITE_URL),
+        (config["title_ethiopic"], section_url),
+    ])
+    breadcrumb_script = '<script type="application/ld+json">\n' + breadcrumb + '\n</script>'
+    
     html = render_template(
         template,
         lang=config.get("lang", "am"),
@@ -1844,8 +2166,9 @@ def build_works_index(works: list[dict], section: str, config: dict):
         og_description=config["og_description"],
         og_image=f"{SITE_URL}/assets/og-{section}.png",
         og_image_alt=config.get("og_image_alt", f"{config['title']} - Esubalew Chekol"),
-        canonical_url=f"{CANONICAL_SITE_URL}/{section}",
+        canonical_url=section_url,
         content=list_html,
+        breadcrumb_script=breadcrumb_script,
     )
     
     (output_dir / "index.html").write_text(html, encoding="utf-8")
@@ -2004,6 +2327,12 @@ def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], gee
             entries.append((f"{CANONICAL_SITE_URL}{s['url']}", "0.7", _content_lastmod("tselote-negih", slug, (".txt",)), "yearly"))
     if cs_articles:
         entries.append((f"{CANONICAL_SITE_URL}/cs", "0.8", today, "monthly"))
+    all_tags = extract_all_tags(posts)
+    if all_tags:
+        entries.append((f"{CANONICAL_SITE_URL}/blog/tags", "0.5", today, "monthly"))
+        for tag in sorted(all_tags.keys()):
+            slug = re.sub(r'[^a-z0-9]+', '-', tag.lower()).strip('-')
+            entries.append((f"{CANONICAL_SITE_URL}/blog/tags/{slug}", "0.5", today, "monthly"))
     for post in posts:
         entries.append((f"{CANONICAL_SITE_URL}{post['url']}", "0.6", post["date_str"], "yearly"))
     for weg in wegs:
@@ -2078,6 +2407,7 @@ def main():
     build_home(posts)
     build_blog_index(posts)
     build_blog_posts(posts)
+    build_blog_tag_pages(posts)
     build_contributions()
     build_projects()
     build_resume()
@@ -2093,63 +2423,63 @@ def main():
     metshaf_qidus_pages = build_metshaf_qidus()
     build_works_index(wegs, "wegoch", {
         "lang": "am",
-        "title": "ወጎች - Wegs",
+        "title": "ወጎች – Amharic Short Stories",
         "title_ethiopic": "ወጎች",
-        "subtitle": "Short stories and reflections in Amharic",
-        "description": "Collection of Ethiopian short stories (ወግ) and reflections written in Amharic by Esubalew Chekol.",
-        "keywords": "ወግ, ወጎች, Amharic stories, Ethiopian literature, short stories, Esubalew Chekol",
-        "og_title": "ወጎች - Ethiopian Short Stories",
-        "og_description": "Amharic short stories and reflections",
+        "subtitle": "Short stories and reflections in Amharic by Esubalew Chekol",
+        "description": "ወጎች (Wegs) – a collection of Ethiopian short stories and personal reflections written in Amharic by Esubalew Chekol. Themes of culture, identity, and modern Ethiopian life.",
+        "keywords": "ወግ, ወጎች, Amharic stories, Ethiopian short stories, Ethiopian literature, Amharic writing, Esubalew Chekol, weg, wegs",
+        "og_title": "ወጎች – Amharic Short Stories | Esubalew Chekol",
+        "og_description": "Ethiopian short stories and reflections in Amharic.",
         "count_label": "ወጎች",
         "show_dates": True,
     })
     
     build_works_index(poems, "getem", {
         "lang": "am",
-        "title": "ግጥሞች - Poems",
+        "title": "ግጥሞች – Amharic Poems",
         "title_ethiopic": "ግጥሞች",
-        "subtitle": "Poetry in Amharic",
-        "description": "Collection of Ethiopian poems (ግጥም) written in Amharic by Esubalew Chekol.",
-        "keywords": "ግጥም, ግጥሞች, Amharic poetry, Ethiopian poetry, poems, Esubalew Chekol",
-        "og_title": "ግጥሞች - Ethiopian Poetry",
-        "og_description": "Amharic poems and verses",
+        "subtitle": "Poetry in Amharic by Esubalew Chekol",
+        "description": "ግጥሞች (Getem) – Amharic poems on love, identity, faith, and Ethiopian life by Esubalew Chekol. Original Ethiopian poetry in Amharic script.",
+        "keywords": "ግጥም, ግጥሞች, Amharic poetry, Ethiopian poetry, Amharic poems, getem, Esubalew Chekol, Ethiopian poet",
+        "og_title": "ግጥሞች – Amharic Poems | Esubalew Chekol",
+        "og_description": "Original Amharic poems on love, faith, and Ethiopian life.",
         "count_label": "ግጥሞች",
         "show_dates": True,
     })
     
     build_works_index(geez_pages, "geez", {
         "lang": "gez",
-        "title": "ግእዝ - Ge'ez",
+        "title": "ግእዝ – Ge'ez Qine & Sacred Texts",
         "title_ethiopic": "ግእዝ",
-        "subtitle": "Sacred texts and qine in Ge'ez",
-        "description": "Collection of Ethiopian Orthodox Ge'ez sacred texts, qine (poetry), and liturgical verses with Amharic translations.",
-        "keywords": "ግእዝ, Ge'ez, ቅኔ, qine, Ethiopian Orthodox, sacred texts, liturgy, Ethiopic",
-        "og_title": "ግእዝ - Ethiopian Sacred Texts",
-        "og_description": "Ge'ez qine and sacred verses with translations",
+        "subtitle": "Ethiopian Orthodox qine (ቅኔ), hymns, and liturgical poetry in Ge'ez with Amharic translation",
+        "description": "ግእዝ (Ge'ez) – Ethiopian Orthodox qine (ቅኔ), sacred hymns, and liturgical poetry in the classical Ge'ez language. Each text includes Amharic translation and references.",
+        "keywords": "ግእዝ, Ge'ez, ቅኔ, qine, Ethiopian Orthodox, sacred texts, liturgy, Ethiopic, Ge'ez poetry, Ge'ez hymns, Ethiopian church poetry, Amharic translation",
+        "og_title": "ግእዝ – Ge'ez Qine & Sacred Texts | Esubalew Chekol",
+        "og_description": "Ge'ez qine, hymns, and sacred verses with Amharic translations.",
         "count_label": "ቅኔዎች",
     })
     
     build_works_index(misbak_pages, "misbak", {
         "lang": "am",
-        "title": "ምስባክ - Misbak",
+        "title": "ምስባክ – Responsorial Psalms in Ge'ez",
         "title_ethiopic": "ምስባክ",
-        "subtitle": "Responsorial psalms (Misbak) in Ge'ez with Amharic translation",
-        "description": "Ethiopian Orthodox Tewahedo Church Misbak – responsorial psalms from the Psalms (መዝሙረ ዳዊት) in Ge'ez with Amharic translation.",
-        "keywords": "ምስባክ, Misbak, መዝሙረ ዳዊት, Psalms, Ethiopian Orthodox, Ge'ez, Amharic",
-        "og_title": "ምስባክ - Misbak",
-        "og_description": "Responsorial psalms in Ge'ez with Amharic translation",
+        "subtitle": "Responsorial psalms (ምስባክ) from መዝሙረ ዳዊት in Ge'ez with Amharic translation",
+        "description": "ምስባክ (Misbak) – Ethiopian Orthodox Tewahedo responsorial psalms from the Psalms of David (መዝሙረ ዳዊት) in Ge'ez script with Amharic translation and commentary.",
+        "keywords": "ምስባክ, Misbak, መዝሙረ ዳዊት, Psalms of David, Ethiopian Orthodox, Ge'ez, Amharic, responsorial psalms, EOTC, Tewahedo",
+        "og_title": "ምስባክ – Misbak | Esubalew Chekol",
+        "og_description": "Ethiopian Orthodox responsorial psalms in Ge'ez with Amharic translation.",
         "count_label": "ምስባኮች",
     })
     
     build_works_index(cs_articles, "cs", {
         "lang": "en",
-        "title": "CS - Computer Science",
+        "title": "CS – Computer Science Articles",
         "title_ethiopic": "CS",
-        "subtitle": "Technical articles, reviews, and explorations",
-        "description": "Computer Science articles, software reviews, and technical explorations by Esubalew Chekol.",
-        "keywords": "Computer Science, programming, software engineering, technical articles, code review, Esubalew Chekol",
-        "og_title": "CS - Computer Science Articles",
-        "og_description": "Technical articles and software explorations",
+        "subtitle": "Technical articles, software reviews, and programming explorations by Esubalew Chekol",
+        "description": "Computer Science articles by Esubalew Chekol: FuncScript analysis, programming language reviews, and software engineering explorations.",
+        "keywords": "Computer Science articles, FuncScript, programming languages, software engineering, code review, technical writing, Esubalew Chekol",
+        "og_title": "CS Articles | Esubalew Chekol",
+        "og_description": "Technical articles on programming languages, software engineering, and CS explorations.",
         "count_label": "articles",
         "show_dates": True,
     })

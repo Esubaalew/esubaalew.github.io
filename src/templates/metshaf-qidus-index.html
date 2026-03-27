@@ -7,7 +7,8 @@
     <meta name="description" content="{{description}}" />
     <meta name="author" content="Esubalew Chekol" />
     <meta name="keywords" content="{{keywords}}" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta property="og:title" content="{{og_title}}" />
     <meta property="og:description" content="{{og_description}}" />
     <meta property="og:image" content="{{og_image}}" />
@@ -20,6 +21,19 @@
     <meta name="twitter:description" content="{{og_description}}" />
     <meta name="twitter:image" content="{{og_image}}" />
     <script type="application/ld+json">{{breadcrumb_json}}</script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "መጽሐፍ ቅዱስ — Ethiopic Bible",
+        "description": "{{description}}",
+        "url": "{{canonical_url}}",
+        "author": {"@type": "Person", "name": "Esubalew Chekol", "url": "https://esubalew.dev"},
+        "inLanguage": "gez",
+        "about": {"@type": "Thing", "name": "Ethiopic Bible", "sameAs": "https://en.wikipedia.org/wiki/Ethiopian_Bible"},
+        "isPartOf": {"@type": "WebSite", "name": "Esubalew Chekol", "url": "https://esubalew.dev"}
+      }
+    </script>
     <link rel="icon" type="image/png" href="{{favicon_url}}" sizes="32x32" />
     <link rel="apple-touch-icon" href="{{apple_touch_icon_url}}" sizes="180x180" />
     <link rel="stylesheet" href="/css/fonts.css" />
@@ -59,8 +73,8 @@
         </nav>
       </header>
       <main class="mq-index">
-        <h1>መጽሐፍ ቅዱስ</h1>
-        <p class="subtitle">Ethiopic Bible in Ge'ez — Biblia Veteris Testamenti Aethiopica</p>
+        <h1>{{title_ethiopic}}</h1>
+        <p class="subtitle">{{subtitle}}</p>
         {{content}}
         <p class="mq-count">{{book_count}} መጻሕፍት · {{chapter_count}} ምዕራፎች</p>
         <p class="mq-credit">Digitized by <a href="https://www.tau.ac.il/~hacohen/Biblia.html" target="_blank" rel="noopener">Ran HaCohen, Tel Aviv University</a>. Texts edited by Augustus Dillmann et al. Preserved here for accessibility and archival.</p>

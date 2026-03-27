@@ -1245,3 +1245,47 @@ footer a:hover {
     color: var(--color-text);
 }
 
+/* Blog intro & tag cloud */
+.blog-intro {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--color-text-secondary);
+    margin-bottom: 1.5rem;
+}
+
+.blog-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+}
+
+.blog-tag {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+    font-size: 0.8rem;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    transition: border-color 0.15s, color 0.15s;
+}
+
+.blog-tag:hover {
+    border-color: var(--color-text);
+    color: var(--color-text);
+}
+
+.tag-count {
+    opacity: 0.6;
+    font-size: 0.75rem;
+}
+
+.post-excerpt {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--color-text-tertiary);
+    line-height: 1.5;
+    margin-top: 0.15rem;
+}
+

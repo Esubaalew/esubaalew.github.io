@@ -1,9 +1,9 @@
 ---
 title: "Projects"
-description: "Open-source projects: Rust tools, ML models, Telegram bots. run-kit, Star Growth, land administration systems, emotion classification, more."
-keywords: "Rust projects, Python projects, open source, run-kit, Telegram bots, machine learning, web development, systems programming, PyO3, Django, FastAPI, Next.js, Ethiopian developer, software portfolio"
-og_title: "Projects - Esubalew Chekol"
-og_description: "Explore my open-source projects: universal code runners, AI models, web applications, and Telegram bots."
+description: "Open-source projects by Esubalew Chekol: run-kit (universal code runner in Rust), ML models, Telegram bots, PyO3 bindings, Django/Next.js web apps, and land administration systems."
+keywords: "Esubalew Chekol projects, Rust projects, Python projects, open source, run-kit, Telegram bots, machine learning, web development, PyO3, Django, FastAPI, Next.js, Ethiopian developer, software portfolio, Star Growth, AfrimPy"
+og_title: "Projects | Esubalew Chekol"
+og_description: "Open-source Rust tools, ML models, Python packages, Telegram bots, and web apps by Esubalew Chekol."
 og_image: "/assets/og-projects.png"
 og_type: "website"
 ---

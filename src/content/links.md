@@ -1,9 +1,9 @@
 ---
 title: "Links"
-description: "Links to resources I love - poems, Ethiopia, Ge'ez, and Ethiopian literature."
-keywords: "Ethiopian links, Ge'ez resources, Amharic poetry, Ethiopian literature, Wazema system, Ethiopian fonts"
-og_title: "Links - Esubalew Chekol"
-og_description: "Curated links to Ethiopian literature, Ge'ez resources, and poetry."
+description: "Curated links to Ge'ez and Amharic computing resources, Ethiopian Orthodox texts, Ethiopic fonts, dictionaries, and Ethiopian literature by Esubalew Chekol."
+keywords: "Ge'ez resources, Amharic computing, Ethiopian literature, Ethiopic fonts, Wazema system, Ethiopian Orthodox, Ge'ez dictionary, Ethiopian links, Fidel, AwdeQelem"
+og_title: "Links | Esubalew Chekol"
+og_description: "Curated links to Ge'ez computing, Ethiopian literature, Ethiopic fonts, and Orthodox texts."
 og_image: "/assets/og-links.png"
 og_type: "website"
 ---

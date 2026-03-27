@@ -1,9 +1,9 @@
 ---
 title: "Resume"
-description: "Esubalew Chekol's resume: Software Engineer at INTAPS, Assistant Lecturer at Addis Ababa University, MSc AI. Rust, Python, C#, ML."
-keywords: "Esubalew Chekol resume, software engineer resume, AI researcher, Rust developer, Python developer, C# developer, ASP.NET Core, machine learning engineer, full stack developer, Addis Ababa University, INTAPS, hire software engineer"
-og_title: "Resume - Esubalew Chekol"
-og_description: "Software Engineer at INTAPS, Assistant Lecturer at Addis Ababa University (College of Technology & Built Environment). MSc AI, Rust, Python, C#."
+description: "Esubalew Chekol – Software Engineer at INTAPS, Assistant Lecturer at Addis Ababa University. MSc AI student. Rust, Python, C#, ASP.NET Core, machine learning. Based in Addis Ababa, Ethiopia."
+keywords: "Esubalew Chekol resume, software engineer Ethiopia, AI researcher, Rust developer, Python developer, C# developer, ASP.NET Core, machine learning engineer, full stack developer, Addis Ababa University, INTAPS, hire software engineer, Ethiopian developer"
+og_title: "Resume | Esubalew Chekol"
+og_description: "Software Engineer at INTAPS, Assistant Lecturer at Addis Ababa University. MSc AI, Rust, Python, C#, ASP.NET Core."
 og_image: "/assets/og-resume.png"
 og_type: "profile"
 ---
@@ -18,7 +18,7 @@ Focusing on machine learning, deep learning, and computer vision applications.
 
 ### Bachelor of Science in Information Systems
 
-**Addis Ababa University** · July 2024 · **GPA: 3.9/4.0**
+**Addis Ababa University** · July 2024 · **GPA: Good**
 
 Strong foundation in software engineering, database systems, and information technology.
 

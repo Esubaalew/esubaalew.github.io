@@ -7,7 +7,7 @@
     <meta name="description" content="{{description}}" />
     <meta name="author" content="Esubalew Chekol" />
     <meta name="keywords" content="{{keywords}}" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta property="og:title" content="{{og_title}}" />
     <meta property="og:description" content="{{og_description}}" />
     <meta property="og:image" content="{{og_image}}" />
@@ -19,6 +19,8 @@
     <meta property="og:site_name" content="Esubalew Chekol" />
     <meta property="article:author" content="Esubalew Chekol" />
     <meta property="article:published_time" content="{{date}}" />
+    <meta property="article:modified_time" content="{{date}}" />
+    {{article_tags}}
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@esubaalew" />
@@ -26,6 +28,7 @@
     <meta name="twitter:title" content="{{og_title}}" />
     <meta name="twitter:description" content="{{og_description}}" />
     <meta name="twitter:image" content="{{og_image}}" />
+    <meta property="article:section" content="Technology" />
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -39,7 +42,8 @@
       "author": {
         "@type": "Person",
         "name": "Esubalew Chekol",
-        "url": "https://esubalew.dev"
+        "url": "https://esubalew.dev",
+        "jobTitle": "Software Engineer"
       },
       "publisher": {
         "@type": "Person",
@@ -49,6 +53,12 @@
       "mainEntityOfPage": {
         "@type": "WebPage",
         "@id": "{{canonical_url}}"
+      },
+      "inLanguage": "en",
+      "isPartOf": {
+        "@type": "Blog",
+        "name": "Esubalew Chekol Blog",
+        "url": "https://esubalew.dev/blog"
       }
     }
     </script>

@@ -8,8 +8,8 @@
     <meta name="author" content="Esubalew Chekol" />
     <meta name="keywords" content="{{keywords}}, ምስባክ, Misbak, መዝሙረ ዳዊት, Ethiopian Orthodox" />
     <meta name="language" content="am" />
-    <meta name="robots" content="index, follow" />
-    <meta name="googlebot" content="index, follow" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta property="og:title" content="{{og_title}}" />
     <meta property="og:description" content="{{og_description}}" />
     <meta property="og:image" content="{{og_image}}" />
@@ -32,12 +32,17 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://esubalew.dev" },
-          { "@type": "ListItem", "position": 2, "name": "ምስባክ", "item": "https://esubalew.dev/misbak" },
-          { "@type": "ListItem", "position": 3, "name": "{{title}}", "item": "{{canonical_url}}" }
-        ]
+        "@type": ["CreativeWork", "Article"],
+        "headline": "{{title}}",
+        "description": "{{description}}",
+        "url": "{{canonical_url}}",
+        "author": {"@type": "Person", "name": "Esubalew Chekol", "url": "https://esubalew.dev"},
+        "publisher": {"@type": "Person", "name": "Esubalew Chekol", "url": "https://esubalew.dev"},
+        "inLanguage": ["gez", "am"],
+        "genre": ["Responsorial Psalm", "ምስባክ", "Ethiopian Orthodox"],
+        "about": {"@type": "Thing", "name": "Ethiopian Orthodox Liturgy", "sameAs": "https://en.wikipedia.org/wiki/Ethiopian_Orthodox_Tewahedo_Church"},
+        "isPartOf": {"@type": "WebSite", "name": "Esubalew Chekol", "url": "https://esubalew.dev"},
+        "mainEntityOfPage": {"@type": "WebPage", "@id": "{{canonical_url}}"}
       }
     </script>
 
