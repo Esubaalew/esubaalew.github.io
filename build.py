@@ -1700,6 +1700,16 @@ def build_tselote_negih():
         body_file = sn_dir / f"{slug}.txt"
         if body_file.exists():
             raw_body = body_file.read_text(encoding="utf-8")
+            raw_lines = raw_body.split("\n")
+            skip_first_title = True
+            cleaned_lines = []
+            for ln in raw_lines:
+                s = ln.strip()
+                if skip_first_title and s and not re.match(r"^\d+$", s):
+                    skip_first_title = False
+                    continue
+                cleaned_lines.append(ln)
+            raw_body = "\n".join(cleaned_lines)
             body_html = parse_kidase_content(raw_body)
             body_html = body_html.replace("kidase-section", "tselote-negih-section").replace("kidase-section-text", "tselote-negih-section-text").replace("kidase-section-label", "tselote-negih-section-label")
             if not body_html.strip():
