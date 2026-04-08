@@ -4,5 +4,3 @@ Disallow: /404.html
 
 Sitemap: https://esubalew.dev/sitemap.xml
 
-Host: https://esubalew.dev
-

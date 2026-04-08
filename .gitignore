@@ -35,3 +35,6 @@ tmp_kidase_pdfs/
 
 # Local PDFs (Himamat/Siklet source – parsed text is in src/content/himamat/)
 *.pdf
+
+# Google Search Console / local exports (do not commit)
+*.zip
