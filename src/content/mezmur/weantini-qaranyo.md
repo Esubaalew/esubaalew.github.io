@@ -4,7 +4,7 @@ description: "ወአንቲኒ ቀራንዮ መካነ ጎልጎታ - የቅዱስ
 keywords: "መዝሙር, ወአንቲኒ ቀራንዮ, Ethiopian Orthodox, Tewahedo, mezmur, ቅዱስ ያሬድ, ቀራንዮ"
 og_title: "ወአንቲኒ ቀራንዮ - መዝሙር"
 og_description: "ወአንቲኒ ቀራንዮ - Ethiopian Orthodox Tewahedo mezmur"
-og_image: "/assets/og-image.png"
+og_image: "/assets/og-mezmur-weantini-qaranyo.png"
 artist: "ቅዱስ ያሬድ"
 image_top: ""
 image_bottom: ""

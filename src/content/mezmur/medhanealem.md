@@ -4,7 +4,7 @@ description: "መድኃኔዓለም ዘቆምክ በቅደመ ጲላጦስ - የ
 keywords: "መዝሙር, መድኃኔዓለም, Ethiopian Orthodox, Tewahedo, mezmur, ሕማማት, ጲላጦስ"
 og_title: "መድኃኔዓለም - መዝሙር"
 og_description: "መድኃኔዓለም - Ethiopian Orthodox Tewahedo mezmur"
-og_image: "/assets/og-image.png"
+og_image: "/assets/og-mezmur-medhanealem.png"
 artist: "በየነ ድንቁ"
 image_top: ""
 image_bottom: ""

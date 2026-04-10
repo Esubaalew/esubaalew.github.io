@@ -4,7 +4,7 @@ description: "የአብርሃም አምላክ የይስሐቅም ቤዛ - የሰ
 keywords: "መዝሙር, የአብርሃም አምላክ, Ethiopian Orthodox, Tewahedo, mezmur, ሕማማት"
 og_title: "የአብርሃም አምላክ - መዝሙር"
 og_description: "የአብርሃም አምላክ - Ethiopian Orthodox Tewahedo mezmur"
-og_image: "/assets/og-image.png"
+og_image: "/assets/og-mezmur-yeabrham-amlak.png"
 artist: "መዝሙረ ስብሐት"
 image_top: ""
 image_bottom: ""

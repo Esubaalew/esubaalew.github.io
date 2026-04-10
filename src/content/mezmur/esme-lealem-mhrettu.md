@@ -4,7 +4,7 @@ description: "እስመ ለዓለም ምሕረቱ - አያልቅም ብዙ ነ�
 keywords: "መዝሙር, እስመ ለዓለም ምሕረቱ, Ethiopian Orthodox, Tewahedo, mezmur, ሕማማት"
 og_title: "እስመ ለዓለም ምሕረቱ - መዝሙር"
 og_description: "እስመ ለዓለም ምሕረቱ - Ethiopian Orthodox Tewahedo mezmur"
-og_image: "/assets/og-image.png"
+og_image: "/assets/og-mezmur-esme-lealem-mhrettu.png"
 artist: "ተምሮ ማስተማር"
 image_top: ""
 image_bottom: ""

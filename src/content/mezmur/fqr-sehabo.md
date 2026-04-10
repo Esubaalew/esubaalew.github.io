@@ -4,7 +4,7 @@ description: "ፍቅር ሰሐቦ ለወልድ ኃያል እመንበሩ - የ�
 keywords: "መዝሙር, ፍቅር ሰሐቦ, Ethiopian Orthodox, Tewahedo, mezmur, ሕማማት"
 og_title: "ፍቅር ሰሐቦ - መዝሙር"
 og_description: "ፍቅር ሰሐቦ - Ethiopian Orthodox Tewahedo mezmur"
-og_image: "/assets/og-image.png"
+og_image: "/assets/og-mezmur-fqr-sehabo.png"
 image_top: ""
 image_bottom: ""
 ---

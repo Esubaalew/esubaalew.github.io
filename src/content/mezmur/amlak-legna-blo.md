@@ -4,7 +4,7 @@ description: "አምላክ ለኛ ብሎ ቢያፈሰው ደሙን - የሰሙ�
 keywords: "መዝሙር, አምላክ ለኛ ብሎ, Ethiopian Orthodox, Tewahedo, mezmur, ዶ/ር ኢሳይያስ ዓለሜ"
 og_title: "አምላክ ለኛ ብሎ - መዝሙር"
 og_description: "አምላክ ለኛ ብሎ - Ethiopian Orthodox Tewahedo mezmur"
-og_image: "/assets/og-image.png"
+og_image: "/assets/og-mezmur-amlak-legna-blo.png"
 artist: "ዶ/ር ኢሳይያስ ዓለሜ"
 image_top: ""
 image_bottom: ""

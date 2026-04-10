@@ -4,7 +4,7 @@ description: "ፈያታዊ ዘየማን መኑ መሀረከ - መድኃኒቴ �
 keywords: "መዝሙር, ፀሐይ ሐዋርያ, Ethiopian Orthodox, Tewahedo, mezmur, ቅዱስ ያሬድ, መዝሙረ ስብሐት"
 og_title: "ፀሐይ ሐዋርያ - መዝሙር"
 og_description: "ፀሐይ ሐዋርያ - Ethiopian Orthodox Tewahedo mezmur"
-og_image: "/assets/og-image.png"
+og_image: "/assets/og-mezmur-tsehay-hawarya.png"
 artist: "ቅዱስ ያሬድ፣ መዝሙረ ስብሐት"
 image_top: ""
 image_bottom: ""

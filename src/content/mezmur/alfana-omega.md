@@ -4,7 +4,7 @@ description: "አልፋና ዖሜጋ ፈጣሪ የሆንክ - የሰሙነ ሕ�
 keywords: "መዝሙር, አልፋና ዖሜጋ, Ethiopian Orthodox, Tewahedo, mezmur, ሕማማት"
 og_title: "አልፋና ዖሜጋ - መዝሙር"
 og_description: "አልፋና ዖሜጋ - Ethiopian Orthodox Tewahedo mezmur"
-og_image: "/assets/og-image.png"
+og_image: "/assets/og-mezmur-alfana-omega.png"
 artist: "በየነ ድንቁ፣ ዜማ ኪነ ጥበብ"
 image_top: ""
 image_bottom: ""

@@ -4,7 +4,7 @@ description: "ሙታንን ያድን ዘንድ የሞት ሞትን ሽሮ - የ�
 keywords: "መዝሙር, ሙታንን ያድን ዘንድ, Ethiopian Orthodox, Tewahedo, mezmur, ሕማማት"
 og_title: "ሙታንን ያድን ዘንድ - መዝሙር"
 og_description: "ሙታንን ያድን ዘንድ - Ethiopian Orthodox Tewahedo mezmur"
-og_image: "/assets/og-image.png"
+og_image: "/assets/og-mezmur-mutann-yadn-zend.png"
 artist: "ታዕካ ነገሥት በዓታ ሰንበት ት/ቤት"
 image_top: ""
 image_bottom: ""

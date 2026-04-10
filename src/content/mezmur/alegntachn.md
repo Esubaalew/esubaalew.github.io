@@ -4,7 +4,7 @@ description: "አለኝታችን ይሁን ፈጣሪያች - የሰሙነ ሕማ
 keywords: "መዝሙር, አለኝታችን, Ethiopian Orthodox, Tewahedo, mezmur, ብርሃኑ ውድነህ"
 og_title: "አለኝታችን - መዝሙር"
 og_description: "አለኝታችን - Ethiopian Orthodox Tewahedo mezmur"
-og_image: "/assets/og-image.png"
+og_image: "/assets/og-mezmur-alegntachn.png"
 artist: "ብርሃኑ ውድነህ"
 image_top: ""
 image_bottom: ""

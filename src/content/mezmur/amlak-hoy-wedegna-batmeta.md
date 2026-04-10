@@ -4,7 +4,7 @@ description: "አምላክ ሆይ ወደኛ ባትመጣ ለብሰህ የማር�
 keywords: "መዝሙር, አምላክ ሆይ ወደኛ ባትመጣ, Ethiopian Orthodox, Tewahedo, mezmur, ሕማማት"
 og_title: "አምላክ ሆይ ወደኛ ባትመጣ - መዝሙር"
 og_description: "አምላክ ሆይ ወደኛ ባትመጣ - Ethiopian Orthodox Tewahedo mezmur"
-og_image: "/assets/og-image.png"
+og_image: "/assets/og-mezmur-amlak-hoy-wedegna-batmeta.png"
 artist: "የሺህ እመቤት"
 image_top: ""
 image_bottom: ""

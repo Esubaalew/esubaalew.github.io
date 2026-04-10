@@ -4,7 +4,7 @@ description: "ምድረ ቀራንዮ ምድረ ጎልጎታ - የሰሙነ ሕ�
 keywords: "መዝሙር, ምድረ ቀራንዮ, Ethiopian Orthodox, Tewahedo, mezmur, ሕማማት, ቀራንዮ, ጎልጎታ"
 og_title: "ምድረ ቀራንዮ - መዝሙር"
 og_description: "ምድረ ቀራንዮ - Ethiopian Orthodox Tewahedo mezmur"
-og_image: "/assets/og-image.png"
+og_image: "/assets/og-mezmur-midre-qaranyo.png"
 artist: "በየነ ድንቁ"
 image_top: ""
 image_bottom: ""

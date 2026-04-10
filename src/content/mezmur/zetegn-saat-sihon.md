@@ -4,7 +4,7 @@ description: "ዘጠኝ ሠዓት ሲሆን ጌታ ሆይ በመስቀል ሆነ
 keywords: "መዝሙር, ዘጠኝ ሠዓት ሲሆን, Ethiopian Orthodox, Tewahedo, mezmur, ሕማማት"
 og_title: "ዘጠኝ ሠዓት ሲሆን - መዝሙር"
 og_description: "ዘጠኝ ሠዓት ሲሆን - Ethiopian Orthodox Tewahedo mezmur"
-og_image: "/assets/og-image.png"
+og_image: "/assets/og-mezmur-zetegn-saat-sihon.png"
 artist: "በየነ ድንቁ፣ ዜማ ኪነ ጥበብ"
 image_top: ""
 image_bottom: ""

@@ -4,7 +4,7 @@ description: "ስብሐት ለእግዚአብሔር በሰማያት - የቅዱ�
 keywords: "መዝሙር, ስብሐት ለእግዚአብሔር, Ethiopian Orthodox, Tewahedo, mezmur, ቅዱስ ያሬድ"
 og_title: "ስብሐት ለእግዚአብሔር - መዝሙር"
 og_description: "ስብሐት ለእግዚአብሔር - Ethiopian Orthodox Tewahedo mezmur"
-og_image: "/assets/og-image.png"
+og_image: "/assets/og-mezmur-sbhat-leegziabher.png"
 artist: "ቅዱስ ያሬድ"
 image_top: ""
 image_bottom: ""

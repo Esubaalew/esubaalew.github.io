@@ -4,7 +4,7 @@ description: "ተፈጸመ አለ ጌታ ነፍሱን ሰጠ - የሰሙነ ሕ�
 keywords: "መዝሙር, ተፈጸመ አለ, Ethiopian Orthodox, Tewahedo, mezmur, ሕማማት, ስቅለት"
 og_title: "ተፈጸመ አለ - መዝሙር"
 og_description: "ተፈጸመ አለ - Ethiopian Orthodox Tewahedo mezmur"
-og_image: "/assets/og-image.png"
+og_image: "/assets/og-mezmur-tefetseme-ale.png"
 artist: "ቅድስት ሥላሴ ካቴድራል"
 image_top: ""
 image_bottom: ""

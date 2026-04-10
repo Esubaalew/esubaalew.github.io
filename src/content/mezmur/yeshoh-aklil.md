@@ -4,7 +4,7 @@ description: "የሾህ አክሊል ጉንጉን ደፍተው በራሱ ላይ 
 keywords: "መዝሙር, የሾህ አክሊል, Ethiopian Orthodox, Tewahedo, mezmur, ሕማማት, ስቅለት"
 og_title: "የሾህ አክሊል - መዝሙር"
 og_description: "የሾህ አክሊል - Ethiopian Orthodox Tewahedo mezmur"
-og_image: "/assets/og-image.png"
+og_image: "/assets/og-mezmur-yeshoh-aklil.png"
 image_top: ""
 image_bottom: ""
 ---

@@ -4,7 +4,7 @@ description: "ሞተሃና ስለኔ ምንም ሳይኖርብህ ጥፋት - �
 keywords: "መዝሙር, ሞተሃና ስለ እኔ, Ethiopian Orthodox, Tewahedo, mezmur, ሕማማት, ሢራክ ታደሰ"
 og_title: "ሞተሃና ስለ እኔ - መዝሙር"
 og_description: "ሞተሃና ስለ እኔ - Ethiopian Orthodox Tewahedo mezmur"
-og_image: "/assets/og-image.png"
+og_image: "/assets/og-mezmur-motehana-slene.png"
 artist: "ሢራክ ታደሰ"
 image_top: ""
 image_bottom: ""

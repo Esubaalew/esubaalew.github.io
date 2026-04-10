@@ -4,7 +4,7 @@ description: "ቸሩ ሆይ ለእኛ ብለህ ተሰቀልክ ወይ - የሰ�
 keywords: "መዝሙር, ቸሩ ሆይ, Ethiopian Orthodox, Tewahedo, mezmur, ሕማማት, ስቅለት"
 og_title: "ቸሩ ሆይ - መዝሙር"
 og_description: "ቸሩ ሆይ - Ethiopian Orthodox Tewahedo mezmur"
-og_image: "/assets/og-image.png"
+og_image: "/assets/og-mezmur-cheru-hoy.png"
 artist: "ሲራክ ታደሰ"
 image_top: ""
 image_bottom: ""

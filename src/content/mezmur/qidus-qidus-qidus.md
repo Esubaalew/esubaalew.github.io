@@ -4,7 +4,7 @@ description: "ቅዱስ ቅዱስ ቅዱስ አባት ለኛ ተንገላታ - �
 keywords: "መዝሙር, ቅዱስ ቅዱስ ቅዱስ, Ethiopian Orthodox, Tewahedo, mezmur, ሕማማት"
 og_title: "ቅዱስ ቅዱስ ቅዱስ - መዝሙር"
 og_description: "ቅዱስ ቅዱስ ቅዱስ - Ethiopian Orthodox Tewahedo mezmur"
-og_image: "/assets/og-image.png"
+og_image: "/assets/og-mezmur-qidus-qidus-qidus.png"
 artist: "ቅድስት ሥላሴ ካቴድራል"
 image_top: ""
 image_bottom: ""
