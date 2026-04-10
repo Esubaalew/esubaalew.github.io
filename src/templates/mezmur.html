@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="am">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{title_tag}}</title>
+    <meta name="description" content="{{description}}" />
+    <meta name="author" content="Esubalew Chekol" />
+    <meta name="keywords" content="{{keywords}}, መዝሙር, Mezmur, Ethiopian Orthodox, Tewahedo, hymns" />
+    <meta name="language" content="am" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta property="og:title" content="{{og_title}}" />
+    <meta property="og:description" content="{{og_description}}" />
+    <meta property="og:image" content="{{og_image}}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="{{og_image_alt}}" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="{{canonical_url}}" />
+    <meta property="og:site_name" content="Esubalew Chekol - መዝሙር" />
+    <meta property="og:locale" content="am_ET" />
+    <meta property="article:author" content="Esubalew Chekol" />
+    <meta property="article:section" content="መዝሙር" />
+    <meta property="article:tag" content="መዝሙር" />
+    <meta property="article:tag" content="Ethiopian Orthodox" />
+    <meta property="article:tag" content="Tewahedo" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@esubaalew" />
+    <meta name="twitter:creator" content="@esubaalew" />
+    <meta name="twitter:title" content="{{og_title}}" />
+    <meta name="twitter:description" content="{{og_description}}" />
+    <meta name="twitter:image" content="{{og_image}}" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": ["MusicComposition", "CreativeWork"],
+        "name": "{{title}}",
+        "description": "{{description}}",
+        "url": "{{canonical_url}}",
+        "author": {"@type": "Person", "name": "Esubalew Chekol", "url": "https://esubalew.dev"},
+        "publisher": {"@type": "Person", "name": "Esubalew Chekol", "url": "https://esubalew.dev"},
+        "inLanguage": "am",
+        "genre": ["Religious music", "Ethiopian Orthodox hymn", "መዝሙር"],
+        "about": {
+          "@type": "Thing",
+          "name": "Ethiopian Orthodox Tewahedo Church Music",
+          "sameAs": "https://en.wikipedia.org/wiki/Ethiopian_Orthodox_Tewahedo_Church"
+        },
+        "mainEntityOfPage": {"@type": "WebPage", "@id": "{{canonical_url}}"},
+        "isPartOf": {"@type": "WebSite", "name": "Esubalew Chekol", "url": "https://esubalew.dev"}
+      }
+    </script>
+    <script type="application/ld+json">
+    {{breadcrumb_json}}
+    </script>
+    <link rel="icon" type="image/png" href="{{favicon_url}}" sizes="32x32" />
+    <link rel="apple-touch-icon" href="{{apple_touch_icon_url}}" sizes="180x180" />
+    <link rel="stylesheet" href="/css/fonts.css" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="canonical" href="{{canonical_url}}" />
+    <style>
+      .mezmur-content {
+        min-height: 70vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 4rem 2rem;
+        text-align: center;
+      }
+      .mezmur-title {
+        font-family: var(--font-tesfa), var(--font-ethiopic);
+        font-size: clamp(1.8rem, 5vw, 2.8rem);
+        color: var(--color-text);
+        margin-bottom: 2rem;
+        text-align: center;
+        letter-spacing: 0.03em;
+      }
+      .mezmur-ornament {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 1.5rem 0;
+        color: var(--color-text-tertiary);
+        font-size: 1.2rem;
+      }
+      .mezmur-ornament::before,
+      .mezmur-ornament::after {
+        content: "";
+        width: 50px;
+        height: 1px;
+        background: var(--color-border);
+      }
+      .mezmur-container {
+        background: var(--color-bg-elevated);
+        border: 1px solid var(--color-border);
+        border-radius: 12px;
+        padding: 3rem 2.5rem;
+        margin: 1.5rem 0;
+        max-width: 800px;
+        width: 100%;
+      }
+      .mezmur-image {
+        margin: 0 auto 2rem;
+        max-width: 760px;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--color-border);
+        background: var(--color-bg);
+      }
+      .mezmur-image img {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      .mezmur-image-bottom {
+        margin: 2rem auto 0;
+        max-width: 760px;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--color-border);
+        background: var(--color-bg);
+      }
+      .mezmur-image-bottom img {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      .mezmur-lyrics {
+        font-family: 'EthiopicLeTewahedo', var(--font-ethiopic), serif;
+        font-size: clamp(1.2rem, 3vw, 1.6rem);
+        line-height: 2.2;
+        color: var(--color-text);
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .mezmur-lyrics .poem { margin-bottom: 1.5rem; text-align: center; }
+      .mezmur-lyrics .poem:last-child { margin-bottom: 0; }
+      .mezmur-lyrics .poem span { display: inline; }
+      .mezmur-repeat { display: inline; white-space: nowrap; margin: 0 0.1em; }
+      .mezmur-repeat-geez {
+        font-family: var(--font-ethiopic), serif;
+        font-size: 0.6em;
+        font-weight: 600;
+        vertical-align: super;
+        line-height: 0;
+        color: var(--color-text-tertiary);
+        opacity: 0.85;
+      }
+      .mezmur-artist {
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--color-border);
+        font-family: var(--font-addis), var(--font-body);
+        font-size: 0.95rem;
+        color: var(--color-text-tertiary);
+        text-align: center;
+      }
+      .mezmur-artist-label {
+        font-family: var(--font-ethiopic), serif;
+        font-weight: 500;
+        color: var(--color-text-secondary);
+        margin-right: 0.3em;
+      }
+      .mezmur-back {
+        position: fixed;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 0.85rem;
+        color: var(--color-text-tertiary);
+        text-decoration: none;
+        padding: 0.5rem 1rem;
+        background: var(--color-bg);
+        border: 1px solid var(--color-border);
+        border-radius: 20px;
+        opacity: 0.6;
+        transition: opacity 0.2s;
+      }
+      .mezmur-back:hover {
+        opacity: 1;
+        color: var(--color-text-secondary);
+      }
+      @media (max-width: 640px) {
+        .mezmur-container { padding: 2rem 1.5rem; margin: 1rem 0; }
+        .mezmur-lyrics { font-size: 1.1rem; line-height: 2; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="header-left">
+          <a href="/" class="site-name">Esubalew Chekol</a>
+        </div>
+        <nav>
+          <a href="/contributions">Contributions</a>
+          <a href="/projects">Projects</a>
+          <a href="/blog">Blog</a>
+          <a href="/resume">Resume</a>
+          <a href="/links">Links</a>
+        </nav>
+      </header>
+
+      <main class="mezmur-content">
+        <h1 class="mezmur-title">{{title}}</h1>
+
+        <div class="mezmur-ornament">✦</div>
+
+        {{image_top_section}}
+
+        <div class="mezmur-container">
+          <div class="mezmur-lyrics">{{content}}</div>
+          {{artist_section}}
+        </div>
+
+        {{image_bottom_section}}
+
+        <div class="mezmur-ornament">✦</div>
+      </main>
+
+      <a href="/mezmur" class="mezmur-back">← መዝሙር</a>
+
+      <footer>
+        <div class="footer-left">
+          <span>Esubalew Chekol</span>
+          <span class="separator">·</span>
+          <span>Addis Ababa, Ethiopia</span>
+        </div>
+        <div class="footer-right">
+          <a href="https://github.com/Esubaalew" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://x.com/esubaalew" target="_blank" rel="noopener">X</a>
+          <a href="https://t.me/esubbalew" target="_blank" rel="noopener">Telegram</a>
+          <a href="https://linkedin.com/in/esubaalew" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="mailto:hi@esubalew.et">Email</a>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

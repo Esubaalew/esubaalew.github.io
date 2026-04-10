@@ -1137,6 +1137,97 @@ def build_getem():
     return works
 
 
+def _mezmur_repeat_to_geez(text: str) -> str:
+    """Replace (2), (3) etc. in mezmur lyrics with styled Ge'ez numeral superscripts."""
+    def _replace_repeat(m):
+        n = int(m.group(1))
+        geez = _int_to_geez_numeral(n)
+        return (
+            f'<span class="mezmur-repeat">'
+            f'<sup class="mezmur-repeat-geez" aria-label="×{n}">{geez}</sup>'
+            f'</span>'
+        )
+    return re.sub(r'\((\d+)\)', _replace_repeat, text)
+
+
+def build_mezmur():
+    """Build all mezmur (Orthodox Tewahedo hymn lyrics) pages."""
+    mezmur_dir = CONTENT / "mezmur"
+    if not mezmur_dir.exists():
+        return []
+
+    works = []
+    template = read_template("mezmur.html")
+    output_base = OUTPUT / "mezmur"
+    output_base.mkdir(exist_ok=True)
+
+    for md_file in sorted(mezmur_dir.glob("*.md")):
+        content = md_file.read_text(encoding="utf-8")
+        meta, body = parse_frontmatter(content)
+
+        slug = md_file.stem
+        url = f"/mezmur/{slug}"
+
+        content_html = render_markdown(body)
+        content_html = _mezmur_repeat_to_geez(content_html)
+        title = meta.get("title", slug.replace("-", " ").title())
+        canonical = f"{CANONICAL_SITE_URL}{url}"
+        breadcrumb = breadcrumb_json_list([
+            ("Home", CANONICAL_SITE_URL),
+            ("መዝሙር", f"{CANONICAL_SITE_URL}/mezmur"),
+            (title, canonical),
+        ])
+
+        image_top = meta.get("image_top", "").strip() if isinstance(meta.get("image_top", ""), str) else ""
+        image_bottom = meta.get("image_bottom", "").strip() if isinstance(meta.get("image_bottom", ""), str) else ""
+        image_top_section = ""
+        image_bottom_section = ""
+        if image_top:
+            alt = html_lib.escape(f"{title} - መዝሙር", quote=True)
+            image_top_section = f'<figure class="mezmur-image"><img src="{image_top}" alt="{alt}" loading="lazy" decoding="async" /></figure>'
+        if image_bottom:
+            alt = html_lib.escape(f"{title} - መዝሙር", quote=True)
+            image_bottom_section = f'<figure class="mezmur-image-bottom"><img src="{image_bottom}" alt="{alt}" loading="lazy" decoding="async" /></figure>'
+
+        artist = meta.get("artist", "").strip() if isinstance(meta.get("artist", ""), str) else ""
+        artist_section = ""
+        if artist:
+            artist_section = f'<div class="mezmur-artist"><span class="mezmur-artist-label">ዘማሪ</span> {html_lib.escape(artist)}</div>'
+
+        html = render_template(
+            template,
+            title=title,
+            title_tag=title_for_tag(title, " - መዝሙር | Esubalew Chekol"),
+            description=meta.get("description", ""),
+            keywords=meta.get("keywords", ""),
+            og_title=meta.get("og_title", meta.get("title", "")),
+            og_description=meta.get("og_description", meta.get("description", "")),
+            og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
+            og_image_alt=meta.get("og_image_alt", f"{title} - መዝሙር | Esubalew Chekol"),
+            canonical_url=canonical,
+            content=content_html,
+            image_top_section=image_top_section,
+            image_bottom_section=image_bottom_section,
+            artist_section=artist_section,
+            breadcrumb_json=breadcrumb,
+        )
+
+        work_dir = output_base / slug
+        work_dir.mkdir(exist_ok=True)
+        (work_dir / "index.html").write_text(html, encoding="utf-8")
+
+        works.append({
+            "title": title,
+            "url": url,
+            "slug": slug,
+            "type": "mezmur",
+        })
+
+    if works:
+        print(f"✓ Built {len(works)} mezmur pages")
+    return works
+
+
 def parse_geez_content(content: str) -> dict:
     """Parse Ge'ez content sections (geez:, meaning:, reference:, ማስታወሻ:)."""
     result = {"geez": "", "meaning": "", "reference": "", "memorial": ""}
@@ -1178,6 +1269,23 @@ _GEZ_NUM_10_90 = {0x1372 + i: (i + 1) * 10 for i in range(9)}
 _GEZ_NUM_100 = {0x137B: 100}
 _GEZ_NUM_10000 = {0x137C: 10000}
 _GEZ_NUM_MAP = {**_GEZ_NUM_1_9, **_GEZ_NUM_10_90, **_GEZ_NUM_100, **_GEZ_NUM_10000}
+
+
+def _int_to_geez_numeral(n: int) -> str:
+    """Convert a small integer (1-100) to Ge'ez numeral string (e.g. 2 → ፪, 12 → ፲፪)."""
+    if n <= 0 or n > 100:
+        return str(n)
+    inv_1_9 = {v: chr(k) for k, v in _GEZ_NUM_1_9.items()}
+    inv_10_90 = {v: chr(k) for k, v in _GEZ_NUM_10_90.items()}
+    if n == 100:
+        return chr(0x137B)
+    tens, ones = divmod(n, 10)
+    result = ""
+    if tens:
+        result += inv_10_90.get(tens * 10, "")
+    if ones:
+        result += inv_1_9.get(ones, "")
+    return result
 
 
 def _geez_num_string_to_int(s: str) -> int | None:
@@ -2303,7 +2411,7 @@ def _write_urlset(filename: str, entries: list[tuple[str, str, str, str]]):
     (OUTPUT / filename).write_text(xml, encoding="utf-8")
 
 
-def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], geez_pages: list[dict], misbak_pages: list[dict], cs_articles: list[dict], himamat_built: bool = False, kidase_pages: list[dict] = None, tselote_negih_pages: list[dict] = None, metshaf_qidus_pages: list[dict] = None):
+def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], geez_pages: list[dict], misbak_pages: list[dict], cs_articles: list[dict], himamat_built: bool = False, kidase_pages: list[dict] = None, tselote_negih_pages: list[dict] = None, metshaf_qidus_pages: list[dict] = None, mezmur_pages: list[dict] = None):
     """Generate a sitemap index with per-section sitemaps for better crawl efficiency."""
     today = datetime.now().strftime("%Y-%m-%d")
     home_mod = _file_lastmod(CONTENT / "index.md")
@@ -2367,6 +2475,10 @@ def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], gee
         for s in tselote_negih_pages:
             slug = s.get("slug", "")
             lit_entries.append((f"{CANONICAL_SITE_URL}{s['url']}", "0.7", _content_lastmod("tselote-negih", slug, (".txt",)), "yearly"))
+    if mezmur_pages:
+        lit_entries.append((f"{CANONICAL_SITE_URL}/mezmur", "0.7", today, "monthly"))
+        for m in mezmur_pages:
+            lit_entries.append((f"{CANONICAL_SITE_URL}{m['url']}", "0.6", today, "yearly"))
     if lit_entries:
         _write_urlset("sitemap-literature.xml", lit_entries)
         sub_sitemaps.append(("sitemap-literature.xml", today))
@@ -2449,6 +2561,7 @@ def main():
     poems = build_getem()
     geez_pages = build_geez()
     misbak_pages = build_misbak()
+    mezmur_pages = build_mezmur()
     himamat_built = build_himamat()
     kidase_pages = build_kidase()
     tselote_negih_pages = build_tselote_negih()
@@ -2492,6 +2605,18 @@ def main():
         "count_label": "ቅኔዎች",
     })
     
+    build_works_index(mezmur_pages, "mezmur", {
+        "lang": "am",
+        "title": "መዝሙር – Ethiopian Orthodox Tewahedo Mezmur",
+        "title_ethiopic": "መዝሙር",
+        "subtitle": "Lyrics of Ethiopian Orthodox Tewahedo Church hymns (መዝሙራት)",
+        "description": "መዝሙር (Mezmur) – lyrics of Ethiopian Orthodox Tewahedo Church hymns and spiritual songs in Amharic. A curated collection of beloved mezmurat.",
+        "keywords": "መዝሙር, Mezmur, Ethiopian Orthodox, Tewahedo, hymns, mezmurat, spiritual songs, Amharic, church music, ኢትዮጵያ ኦርቶዶክስ",
+        "og_title": "መዝሙር – Ethiopian Orthodox Mezmur | Esubalew Chekol",
+        "og_description": "Ethiopian Orthodox Tewahedo Church hymn lyrics in Amharic.",
+        "count_label": "መዝሙራት",
+    })
+
     build_works_index(misbak_pages, "misbak", {
         "lang": "am",
         "title": "ምስባክ – Responsorial Psalms in Ge'ez",
@@ -2520,7 +2645,7 @@ def main():
     build_404()
     print()
     copy_static()
-    generate_sitemap(posts, wegs, poems, geez_pages, misbak_pages, cs_articles, himamat_built, kidase_pages, tselote_negih_pages, metshaf_qidus_pages)
+    generate_sitemap(posts, wegs, poems, geez_pages, misbak_pages, cs_articles, himamat_built, kidase_pages, tselote_negih_pages, metshaf_qidus_pages, mezmur_pages)
     
     print("\nSite built successfully!")
     print(f"   Output: {OUTPUT}\n")
