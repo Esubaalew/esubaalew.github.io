@@ -69,6 +69,28 @@ def read_template(name: str) -> str:
     return (TEMPLATES / name).read_text(encoding="utf-8")
 
 
+def public_path(path: str) -> str:
+    """Normalize site-internal route paths to their public trailing-slash form."""
+    if not path or path == "/":
+        return "/"
+    if not path.startswith("/"):
+        path = "/" + path
+    if path.endswith("/"):
+        return path
+    last_segment = path.rsplit("/", 1)[-1]
+    if "." in last_segment:
+        return path
+    return path + "/"
+
+
+def canonical_url(path: str = "/") -> str:
+    """Return the canonical absolute URL for a site route or file path."""
+    normalized = public_path(path)
+    if normalized == "/":
+        return CANONICAL_SITE_URL
+    return f"{CANONICAL_SITE_URL}{normalized}"
+
+
 def _simple_frontmatter_parse(raw: str) -> dict:
     """Fallback line-splitting parser for frontmatter that isn't strict YAML."""
     frontmatter: dict[str, str | list] = {}
@@ -228,7 +250,7 @@ def collection_page_schema(name: str, description: str, url: str, items: list[di
             "@type": "ItemList",
             "numberOfItems": len(items),
             "itemListElement": [
-                {"@type": "ListItem", "position": i + 1, "name": it.get("title", ""), "url": f"{CANONICAL_SITE_URL}{it.get('url', '')}"}
+                {"@type": "ListItem", "position": i + 1, "name": it.get("title", ""), "url": canonical_url(it.get("url", "/"))}
                 for i, it in enumerate(items[:50])
             ],
         }
@@ -242,14 +264,14 @@ def blog_schema(posts: list[dict]) -> str:
         "@type": "Blog",
         "name": "Blog | Esubalew Chekol",
         "description": "Technical blog covering Rust, Python, machine learning, software engineering, and Ethiopian computing.",
-        "url": f"{CANONICAL_SITE_URL}/blog",
+        "url": canonical_url("/blog"),
         "author": {"@type": "Person", "name": "Esubalew Chekol", "url": CANONICAL_SITE_URL},
         "inLanguage": "en",
         "blogPost": [
             {
                 "@type": "BlogPosting",
                 "headline": p["title"],
-                "url": f"{CANONICAL_SITE_URL}{p['url']}",
+                "url": canonical_url(p["url"]),
                 "datePublished": p["date_str"],
                 "author": {"@type": "Person", "name": "Esubalew Chekol"},
             }
@@ -472,7 +494,7 @@ def get_blog_posts() -> list[dict]:
             "date_formatted": date.strftime("%B %d, %Y"),
             "year": date.strftime("%Y"),
             "slug": slug,
-            "url": f"/blog/{slug}",
+            "url": public_path(f"/blog/{slug}"),
             "content": body,
             "meta": meta,
         })
@@ -513,7 +535,7 @@ def build_home(posts: list[dict]):
         <section>
             <h2 class="section-header">Latest Posts</h2>
             {post_list_html}
-            <p><a href="/blog">All posts</a> · <a href="/blog/tags">Browse by topic</a></p>
+            <p><a href="/blog/">All posts</a> · <a href="/blog/tags/">Browse by topic</a></p>
         </section>
     '''
     
@@ -564,7 +586,7 @@ def build_blog_index(posts: list[dict]):
         </section>
     '''
     
-    blog_url = f"{CANONICAL_SITE_URL}/blog"
+    blog_url = canonical_url("/blog")
     blog_schema_json = blog_schema(posts)
     breadcrumb = breadcrumb_json_list([
         ("Home", CANONICAL_SITE_URL),
@@ -626,14 +648,14 @@ def build_blog_tag_pages(posts: list[dict]):
                 <h1 class="section-header">Posts tagged &ldquo;{html_lib.escape(tag)}&rdquo;</h1>
                 <p class="blog-intro">{len(tag_posts_sorted)} article{"s" if len(tag_posts_sorted) != 1 else ""} about {html_lib.escape(tag)}.</p>
                 {post_list_html}
-                <p><a href="/blog">← All posts</a></p>
+                <p><a href="/blog/">← All posts</a></p>
             </section>
         '''
 
-        tag_url = f"{CANONICAL_SITE_URL}/blog/tags/{slug}"
+        tag_url = canonical_url(f"/blog/tags/{slug}")
         breadcrumb = breadcrumb_json_list([
             ("Home", CANONICAL_SITE_URL),
-            ("Blog", f"{CANONICAL_SITE_URL}/blog"),
+            ("Blog", canonical_url("/blog")),
             (tag, tag_url),
         ])
         page_schema = collection_page_schema(
@@ -681,13 +703,13 @@ def build_blog_tag_pages(posts: list[dict]):
             <h1 class="section-header">Blog Topics</h1>
             <p class="blog-intro">Browse articles by topic.</p>
             {tag_list_html}
-            <p><a href="/blog">← All posts</a></p>
+                <p><a href="/blog/">← All posts</a></p>
         </section>
     '''
-    tags_index_url = f"{CANONICAL_SITE_URL}/blog/tags"
+    tags_index_url = canonical_url("/blog/tags")
     tags_breadcrumb = breadcrumb_json_list([
         ("Home", CANONICAL_SITE_URL),
-        ("Blog", f"{CANONICAL_SITE_URL}/blog"),
+        ("Blog", canonical_url("/blog")),
         ("Topics", tags_index_url),
     ])
     tags_index_html = render_template(
@@ -722,8 +744,8 @@ def build_blog_posts(posts: list[dict]):
         
         breadcrumb = breadcrumb_json_list([
             ("Home", CANONICAL_SITE_URL),
-            ("Blog", f"{CANONICAL_SITE_URL}/blog"),
-            (post["title"], f"{CANONICAL_SITE_URL}{post['url']}"),
+            ("Blog", canonical_url("/blog")),
+            (post["title"], canonical_url(post["url"])),
         ])
         html = render_template(
             template,
@@ -736,7 +758,7 @@ def build_blog_posts(posts: list[dict]):
             og_image=f"{SITE_URL}{post['meta'].get('og:image', '/assets/og-blog.png')}",
             og_image_alt=post["meta"].get("og:image:alt", f"{post['title']} - Esubalew Chekol"),
             og_type="article",
-            canonical_url=f"{CANONICAL_SITE_URL}{post['url']}",
+            canonical_url=canonical_url(post["url"]),
             date=post["date_str"],
             date_formatted=post["date_formatted"],
             content=content_html,
@@ -769,9 +791,9 @@ def build_projects():
     
     breadcrumb = breadcrumb_json_list([
         ("Home", CANONICAL_SITE_URL),
-        ("Projects", f"{CANONICAL_SITE_URL}/projects"),
+        ("Projects", canonical_url("/projects")),
     ])
-    page_url = f"{CANONICAL_SITE_URL}/projects"
+    page_url = canonical_url("/projects")
     page_schema = collection_page_schema("Projects", meta.get("description", ""), page_url)
     extra_schema = (
         '<script type="application/ld+json">\n' + page_schema + '\n</script>\n'
@@ -820,7 +842,7 @@ def build_resume():
     
     breadcrumb = breadcrumb_json_list([
         ("Home", CANONICAL_SITE_URL),
-        ("Resume", f"{CANONICAL_SITE_URL}/resume"),
+        ("Resume", canonical_url("/resume")),
     ])
     extra_schema = '<script type="application/ld+json">\n' + breadcrumb + '\n</script>'
     
@@ -837,7 +859,7 @@ def build_resume():
         og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-resume.png')}",
         og_image_alt=meta.get("og_image_alt", "Resume - Esubalew Chekol"),
         og_type="profile",
-        canonical_url=f"{CANONICAL_SITE_URL}/resume",
+        canonical_url=canonical_url("/resume"),
         content=content_html,
         website_schema_script=extra_schema,
     )
@@ -866,7 +888,7 @@ def build_links():
     
     breadcrumb = breadcrumb_json_list([
         ("Home", CANONICAL_SITE_URL),
-        ("Links", f"{CANONICAL_SITE_URL}/links"),
+        ("Links", canonical_url("/links")),
     ])
     extra_schema = '<script type="application/ld+json">\n' + breadcrumb + '\n</script>'
     
@@ -883,7 +905,7 @@ def build_links():
         og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
         og_image_alt=meta.get("og_image_alt", "Links - Esubalew Chekol"),
         og_type="website",
-        canonical_url=f"{CANONICAL_SITE_URL}/links",
+        canonical_url=canonical_url("/links"),
         content=content_html,
         website_schema_script=extra_schema,
     )
@@ -956,7 +978,7 @@ def build_contributions():
     '''
     breadcrumb = breadcrumb_json_list([
         ("Home", CANONICAL_SITE_URL),
-        ("Contributions", f"{CANONICAL_SITE_URL}/contributions"),
+        ("Contributions", canonical_url("/contributions")),
     ])
     extra_schema = '<script type="application/ld+json">\n' + breadcrumb + '\n</script>'
     
@@ -973,7 +995,7 @@ def build_contributions():
         og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-projects.png')}",
         og_image_alt=meta.get("og_image_alt", "Open source contributions - Esubalew Chekol"),
         og_type=meta.get("og_type", "website"),
-        canonical_url=f"{CANONICAL_SITE_URL}/contributions",
+        canonical_url=canonical_url("/contributions"),
         content=content_html,
         website_schema_script=extra_schema,
     )
@@ -1014,14 +1036,14 @@ def build_wegoch():
         except ValueError:
             date = datetime.now()
         slug = md_file.stem
-        url = f"/wegoch/{slug}"
+        url = public_path(f"/wegoch/{slug}")
         
         content_html = render_markdown(body)
         title = meta.get("title", slug.replace("-", " ").title())
-        canonical = f"{CANONICAL_SITE_URL}{url}"
+        canonical = canonical_url(url)
         breadcrumb = breadcrumb_json_list([
             ("Home", CANONICAL_SITE_URL),
-            ("Wegoch", f"{CANONICAL_SITE_URL}/wegoch"),
+            ("Wegoch", canonical_url("/wegoch")),
             (title, canonical),
         ])
         html = render_template(
@@ -1039,7 +1061,7 @@ def build_wegoch():
             date=date_str,
             date_formatted=date.strftime("%B {0}, %Y").format(date.day),
             content=content_html,
-            back_url="/wegoch",
+            back_url="/wegoch/",
             back_label="Back to Wegoch",
             breadcrumb_json=breadcrumb,
         )
@@ -1087,14 +1109,14 @@ def build_getem():
         except ValueError:
             date = datetime.now()
         slug = md_file.stem
-        url = f"/getem/{slug}"
+        url = public_path(f"/getem/{slug}")
         
         content_html = render_markdown(body)
         title = meta.get("title", slug.replace("-", " ").title())
-        canonical = f"{CANONICAL_SITE_URL}{url}"
+        canonical = canonical_url(url)
         breadcrumb = breadcrumb_json_list([
             ("Home", CANONICAL_SITE_URL),
-            ("Poems", f"{CANONICAL_SITE_URL}/getem"),
+            ("Poems", canonical_url("/getem")),
             (title, canonical),
         ])
         html = render_template(
@@ -1112,7 +1134,7 @@ def build_getem():
             date=date_str,
             date_formatted=date.strftime("%B {0}, %Y").format(date.day),
             content=content_html,
-            back_url="/getem",
+            back_url="/getem/",
             back_label="Back to Getem",
             breadcrumb_json=breadcrumb,
         )
@@ -1166,15 +1188,15 @@ def build_mezmur():
         meta, body = parse_frontmatter(content)
 
         slug = md_file.stem
-        url = f"/mezmur/{slug}"
+        url = public_path(f"/mezmur/{slug}")
 
         content_html = render_markdown(body)
         content_html = _mezmur_repeat_to_geez(content_html)
         title = meta.get("title", slug.replace("-", " ").title())
-        canonical = f"{CANONICAL_SITE_URL}{url}"
+        canonical = canonical_url(url)
         breadcrumb = breadcrumb_json_list([
             ("Home", CANONICAL_SITE_URL),
-            ("መዝሙር", f"{CANONICAL_SITE_URL}/mezmur"),
+            ("መዝሙር", canonical_url("/mezmur")),
             (title, canonical),
         ])
 
@@ -1390,7 +1412,7 @@ def build_misbak():
                 slug = parts[1] if len(parts) > 1 else stem
             else:
                 slug = stem
-        url = f"/misbak/{slug}"
+        url = public_path(f"/misbak/{slug}")
         geez_text_html = ""
         for line in misbak_content["geez"].split("\n"):
             if line.strip():
@@ -1404,10 +1426,10 @@ def build_misbak():
             meaning_html = f'<div class="misbak-separator"></div><p class="misbak-tirgum">ትርጉም</p><div class="misbak-meaning">{meaning_lines}</div>'
         source_html = f'<p class="misbak-source">{_misbak_source_with_western_superscript(misbak_content["source"])}</p>' if misbak_content["source"] else ""
         title = meta.get("title", slug.replace("-", " ").title())
-        canonical = f"{CANONICAL_SITE_URL}{url}"
+        canonical = canonical_url(url)
         breadcrumb = breadcrumb_json_list([
             ("Home", CANONICAL_SITE_URL),
-            ("ምስባክ", f"{CANONICAL_SITE_URL}/misbak"),
+            ("ምስባክ", canonical_url("/misbak")),
             (title, canonical),
         ])
         html = render_template(
@@ -1623,7 +1645,7 @@ def build_himamat():
     title = "ህማማት"
     subtitle = "ዕለተ ዐርብ ስቅለት – በኢትዮጵያ ኦርቶዶክስ ተዋህዶ ቤተ ክርስቲያን በእሑድ ከመዓልት በፊት በዓለ ስቅለት የሚከበር"
     url = "/himamat"
-    canonical = f"{CANONICAL_SITE_URL}{url}"
+    canonical = canonical_url(url)
     breadcrumb = breadcrumb_json_list([
         ("Home", CANONICAL_SITE_URL),
         ("ህማማት", canonical),
@@ -1683,13 +1705,13 @@ def build_kidase():
     for item in items:
         title = item["title"]
         slug = item["slug"]
-        url = f"/kidase/{slug}"
+        url = public_path(f"/kidase/{slug}")
         list_html += f'  <li><a href="{url}">{title}</a></li>\n'
     list_html += "</ul>\n"
     list_html += f'<p class="kidase-count">{len(items)} ቅዳሴዎች</p>'
     kidase_breadcrumb = breadcrumb_json_list([
         ("Home", CANONICAL_SITE_URL),
-        ("ቅዳሴ", f"{CANONICAL_SITE_URL}/kidase"),
+        ("ቅዳሴ", canonical_url("/kidase")),
     ])
     html_index = render_template(
         template_index,
@@ -1701,7 +1723,7 @@ def build_kidase():
         og_title="ቅዳሴ | Kidase | Esubalew Chekol",
         og_description="ሥርዓተ ቅዳሴና ፍሬ ቅዳሴዎች።",
         og_image=f"{SITE_URL}/assets/og-kidase.png",
-        canonical_url=f"{CANONICAL_SITE_URL}/kidase",
+        canonical_url=canonical_url("/kidase"),
         breadcrumb_json=kidase_breadcrumb,
         content=list_html,
     )
@@ -1725,11 +1747,11 @@ def build_kidase():
                 body_html = placeholder
         else:
             body_html = placeholder
-        url = f"/kidase/{slug}"
-        canonical = f"{CANONICAL_SITE_URL}{url}"
+        url = public_path(f"/kidase/{slug}")
+        canonical = canonical_url(url)
         breadcrumb = breadcrumb_json_list([
             ("Home", CANONICAL_SITE_URL),
-            ("ቅዳሴ", f"{CANONICAL_SITE_URL}/kidase"),
+            ("ቅዳሴ", canonical_url("/kidase")),
             (title, canonical),
         ])
         og_image_path = f"{SITE_URL}/assets/og-kidase-{slug}.png"
@@ -1771,13 +1793,13 @@ def build_tselote_negih():
     for item in items:
         title = item["title"]
         slug = item["slug"]
-        url = f"/tselote-negih/{slug}"
+        url = public_path(f"/tselote-negih/{slug}")
         list_html += f'  <li><a href="{url}">{html_lib.escape(title)}</a></li>\n'
     list_html += "</ul>\n"
     list_html += f'<p class="tselote-negih-count">{len(items)} ጸሎቶች</p>'
     tselote_breadcrumb = breadcrumb_json_list([
         ("Home", CANONICAL_SITE_URL),
-        ("ጸሎተ ነግህ", f"{CANONICAL_SITE_URL}/tselote-negih"),
+        ("ጸሎተ ነግህ", canonical_url("/tselote-negih")),
     ])
     html_index = render_template(
         template_index,
@@ -1789,7 +1811,7 @@ def build_tselote_negih():
         og_title="ጸሎተ ነግህ | Esubalew Chekol",
         og_description="ጸሎተ ነግህ – Prayer of the Covenant: daily morning service of prayer and supplication.",
         og_image=f"{SITE_URL}/assets/og-tselote-negih.png",
-        canonical_url=f"{CANONICAL_SITE_URL}/tselote-negih",
+        canonical_url=canonical_url("/tselote-negih"),
         breadcrumb_json=tselote_breadcrumb,
         content=list_html,
     )
@@ -1824,11 +1846,11 @@ def build_tselote_negih():
                 body_html = placeholder
         else:
             body_html = placeholder
-        url = f"/tselote-negih/{slug}"
-        canonical = f"{CANONICAL_SITE_URL}{url}"
+        url = public_path(f"/tselote-negih/{slug}")
+        canonical = canonical_url(url)
         breadcrumb = breadcrumb_json_list([
             ("Home", CANONICAL_SITE_URL),
-            ("ጸሎተ ነግህ", f"{CANONICAL_SITE_URL}/tselote-negih"),
+            ("ጸሎተ ነግህ", canonical_url("/tselote-negih")),
             (title, canonical),
         ])
         html = render_template(
@@ -1868,7 +1890,7 @@ def build_geez():
         meta, body = parse_frontmatter(content)
         geez_content = parse_geez_content(body)
         slug = md_file.stem
-        url = f"/geez/{slug}"
+        url = public_path(f"/geez/{slug}")
         geez_text_html = ""
         for line in geez_content["geez"].split("\n"):
             if line.strip():
@@ -1907,10 +1929,10 @@ def build_geez():
           </figure>'''
         
         title = meta.get("title", slug.replace("-", " ").title())
-        canonical = f"{CANONICAL_SITE_URL}{url}"
+        canonical = canonical_url(url)
         breadcrumb = breadcrumb_json_list([
             ("Home", CANONICAL_SITE_URL),
-            ("Ge'ez", f"{CANONICAL_SITE_URL}/geez"),
+            ("Ge'ez", canonical_url("/geez")),
             (title, canonical),
         ])
         html = render_template(
@@ -1972,14 +1994,14 @@ def build_cs():
         except ValueError:
             date = datetime.now()
         slug = md_file.stem
-        url = f"/cs/{slug}"
+        url = public_path(f"/cs/{slug}")
         content_html = render_markdown(body)
         
         title = meta.get("title", slug.replace("-", " ").title())
-        canonical = f"{CANONICAL_SITE_URL}{url}"
+        canonical = canonical_url(url)
         breadcrumb = breadcrumb_json_list([
             ("Home", CANONICAL_SITE_URL),
-            ("CS", f"{CANONICAL_SITE_URL}/cs"),
+            ("CS", canonical_url("/cs")),
             (title, canonical),
         ])
         html = render_template(
@@ -2056,7 +2078,7 @@ def build_metshaf_qidus():
             total_chapters += ch
             index_html += (
                 f'    <li>'
-                f'<a class="mq-book-link" href="/metshaf-qidus/{html_lib.escape(b["slug"])}">{html_lib.escape(b["geez"])}</a>'
+                f'<a class="mq-book-link" href="{public_path(f"/metshaf-qidus/{b["slug"]}")}">{html_lib.escape(b["geez"])}</a>'
                 f' <span class="mq-book-latin">{html_lib.escape(b["latin"])}</span>'
                 f' <span class="mq-book-chapters">{ch} ch.</span>'
                 f'</li>\n'
@@ -2064,7 +2086,7 @@ def build_metshaf_qidus():
         index_html += f'  </ul>\n</div>\n'
     mq_breadcrumb = breadcrumb_json_list([
         ("Home", CANONICAL_SITE_URL),
-        ("መጽሐፍ ቅዱስ", f"{CANONICAL_SITE_URL}/metshaf-qidus"),
+        ("መጽሐፍ ቅዱስ", canonical_url("/metshaf-qidus")),
     ])
     html_out = render_template(
         tpl_index,
@@ -2076,7 +2098,7 @@ def build_metshaf_qidus():
         og_title="መጽሐፍ ቅዱስ — Ethiopic Bible",
         og_description="The complete Ethiopic Bible in Ge'ez script",
         og_image=f"{SITE_URL}/assets/og-metshaf-qidus.png",
-        canonical_url=f"{CANONICAL_SITE_URL}/metshaf-qidus",
+        canonical_url=canonical_url("/metshaf-qidus"),
         breadcrumb_json=mq_breadcrumb,
         content=index_html,
         book_count=str(len(books)),
@@ -2102,21 +2124,21 @@ def build_metshaf_qidus():
             has_content = has_text or has_img
             cls = "mq-chapter-link" if has_content else "mq-chapter-link mq-missing"
             if has_content:
-                grid_html += f'<a class="{cls}" href="/metshaf-qidus/{slug}/{ch}">{ch}</a>\n'
+                grid_html += f'<a class="{cls}" href="{public_path(f"/metshaf-qidus/{slug}/{ch}")}">{ch}</a>\n'
             else:
                 grid_html += f'<span class="{cls}">{ch}</span>\n'
-        prev_link = f'<a href="/metshaf-qidus/{books[idx-1]["slug"]}">← {html_lib.escape(books[idx-1]["geez"])}</a>' if idx > 0 else ""
-        next_link = f'<a href="/metshaf-qidus/{books[idx+1]["slug"]}">{html_lib.escape(books[idx+1]["geez"])} →</a>' if idx < len(books) - 1 else ""
+        prev_link = f'<a href="{public_path(f"/metshaf-qidus/{books[idx-1]["slug"]}")}">← {html_lib.escape(books[idx-1]["geez"])}</a>' if idx > 0 else ""
+        next_link = f'<a href="{public_path(f"/metshaf-qidus/{books[idx+1]["slug"]}")}">{html_lib.escape(books[idx+1]["geez"])} →</a>' if idx < len(books) - 1 else ""
         book_pagination = ""
         if idx > 0:
-            book_pagination += f'<link rel="prev" href="{CANONICAL_SITE_URL}/metshaf-qidus/{books[idx-1]["slug"]}" />\n    '
+            book_pagination += f'<link rel="prev" href="{canonical_url(f"/metshaf-qidus/{books[idx-1]["slug"]}")}" />\n    '
         if idx < len(books) - 1:
-            book_pagination += f'<link rel="next" href="{CANONICAL_SITE_URL}/metshaf-qidus/{books[idx+1]["slug"]}" />'
-        book_url = f"/metshaf-qidus/{slug}"
-        canonical = f"{CANONICAL_SITE_URL}{book_url}"
+            book_pagination += f'<link rel="next" href="{canonical_url(f"/metshaf-qidus/{books[idx+1]["slug"]}")}" />'
+        book_url = public_path(f"/metshaf-qidus/{slug}")
+        canonical = canonical_url(book_url)
         breadcrumb = breadcrumb_json_list([
             ("Home", CANONICAL_SITE_URL),
-            ("መጽሐፍ ቅዱስ", f"{CANONICAL_SITE_URL}/metshaf-qidus"),
+            ("መጽሐፍ ቅዱስ", canonical_url("/metshaf-qidus")),
             (geez, canonical),
         ])
         book_og = f"{SITE_URL}/assets/og-metshaf-qidus-{slug}.png"
@@ -2173,19 +2195,19 @@ def build_metshaf_qidus():
                     f'<p class="mq-scan-note">Scanned manuscript page — digitized text not yet available</p>'
                     f'</div>'
                 )
-            ch_url = f"/metshaf-qidus/{slug}/{ch}"
-            ch_canonical = f"{CANONICAL_SITE_URL}{ch_url}"
-            prev_ch = f'<a href="/metshaf-qidus/{slug}/{ch-1}">← {ch-1}</a>' if ch > 1 else ""
-            next_ch = f'<a href="/metshaf-qidus/{slug}/{ch+1}">{ch+1} →</a>' if ch < ch_count else ""
+            ch_url = public_path(f"/metshaf-qidus/{slug}/{ch}")
+            ch_canonical = canonical_url(ch_url)
+            prev_ch = f'<a href="{public_path(f"/metshaf-qidus/{slug}/{ch-1}")}">← {ch-1}</a>' if ch > 1 else ""
+            next_ch = f'<a href="{public_path(f"/metshaf-qidus/{slug}/{ch+1}")}">{ch+1} →</a>' if ch < ch_count else ""
             pagination_links = ""
             if ch > 1:
-                pagination_links += f'<link rel="prev" href="{CANONICAL_SITE_URL}/metshaf-qidus/{slug}/{ch-1}" />\n    '
+                pagination_links += f'<link rel="prev" href="{canonical_url(f"/metshaf-qidus/{slug}/{ch-1}")}" />\n    '
             if ch < ch_count:
-                pagination_links += f'<link rel="next" href="{CANONICAL_SITE_URL}/metshaf-qidus/{slug}/{ch+1}" />'
+                pagination_links += f'<link rel="next" href="{canonical_url(f"/metshaf-qidus/{slug}/{ch+1}")}" />'
             ch_breadcrumb = breadcrumb_json_list([
                 ("Home", CANONICAL_SITE_URL),
-                ("መጽሐፍ ቅዱስ", f"{CANONICAL_SITE_URL}/metshaf-qidus"),
-                (geez, f"{CANONICAL_SITE_URL}/metshaf-qidus/{slug}"),
+                ("መጽሐፍ ቅዱስ", canonical_url("/metshaf-qidus")),
+                (geez, canonical_url(f"/metshaf-qidus/{slug}")),
                 (f"Ch. {ch}", ch_canonical),
             ])
             ch_og = f"{SITE_URL}/assets/og-metshaf-qidus-{slug}-{ch}.png"
@@ -2205,7 +2227,7 @@ def build_metshaf_qidus():
                 english_title=english,
                 chapter_num=str(ch),
                 book_slug=slug,
-                book_url=f"{CANONICAL_SITE_URL}/metshaf-qidus/{slug}",
+                book_url=canonical_url(f"/metshaf-qidus/{slug}"),
                 body_html=body_html,
                 prev_chapter_link=prev_ch,
                 next_chapter_link=next_ch,
@@ -2251,7 +2273,7 @@ def build_works_index(works: list[dict], section: str, config: dict):
     list_html += '</ul>\n'
     list_html += f'<p class="works-count">{len(works)} {config["count_label"]}</p>'
     
-    section_url = f"{CANONICAL_SITE_URL}/{section}"
+    section_url = canonical_url(f"/{section}")
     breadcrumb = breadcrumb_json_list([
         ("Home", CANONICAL_SITE_URL),
         (config["title_ethiopic"], section_url),
@@ -2420,81 +2442,81 @@ def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], gee
     # --- Main pages ---
     main_entries = [
         (CANONICAL_SITE_URL, "1.0", home_mod, "weekly"),
-        (f"{CANONICAL_SITE_URL}/contributions", "0.8", _latest_lastmod(CONTENT / "contributions.md", DATA / "merged_prs.json"), "daily"),
-        (f"{CANONICAL_SITE_URL}/projects", "0.8", _file_lastmod(CONTENT / "projects.md"), "monthly"),
-        (f"{CANONICAL_SITE_URL}/resume", "0.7", _file_lastmod(CONTENT / "resume.md"), "monthly"),
-        (f"{CANONICAL_SITE_URL}/links", "0.6", _file_lastmod(CONTENT / "links.md"), "monthly"),
+        (canonical_url("/contributions"), "0.8", _latest_lastmod(CONTENT / "contributions.md", DATA / "merged_prs.json"), "daily"),
+        (canonical_url("/projects"), "0.8", _file_lastmod(CONTENT / "projects.md"), "monthly"),
+        (canonical_url("/resume"), "0.7", _file_lastmod(CONTENT / "resume.md"), "monthly"),
+        (canonical_url("/links"), "0.6", _file_lastmod(CONTENT / "links.md"), "monthly"),
     ]
     if himamat_built:
-        main_entries.append((f"{CANONICAL_SITE_URL}/himamat", "0.7", _file_lastmod(CONTENT / "himamat.txt"), "yearly"))
+        main_entries.append((canonical_url("/himamat"), "0.7", _file_lastmod(CONTENT / "himamat.txt"), "yearly"))
     _write_urlset("sitemap-main.xml", main_entries)
     sub_sitemaps.append(("sitemap-main.xml", today))
 
     # --- Blog ---
-    blog_entries = [(f"{CANONICAL_SITE_URL}/blog", "0.9", today, "weekly")]
+    blog_entries = [(canonical_url("/blog"), "0.9", today, "weekly")]
     all_tags = extract_all_tags(posts)
     if all_tags:
-        blog_entries.append((f"{CANONICAL_SITE_URL}/blog/tags", "0.5", today, "monthly"))
+        blog_entries.append((canonical_url("/blog/tags"), "0.5", today, "monthly"))
         for tag in sorted(all_tags.keys()):
             slug = re.sub(r'[^a-z0-9]+', '-', tag.lower()).strip('-')
-            blog_entries.append((f"{CANONICAL_SITE_URL}/blog/tags/{slug}", "0.5", today, "monthly"))
+            blog_entries.append((canonical_url(f"/blog/tags/{slug}"), "0.5", today, "monthly"))
     for post in posts:
-        blog_entries.append((f"{CANONICAL_SITE_URL}{post['url']}", "0.6", post["date_str"], "yearly"))
+        blog_entries.append((canonical_url(post["url"]), "0.6", post["date_str"], "yearly"))
     _write_urlset("sitemap-blog.xml", blog_entries)
     sub_sitemaps.append(("sitemap-blog.xml", today))
 
     # --- Ethiopic literature (wegoch, getem, geez, misbak, kidase, tselote-negih) ---
     lit_entries = []
     if wegs:
-        lit_entries.append((f"{CANONICAL_SITE_URL}/wegoch", "0.7", today, "monthly"))
+        lit_entries.append((canonical_url("/wegoch"), "0.7", today, "monthly"))
         for weg in wegs:
-            lit_entries.append((f"{CANONICAL_SITE_URL}{weg['url']}", "0.6", weg["date"].strftime("%Y-%m-%d"), "yearly"))
+            lit_entries.append((canonical_url(weg["url"]), "0.6", weg["date"].strftime("%Y-%m-%d"), "yearly"))
     if poems:
-        lit_entries.append((f"{CANONICAL_SITE_URL}/getem", "0.7", today, "monthly"))
+        lit_entries.append((canonical_url("/getem"), "0.7", today, "monthly"))
         for poem in poems:
-            lit_entries.append((f"{CANONICAL_SITE_URL}{poem['url']}", "0.6", poem["date"].strftime("%Y-%m-%d"), "yearly"))
+            lit_entries.append((canonical_url(poem["url"]), "0.6", poem["date"].strftime("%Y-%m-%d"), "yearly"))
     if geez_pages:
-        lit_entries.append((f"{CANONICAL_SITE_URL}/geez", "0.8", today, "monthly"))
+        lit_entries.append((canonical_url("/geez"), "0.8", today, "monthly"))
         for geez in geez_pages:
             slug = geez.get("slug", "")
-            lit_entries.append((f"{CANONICAL_SITE_URL}{geez['url']}", "0.8", _content_lastmod("geez", slug), "yearly"))
+            lit_entries.append((canonical_url(geez["url"]), "0.8", _content_lastmod("geez", slug), "yearly"))
     if misbak_pages:
-        lit_entries.append((f"{CANONICAL_SITE_URL}/misbak", "0.8", today, "monthly"))
+        lit_entries.append((canonical_url("/misbak"), "0.8", today, "monthly"))
         for misbak in misbak_pages:
             slug = misbak.get("slug", "")
-            lit_entries.append((f"{CANONICAL_SITE_URL}{misbak['url']}", "0.8", _content_lastmod("misbak", slug), "yearly"))
+            lit_entries.append((canonical_url(misbak["url"]), "0.8", _content_lastmod("misbak", slug), "yearly"))
     if kidase_pages:
         kidase_mod = _file_lastmod(CONTENT / "kidase" / "list.json")
-        lit_entries.append((f"{CANONICAL_SITE_URL}/kidase", "0.7", kidase_mod, "monthly"))
+        lit_entries.append((canonical_url("/kidase"), "0.7", kidase_mod, "monthly"))
         for k in kidase_pages:
             slug = k.get("slug", "")
-            lit_entries.append((f"{CANONICAL_SITE_URL}{k['url']}", "0.7", _content_lastmod("kidase", slug, (".txt",)), "yearly"))
+            lit_entries.append((canonical_url(k["url"]), "0.7", _content_lastmod("kidase", slug, (".txt",)), "yearly"))
     if tselote_negih_pages:
         tn_mod = _file_lastmod(CONTENT / "tselote-negih" / "list.json")
-        lit_entries.append((f"{CANONICAL_SITE_URL}/tselote-negih", "0.7", tn_mod, "monthly"))
+        lit_entries.append((canonical_url("/tselote-negih"), "0.7", tn_mod, "monthly"))
         for s in tselote_negih_pages:
             slug = s.get("slug", "")
-            lit_entries.append((f"{CANONICAL_SITE_URL}{s['url']}", "0.7", _content_lastmod("tselote-negih", slug, (".txt",)), "yearly"))
+            lit_entries.append((canonical_url(s["url"]), "0.7", _content_lastmod("tselote-negih", slug, (".txt",)), "yearly"))
     if mezmur_pages:
-        lit_entries.append((f"{CANONICAL_SITE_URL}/mezmur", "0.7", today, "monthly"))
+        lit_entries.append((canonical_url("/mezmur"), "0.7", today, "monthly"))
         for m in mezmur_pages:
-            lit_entries.append((f"{CANONICAL_SITE_URL}{m['url']}", "0.6", today, "yearly"))
+            lit_entries.append((canonical_url(m["url"]), "0.6", today, "yearly"))
     if lit_entries:
         _write_urlset("sitemap-literature.xml", lit_entries)
         sub_sitemaps.append(("sitemap-literature.xml", today))
 
     # --- CS articles ---
     if cs_articles:
-        cs_entries = [(f"{CANONICAL_SITE_URL}/cs", "0.8", today, "monthly")]
+        cs_entries = [(canonical_url("/cs"), "0.8", today, "monthly")]
         for article in cs_articles:
-            cs_entries.append((f"{CANONICAL_SITE_URL}{article['url']}", "0.7", article["date"].strftime("%Y-%m-%d"), "yearly"))
+            cs_entries.append((canonical_url(article["url"]), "0.7", article["date"].strftime("%Y-%m-%d"), "yearly"))
         _write_urlset("sitemap-cs.xml", cs_entries)
         sub_sitemaps.append(("sitemap-cs.xml", today))
 
     # --- Metshaf Qidus (biggest section — its own sitemap) ---
     if metshaf_qidus_pages:
         mq_mod = _file_lastmod(CONTENT / "metshaf-qidus" / "list.json")
-        mq_entries = [(f"{CANONICAL_SITE_URL}/metshaf-qidus", "0.9", mq_mod, "monthly")]
+        mq_entries = [(canonical_url("/metshaf-qidus"), "0.9", mq_mod, "monthly")]
         mq_base = CONTENT / "metshaf-qidus"
         for mq in metshaf_qidus_pages:
             slug = mq.get("slug", "")
@@ -2508,7 +2530,7 @@ def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], gee
             else:
                 book_dir = mq_base / slug
                 mod = _file_lastmod(book_dir) if book_dir.exists() else mq_mod
-            mq_entries.append((f"{CANONICAL_SITE_URL}{mq['url']}", "0.7", mod, "yearly"))
+            mq_entries.append((canonical_url(mq["url"]), "0.7", mod, "yearly"))
         _write_urlset("sitemap-metshaf-qidus.xml", mq_entries)
         sub_sitemaps.append(("sitemap-metshaf-qidus.xml", today))
 
