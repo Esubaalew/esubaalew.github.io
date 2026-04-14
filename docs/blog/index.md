@@ -17,7 +17,7 @@ Thoughts on software engineering, machine learning, and the mathematical foundat
 
 ## Latest Posts
 
-### [run: Universal Multi-Language Runner & Persistent REPL (Tutorial)](run-universal-multi-language-runner.md)
+### [run: Universal Multi-Language Runner & Persistent REPL (Tutorial)](/blog/run-universal-multi-language-runner/)
 **December 20, 2025**
 
 A structured, beginner-friendly guide to `run`: one CLI to execute snippets, files, and stdin across 25+ languages—plus a persistent REPL you can switch on the fly.
@@ -26,7 +26,7 @@ A structured, beginner-friendly guide to `run`: one CLI to execute snippets, fil
 
 ---
 
-### [The Vibe Check: When AI Builds the House, Who Knows Where the Plumbing Is?](the-vibe-check-when-ai-builds-the-house-who-knows-where-the-plumbing-is.md)
+### [The Vibe Check: When AI Builds the House, Who Knows Where the Plumbing Is?](/blog/the-vibe-check-when-ai-builds-the-house-who-knows-where-the-plumbing-is/)
 **November 28, 2025**
 
 AI can write thousands of lines of code in seconds, but if nobody on the team truly understands the architecture, we're just accumulating the mother of all technical debt. A reflection on vibe coding, the left-pad incident, and why owning your blueprints matters more than ever.
@@ -35,7 +35,7 @@ AI can write thousands of lines of code in seconds, but if nobody on the team tr
 
 ---
 
-### [Using Run-Kit to Seamlessly Mix Multiple Languages in a Single Rust Codebase](using-run-kit-multi-language-rust.md)
+### [Using Run-Kit to Seamlessly Mix Multiple Languages in a Single Rust Codebase](/blog/using-run-kit-multi-language-rust/)
 **October 11, 2025**
 
 Learn how to use Run-Kit to execute Python, R, JavaScript, and more—all from within a single Rust application. Build powerful polyglot pipelines without leaving your Rust project!
@@ -44,7 +44,7 @@ Learn how to use Run-Kit to execute Python, R, JavaScript, and more—all from w
 
 ---
 
-### [Bridging Rust and Python: Building Python Extensions with PyO3](bridging-rust-python-pyo3.md)
+### [Bridging Rust and Python: Building Python Extensions with PyO3](/blog/bridging-rust-python-pyo3/)
 **September 24, 2025**
 
 Learn how to use Rust inside Python by creating Python extensions with PyO3 and maturin. We'll walk through setup, code examples, and practical use cases.
@@ -53,7 +53,7 @@ Learn how to use Rust inside Python by creating Python extensions with PyO3 and 
 
 ---
 
-### [Hosting a Django Website on cPanel: A Step-by-Step Guide](hosting-django-app-on-cpanel-tutorial.md)
+### [Hosting a Django Website on cPanel: A Step-by-Step Guide](/blog/hosting-django-app-on-cpanel-tutorial/)
 **September 26, 2025**
 
 Learn how to deploy a Django application on cPanel with Passenger WSGI, static and media file setup, database configuration, and HTTPS.
@@ -62,7 +62,7 @@ Learn how to deploy a Django application on cPanel with Passenger WSGI, static a
 
 ---
 
-### [Hosting Telegram Bots with Python for Free: Exploring Platforms and Their Quirks](hosting-telegram-bots-python-free.md)
+### [Hosting Telegram Bots with Python for Free: Exploring Platforms and Their Quirks](/blog/hosting-telegram-bots-python-free/)
 **January 17, 2025**
 
 A comprehensive guide to hosting Telegram bots on free platforms, comparing webhooks vs long polling, and exploring the quirks of PythonAnywhere, Railway, Vercel, and more.
@@ -71,7 +71,7 @@ A comprehensive guide to hosting Telegram bots on free platforms, comparing webh
 
 ---
 
-### [Skills vs Grades: The Reality of University Education in Information Systems](skills-vs-grades-university-education.md)
+### [Skills vs Grades: The Reality of University Education in Information Systems](/blog/skills-vs-grades-university-education/)
 **February 19, 2023**
 
 A candid reflection on the gap between academic grades and practical skills in Information Systems education at Addis Ababa University, and why real-world experience matters more than marks.

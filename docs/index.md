@@ -70,7 +70,7 @@ Generate shareable scroll animations of GitHub stargazers for any repository. Bu
 ### [Cadastral Information System (CIS)](https://sawewomen.org)
 Mission-critical land administration platform serving major Ethiopian cities. Built with **ASP.NET Core** and **PostgreSQL**.
 
-[View All Projects →](projects.md){ .md-button .md-button--primary }
+[View All Projects →](/projects){ .md-button .md-button--primary }
 
 ---
 
@@ -86,8 +86,8 @@ Mission-critical land administration platform serving major Ethiopian cities. Bu
 Interested in collaborating or discussing technology? Feel free to reach out!
 
 [Email Me](mailto:hi@esubalew.et){ .md-button }
-[View Resume](resume.md){ .md-button }
-[Read My Blog](blog/index.md){ .md-button }
+[View Resume](/resume){ .md-button }
+[Read My Blog](/blog/){ .md-button }
 
 ---
 
