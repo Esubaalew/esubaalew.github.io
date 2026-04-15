@@ -80,6 +80,18 @@ A candid reflection on the gap between academic grades and practical skills in I
 
 ---
 
-<div style="text-align: center; margin-top: 3rem;">
-  <p>Subscribe to my <a href="https://github.com/Esubaalew">GitHub</a> to get notified of new posts.</p>
+## Hiring & consulting
+
+After reading a post, if you want to work together:
+
+- [Work with me](../work-with-me.md) — clients, employers, collaborators  
+- [Projects](../projects.md) — shipped work  
+- [Resume](../resume.md) — full CV  
+
+On the live site these are `/work-with-me/`, `/projects/`, `/resume/`.
+
+---
+
+<div style="text-align: center; margin-top: 2rem;">
+  <p>Follow <a href="https://github.com/Esubaalew">GitHub</a> for code updates.</p>
 </div>

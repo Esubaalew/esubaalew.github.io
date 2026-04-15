@@ -1,11 +1,19 @@
 ---
 title: "Resume"
-description: "Esubalew Chekol – Software Engineer at INTAPS, Assistant Lecturer at Addis Ababa University. MSc AI student. Rust, Python, C#, ASP.NET Core, machine learning. Based in Addis Ababa, Ethiopia."
-keywords: "Esubalew Chekol resume, software engineer Ethiopia, AI researcher, Rust developer, Python developer, C# developer, ASP.NET Core, machine learning engineer, full stack developer, Addis Ababa University, INTAPS, hire software engineer, Ethiopian developer"
+description: "Resume: Esubalew Chekol — Software Engineer (INTAPS), Assistant Lecturer (AAU), MSc AI. Rust, Python, C#, ASP.NET Core, ML. Addis Ababa, Ethiopia. Open to selective consulting and strong engineering roles."
+keywords: "Esubalew Chekol resume, software engineer Ethiopia, hire developer Addis Ababa, Rust developer resume, Python C# engineer, AI MSc, INTAPS, AAU, full stack Ethiopia"
 og_title: "Resume | Esubalew Chekol"
-og_description: "Software Engineer at INTAPS, Assistant Lecturer at Addis Ababa University. MSc AI, Rust, Python, C#, ASP.NET Core."
+og_description: "Experience at INTAPS and AAU, freelance international clients, MSc AI. Skills: Rust, Python, C#, ASP.NET Core, ML."
 og_image: "/assets/og-resume.png"
 og_type: "profile"
+---
+
+## Summary
+
+Software Engineer at **INTAPS**, **Assistant Lecturer** at Addis Ababa University, and **MSc AI** student. I build production systems with **Rust**, **Python**, **C#**, **ASP.NET Core**, and applied **AI/ML**.
+
+**Open to:** selective consulting, strong remote or Ethiopia-based engineering roles, and the occasional open-source or teaching-adjacent collaboration.
+
 ---
 
 ## Education
@@ -84,5 +92,9 @@ Strong foundation in software engineering, database systems, and information tec
 - **Winner** - 12-Hour Hackathon, Addis Ababa University (1st Place)
 
 ---
+
+## Portfolio & contact
+
+**Full project list:** [Projects](/projects/) · **OSS activity:** [Contributions](/contributions/) · **Engagement:** [Work with me](/work-with-me/)
 
 [hi@esubalew.et](mailto:hi@esubalew.et) · [GitHub](https://github.com/Esubaalew) · [LinkedIn](https://linkedin.com/in/esubaalew)

@@ -222,7 +222,7 @@ def website_schema_json() -> str:
         "name": "Esubalew Chekol",
         "alternateName": ["Esubalew", "esubalew.dev"],
         "url": CANONICAL_SITE_URL,
-        "description": "Software Engineer & MSc AI student at Addis Ababa University. Portfolio, blog, open-source projects, Ge'ez literature, and resume.",
+        "description": "Software engineer in Addis Ababa, Ethiopia: Rust, Python, C#, AI/ML, full-stack. Portfolio, projects, open source, blog, and resume.",
         "publisher": {
             "@type": "Person",
             "name": "Esubalew Chekol",
@@ -263,7 +263,7 @@ def blog_schema(posts: list[dict]) -> str:
         "@context": "https://schema.org",
         "@type": "Blog",
         "name": "Blog | Esubalew Chekol",
-        "description": "Technical blog covering Rust, Python, machine learning, software engineering, and Ethiopian computing.",
+        "description": "Technical blog: Rust, Python, ML, software engineering — Esubalew Chekol, Addis Ababa.",
         "url": canonical_url("/blog"),
         "author": {"@type": "Person", "name": "Esubalew Chekol", "url": CANONICAL_SITE_URL},
         "inLanguage": "en",
@@ -525,10 +525,13 @@ def build_home(posts: list[dict]):
     post_list_html += '</ul>'
     intro_html = render_markdown(body)
     
+    hero_title = meta.get("hero_title") or meta.get("title", "Esubalew Chekol")
+    hero_subtitle = meta.get("subtitle", "Software Engineer & MSc AI Student")
+    
     content_html = f'''
         <section class="intro">
-            <h1>Esubalew Chekol</h1>
-            <p class="subtitle">Software Engineer & MSc AI Student</p>
+            <h1>{html_lib.escape(hero_title)}</h1>
+            <p class="subtitle">{html_lib.escape(hero_subtitle)}</p>
             {intro_html}
         </section>
         
@@ -579,10 +582,25 @@ def build_blog_index(posts: list[dict]):
     </li>\n'''
     post_list_html += '</ul>'
 
+    blog_cta = '''
+        <p class="blog-cta-lead">Engineering notes on Rust, Python, hosting, and ML. For client work, full-time roles, or collaboration:</p>
+        <ul class="blog-cta-links">
+            <li><a href="/work-with-me/">Work with me</a></li>
+            <li><a href="/projects/">Projects</a></li>
+            <li><a href="/resume/">Resume</a></li>
+            <li><a href="/contributions/">Open source</a></li>
+        </ul>
+    '''
+
     content_html = f'''
         <section>
             <h1 class="section-header">Blog</h1>
+            <p class="blog-intro">Technical writing by Esubalew Chekol — software engineer in <strong>Addis Ababa</strong>, <strong>Rust</strong>, <strong>Python</strong>, <strong>AI/ML</strong>, and shipping real systems.</p>
             {post_list_html}
+        </section>
+        <section class="blog-funnel">
+            <h2 class="section-header">Hiring &amp; consulting</h2>
+            {blog_cta}
         </section>
     '''
     
@@ -602,10 +620,10 @@ def build_blog_index(posts: list[dict]):
         template,
         title="Blog",
         title_tag=title_for_tag("Blog"),
-        description="Technical blog covering Rust, Python, machine learning, software engineering, polyglot programming, and Ethiopian computing by Esubalew Chekol.",
-        keywords="software engineering blog, Rust, Python, machine learning, AI, systems programming, technical blog, polyglot, PyO3, Ethiopian developer",
+        description="Technical blog: Rust, Python, ML, DevOps, Telegram bots, and software engineering — by Esubalew Chekol (Addis Ababa). See Work with me for consulting and hiring.",
+        keywords="software engineering blog, Rust, Python, machine learning, Addis Ababa developer, Ethiopia, PyO3, Telegram bots, technical blog, Esubalew Chekol",
         og_title="Blog | Esubalew Chekol",
-        og_description="Technical writing on Rust, Python, ML, and software architecture.",
+        og_description="Technical blog: Rust, Python, ML, DevOps — by Esubalew Chekol (Addis Ababa). Work with me for consulting and hiring.",
         og_image=f"{SITE_URL}/assets/og-blog.png",
         og_image_alt="Blog | Esubalew Chekol",
         og_type="website",
@@ -830,10 +848,20 @@ def build_resume():
     meta, body = parse_frontmatter(content)
     
     body_html = render_markdown(body)
+
+    resume_hint = '<p class="resume-hint no-print"><small>Use your browser print dialog to print or save this page.</small></p>'
+
+    resume_actions = f'''
+            <div class="resume-actions no-print">
+                <button type="button" class="resume-btn" onclick="window.print()">Print Resume</button>
+            </div>
+            {resume_hint}
+    '''
     
     content_html = f'''
         <section class="resume">
             <h1 class="section-header">Resume</h1>
+            {resume_actions}
             <div class="resume-content">
                 {body_html}
             </div>
@@ -914,6 +942,60 @@ def build_links():
     links_dir.mkdir(exist_ok=True)
     (links_dir / "index.html").write_text(html, encoding="utf-8")
     print("✓ Built links/index.html")
+
+
+def build_work_with_me():
+    """Build the work-with-me page (clients, employers, collaborators)."""
+    content = (CONTENT / "work-with-me.md").read_text(encoding="utf-8")
+    meta, body = parse_frontmatter(content)
+
+    body_html = render_markdown(body)
+
+    content_html = f'''
+        <section>
+            <h1 class="section-header">Work with me</h1>
+            <div class="work-with-me-content">
+                {body_html}
+            </div>
+        </section>
+    '''
+
+    page_url = canonical_url("/work-with-me")
+    breadcrumb = breadcrumb_json_list(
+        [("Home", CANONICAL_SITE_URL), ("Work with me", page_url)]
+    )
+    page_schema = collection_page_schema(
+        meta.get("title", "Work with me"),
+        meta.get("description", ""),
+        page_url,
+    )
+    extra_schema = (
+        '<script type="application/ld+json">\n' + page_schema + '\n</script>\n'
+        '<script type="application/ld+json">\n' + breadcrumb + '\n</script>'
+    )
+
+    template = read_template("base.html")
+    title = meta.get("title", "Work with me")
+    html = render_template(
+        template,
+        title=title,
+        title_tag=title_for_tag(title),
+        description=meta.get("description", ""),
+        keywords=meta.get("keywords", ""),
+        og_title=meta.get("og_title", title),
+        og_description=meta.get("og_description", meta.get("description", "")),
+        og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
+        og_image_alt=meta.get("og_image_alt", "Work with me — Esubalew Chekol"),
+        og_type="website",
+        canonical_url=page_url,
+        content=content_html,
+        website_schema_script=extra_schema,
+    )
+
+    wdir = OUTPUT / "work-with-me"
+    wdir.mkdir(exist_ok=True)
+    (wdir / "index.html").write_text(html, encoding="utf-8")
+    print("✓ Built work-with-me/index.html")
 
 
 def build_contributions():
@@ -2445,6 +2527,7 @@ def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], gee
         (canonical_url("/contributions"), "0.8", _latest_lastmod(CONTENT / "contributions.md", DATA / "merged_prs.json"), "daily"),
         (canonical_url("/projects"), "0.8", _file_lastmod(CONTENT / "projects.md"), "monthly"),
         (canonical_url("/resume"), "0.7", _file_lastmod(CONTENT / "resume.md"), "monthly"),
+        (canonical_url("/work-with-me"), "0.85", _file_lastmod(CONTENT / "work-with-me.md"), "monthly"),
         (canonical_url("/links"), "0.6", _file_lastmod(CONTENT / "links.md"), "monthly"),
     ]
     if himamat_built:
@@ -2578,6 +2661,7 @@ def main():
     build_contributions()
     build_projects()
     build_resume()
+    build_work_with_me()
     build_links()
     wegs = build_wegoch()
     poems = build_getem()

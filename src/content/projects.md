@@ -1,63 +1,115 @@
 ---
 title: "Projects"
-description: "Open-source projects by Esubalew Chekol: run-kit (universal code runner in Rust), ML models, Telegram bots, PyO3 bindings, Django/Next.js web apps, and land administration systems."
-keywords: "Esubalew Chekol projects, Rust projects, Python projects, open source, run-kit, Telegram bots, machine learning, web development, PyO3, Django, FastAPI, Next.js, Ethiopian developer, software portfolio, Star Growth, AfrimPy"
+description: "Software projects by Esubalew Chekol: run-kit (Rust polyglot runner), production cadastre systems, ML/NLP bots, PyO3 tools, Django and Next.js apps — Ethiopia and remote."
+keywords: "Esubalew Chekol projects, Rust projects, Python projects, open source, run-kit, Telegram bots, machine learning, web development, PyO3, Django, FastAPI, Next.js, Ethiopian developer, software portfolio, Star Growth, AfrimPy, land administration GIS"
 og_title: "Projects | Esubalew Chekol"
-og_description: "Open-source Rust tools, ML models, Python packages, Telegram bots, and web apps by Esubalew Chekol."
+og_description: "Shipped systems and OSS: Rust tooling, ML, Telegram bots, web apps, and large-scale GIS — with problem → outcome notes."
 og_image: "/assets/og-projects.png"
 og_type: "website"
 ---
 
-## Featured
+Portfolio of **open-source tools**, **production client work**, and **experiments**. Each featured item below is written for **outcomes** (problem → what shipped), not just stacks.
 
-- [run-kit](https://github.com/Esubaalew/run) - Universal multi-language runner and smart REPL written in Rust. One command to run 25+ programming languages. `Rust`
-
-- [Star Growth](https://github.com/esubaalew/star-growth) - Generate shareable scroll animations of GitHub stargazers for any repository. `Python`
-
-- [Cadastral Information System](https://intaps.et) - Mission-critical land administration platform serving major Ethiopian cities. `C#` `ASP.NET Core` `PostgreSQL`
-
-## Machine Learning
-
-- [Emotion Classification](https://github.com/esubaalew/emotion_1) - Deep learning model for classifying emotions in Telegram group conversations using BERT. `Python` `BERT`
-
-- [CubeSat Image Prioritization](https://github.com/esubaalew) - Lightweight image classification for satellite bandwidth optimization. 3rd Place at Ethiopian Data Science Hackathon 2025. `Python` `TensorFlow`
-
-- [Sentiment Analysis](https://t.me/CampusRobot) - Sentiment analyzer trained on Telegram group chats. `Python` `NLP`
-
-## Web Applications
-
-- [Modern Dictionary](https://d.esubalew.et) - Unified dashboard for Britannica and Merriam-Webster dictionaries. `Next.js` `ASP.NET Core`
-
-- [Ethiopian Dictionary](https://ethiopia.esubalew.et) - AI-powered Ethiopian language translator using Gemini API. `Next.js` `Gemini`
-
-- [Guade](https://guade.esubalew.et) - Master any subject with AI-powered practice questions. `Next.js` `PostgreSQL`
-
-- [Wereb Collection](https://wereb.esubalew.et) - Ethiopian Orthodox Church liturgical music collection. `Next.js`
-
-- [WikiRandom](https://wiki.esubalew.et) - Explore random Wikipedia articles. `Next.js`
-
-## Python Packages
-
-- [britannica-dictionary](https://pypi.org/project/britannica-dictionary/) - Python package to crawl Britannica Dictionary. Published on PyPI. `Python`
-
-- [AfrimPy](https://github.com/esubaalew/afrim-py) - Python bindings for the Afrim input method engine via PyO3. `Rust` `Python` `PyO3`
-
-- [Wereb](https://github.com/Esubaalew/Wereb/) - Download liturgical music from Ethiopian Orthodox Church website. `Python`
-
-## Telegram Bots
-
-- [Hagerie | ሐገሬ](https://t.me/HagerieRobot) - AI-powered Ethiopian language dictionary. Translate between Amharic, Ge'ez, Tigrinya, Oromo, and English.
-
-- [AAU Robot](https://t.me/AAU_Robot) - Grade reports for Addis Ababa University students.
-
-- [SaveLink Robot](https://t.me/SaveLink_Robot) - Download videos from Instagram, Facebook, TikTok, and YouTube.
-
-- [Steel AI Bot](https://t.me/SteelAI_bot) - AI agent powered by Steel and Gemini.
-
-- [Meaning Robot](https://t.me/MeaningRobot) - Dictionary bot with Britannica and Merriam-Webster.
-
-- [Results Robot](https://t.me/ResultsRobot) - Grade 12 examination results checker.
+**Looking to hire or collaborate?** → [Work with me](/work-with-me/) · [Resume](/resume/)
 
 ---
 
-All projects (except client work) are **free and public hobby projects**. Visit [hagerie.esubalew.et](https://hagerie.esubalew.et) for a showcase of all my bots and apps.
+## Featured
+
+### [run-kit](https://github.com/Esubaalew/run)
+
+**Problem:** Run and iterate on polyglot snippets without juggling N local toolchains.
+
+**Outcome:** One CLI for **25+ languages**, stateful REPL behavior, and CI-friendly workflows — reduces friction for teaching, tooling, and quick validation.
+
+**Stack:** Rust · GitHub Actions — **Active development**
+
+---
+
+### [Star Growth](https://github.com/esubaalew/star-growth)
+
+**Problem:** Stargazer growth is invisible in flat GitHub UI.
+
+**Outcome:** **Shareable animations** of star history for marketing and community updates.
+
+**Stack:** Python · GitHub Actions — **Active**
+
+---
+
+### [Cadastral Information System](https://intaps.et) (INTAPS)
+
+**Problem:** Cities need reliable **land and ownership** data for planning and services.
+
+**Outcome:** **Mission-critical** cadastre platform (v10) for major Ethiopian cities — high availability expectations, GIS-scale data, institutional users.
+
+**Stack:** C# · ASP.NET Core · PostgreSQL · React — **Production**
+
+---
+
+## Machine learning & NLP
+
+### [Emotion Classification](https://github.com/esubaalew/emotion_1)
+
+**Problem:** Large Telegram groups need a sense of **emotional tone** beyond raw volume.
+
+**Outcome:** **BERT-based** classifier for group-chat emotion — research/iteration path toward production-style NLP.
+
+**Stack:** Python · Jupyter · BERT
+
+---
+
+### CubeSat image prioritization
+
+**Problem:** Satellite downlink is limited; not every image is worth sending.
+
+**Outcome:** **Hackathon 3rd place** (Hack4dev): lightweight CV model to **prioritize** frames and reduce wasted bandwidth.
+
+**Stack:** Python · TensorFlow · Computer vision
+
+---
+
+### [Sentiment pipeline](https://t.me/CampusRobot)
+
+**Problem:** Communities want **aggregate sentiment** from noisy chat logs.
+
+**Outcome:** Trained sentiment pipeline surfaced via **Telegram** for real group data.
+
+**Stack:** Python · NLP
+
+---
+
+## Web applications (selected)
+
+| Project | Problem → outcome | Stack |
+| --- | --- | --- |
+| [Modern Dictionary](https://d.esubalew.et) | Unified lookup across major English dictionaries | Next.js · ASP.NET Core |
+| [Ethiopian Dictionary](https://ethiopia.esubalew.et) | Ethiopian language translation with **Gemini** | Next.js · Gemini |
+| [Guade](https://guade.esubalew.et) | AI-generated **practice** for any subject | Next.js · PostgreSQL · Gemini |
+| [Wereb Collection](https://wereb.esubalew.et) | Curated **liturgical music** access | Next.js |
+| [WikiRandom](https://wiki.esubalew.et) | Lightweight discovery reading | Next.js |
+| [Telegram Analysis](https://telegram.esubalew.et) | Conversation **insights** for users | Next.js |
+
+---
+
+## Python packages
+
+- **[britannica-dictionary](https://pypi.org/project/britannica-dictionary/)** — Crawl and package dictionary data; published on **PyPI** with companion site and bot.
+- **[AfrimPy](https://github.com/esubaalew/afrim-py)** — **PyO3** bindings exposing the Afrim input engine to Python.
+- **[Wereb](https://github.com/Esubaalew/Wereb/)** — Utility downloads for liturgical audio (BeautifulSoup).
+
+---
+
+## Telegram bots (sampler)
+
+- [Hagerie \| ሐገሬ](https://t.me/HagerieRobot) — Multilingual **dictionary** (Amharic, Ge'ez, Tigrinya, Oromo, English).
+- [AAU Robot](https://t.me/AAU_Robot) — Grade reports for **AAU** students.
+- [SaveLink Robot](https://t.me/SaveLink_Robot) — Download helpers for social video links.
+- [Steel AI Bot](https://t.me/SteelAI_bot) — Agent-style flows with **Gemini**.
+- [Meaning Robot](https://t.me/MeaningRobot) — Dictionary bot (Britannica / Merriam-Webster).
+- [Results Robot](https://t.me/ResultsRobot) — Grade 12 **exam results** checker.
+
+---
+
+Most non-client tools are **public hobby/OSS** projects. More apps and bots: [hagerie.esubalew.et](https://hagerie.esubalew.et).
+
+[Work with me](/work-with-me/) · [Blog](/blog/) · [Contributions](/contributions/)

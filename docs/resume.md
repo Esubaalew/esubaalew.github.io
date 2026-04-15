@@ -1,181 +1,107 @@
 ---
-title: "Resume - Esubalew Chekol | Software Engineer & AI Researcher"
-description: "Esubalew Chekol's resume: Software Engineer at INTAPS, MSc AI student at Addis Ababa University. Expert in Rust, Python, C#, ASP.NET Core, Django, machine learning, and systems programming. GPA 3.9/4.0."
-keywords: "Esubalew Chekol resume, software engineer resume, AI researcher, Rust developer, Python developer, C# developer, ASP.NET Core, machine learning engineer, full stack developer, Addis Ababa University, INTAPS, hire software engineer"
+title: "Resume - Esubalew Chekol | Software Engineer & AI"
+description: "Resume: Esubalew Chekol — Software Engineer (INTAPS), Assistant Lecturer (AAU), MSc AI. Rust, Python, C#, ASP.NET Core, ML. Addis Ababa, Ethiopia. Open to selective consulting and strong engineering roles."
+keywords: "Esubalew Chekol resume, software engineer Ethiopia, hire developer Addis Ababa, Rust developer resume, Python C# engineer, AI MSc, INTAPS, AAU, full stack Ethiopia"
 author: "Esubalew Chekol"
-og:title: "Esubalew Chekol - Resume & Work Experience"
-og:description: "Software Engineer with expertise in Rust, Python, C#, and AI. Building mission-critical systems and machine learning applications."
+og:title: "Resume | Esubalew Chekol"
+og:description: "Experience at INTAPS and AAU, freelance international clients, MSc AI. Skills: Rust, Python, C#, ASP.NET Core, ML."
 og:image: "assets/og-resume.png"
 og:type: "profile"
 ---
 
 # Resume
 
-## Esubalew Chekol
+Use your browser's **Print** dialog to print or save this page.
 
-**Software Engineer & MSc AI Student**  
-Addis Ababa, Ethiopia  
-[hi@esubalew.et](mailto:hi@esubalew.et)  
-[GitHub](https://github.com/Esubaalew) | [LinkedIn](https://linkedin.com/in/esubaalew) | [Website](https://esubalew.dev)
+---
+
+## Summary
+
+Software Engineer at **INTAPS**, **Assistant Lecturer** at Addis Ababa University, and **MSc AI** student. I build production systems with **Rust**, **Python**, **C#**, **ASP.NET Core**, and applied **AI/ML**.
+
+**Open to:** selective consulting, strong remote or Ethiopia-based engineering roles, and the occasional open-source or teaching-adjacent collaboration.
 
 ---
 
 ## Education
 
 ### Master of Science in Artificial Intelligence
-**Addis Ababa University** | Addis Ababa, Ethiopia  
-*Nov 2024 - Present*
 
-Currently pursuing advanced studies in AI, focusing on machine learning, deep learning, and computer vision applications.
+**Addis Ababa University** · Nov 2024 - Present
+
+Focusing on machine learning, deep learning, and computer vision applications.
 
 ### Bachelor of Science in Information Systems
-**Addis Ababa University** | Addis Ababa, Ethiopia  
-*July 2024* | **GPA: 3.9/4.0**
 
-Strong foundation in software engineering, database systems, and information technology with outstanding academic performance.
+**Addis Ababa University** · July 2024 · **GPA: Good**
+
+Strong foundation in software engineering, database systems, and information technology.
 
 ---
 
-## Work Experience
+## Experience
+
+### Assistant Lecturer
+
+**Addis Ababa University** · Addis Ababa · Nov 2025 - Present
+
+- Teaching and supporting courses in the College of Technology and Built Environment, School of Information Technology and Engineering
 
 ### Software Engineer
-**INTAPS** | Addis Ababa, Ethiopia  
-*June 2025 - Present*
 
-- Work at development of a mission-critical **Cadastre Information System (CIS)** serving major Ethiopian cities, supporting land administration and community services
-- Architect and maintain scalable solutions using **ASP.NET Core**, **PostgreSQL**, and **Docker**, ensuring reliability and high availability
-- Work on very critical software system for large Ethiopian city that serves wider Ethiopian community
+**INTAPS** · Addis Ababa · June 2025 - Present
+
+- Develop and maintain large-scale systems serving major Ethiopian cities
+- Build scalable solutions using **ASP.NET Core**, **PostgreSQL**, and **Docker**
+- Work on software systems for land administration
 
 ### Fullstack Python Developer
-**Helder Technologies** | Addis Ababa, Ethiopia  
-*September 2024 - December 2024*
 
-- Specialized in building robust **Telegram bots** for various business applications
-- Developed backend systems using **FastAPI**, **Django**, and **Flask**
-- Created dynamic Telegram mini applications using **JavaScript**
-- Implemented deployment automation for efficient development workflows
+**Helder Technologies** · Addis Ababa · Sep 2024 - Dec 2024
+
+- Built robust **Telegram bots** for various business applications
+- Developed backends with **FastAPI**, **Django**, and **Flask**
+- Created Telegram mini applications with **JavaScript**
 
 ### Software Engineer (Freelance)
-**CDIWork** | Remote  
-*January 2024 - Present*
 
-- Freelance remotely mostly in **Python** for international clients
-- Delivered full-stack solutions and automation tools for diverse projects
+**CDIWork** · Remote · Jan 2024 - Present
+
+- Freelance Python development for international clients
+- Full-stack solutions and automation tools
 
 ### JavaScript Developer
-**Crossroads Tech Solutions** | Addis Ababa, Ethiopia  
-*March 2024 - June 2024*
 
-- Contributed to building Telegram bot using **Node.js** to support application functionalities
+**Crossroads Tech Solutions** · Addis Ababa · Mar 2024 - Jun 2024
+
+- Built Telegram bots using **Node.js**
 - Developed real-time features and integrations
 
 ---
 
-## Technical Skills
+## Skills
 
-### Programming Languages
-Rust, Python, C#, JavaScript/TypeScript
+**Languages:** Rust, Python, C#, JavaScript/TypeScript
 
-### Frameworks & Technologies
-Django, FastAPI, ASP.NET Core, Flask, Next.js/React
+**Frameworks:** Django, FastAPI, ASP.NET Core, Flask, Next.js/React
 
-### AI & Machine Learning
-Machine Learning, Deep Learning, Computer Vision, NLP, BERT
+**AI/ML:** Machine Learning, Deep Learning, Computer Vision, NLP, BERT
 
-### Databases & Tools
-PostgreSQL, MS SQL, MySQL, SQLite, Docker, GitHub Actions, AWS/Azure
+**Databases:** PostgreSQL, MS SQL, MySQL, SQLite
+
+**Tools:** Docker, GitHub Actions, AWS/Azure
 
 ---
 
-## Notable Projects
+## Recognition
 
-### [run-kit](https://github.com/Esubaalew/run)
-Universal multi-language runner and smart REPL written in Rust. Supports 25+ programming languages with stateful execution.  
-**Tech Stack:** Rust, GitHub Actions
-
-### [Star Growth](https://github.com/esubaalew/star-growth)
-Generate shareable scroll animation of GitHub stargazers for any repository.  
-**Tech Stack:** Python, GitHub Actions
-
-### [britannica-dictionary](https://pypi.org/project/britannica-dictionary/)
-Python package to crawl Britannica Dictionary for word entries and definitions. Published on PyPI with website and Telegram bot.  
-**Tech Stack:** Python, PyPI, Telegram API
-
-### [AfrimPy](https://github.com/esubaalew/afrim-py)
-Python bindings for the Rust-based Afrim input method engine using PyO3.  
-**Tech Stack:** Rust, Python, PyO3
-
-### [Selam Action for Women Empowerment Website](https://sawewomen.org)
-SEO-optimized fullstack profile for NGO company.  
-**Tech Stack:** Python, Django
-
-### Emotion Classification Model
-Emotion classification using Telegram group chats with BERT and deep learning.  
-**Tech Stack:** Python, Jupyter Notebook, BERT, Deep Learning
-
-### [Ecommerce Scrapper](https://github.com/Esubaalew/chapiScrapes)
-Dynamic web scraper for Best Buy with pagination and sorting support.  
-**Tech Stack:** Python, Selenium
-
-### [Sentiment Analysis Model](https://t.me/CampusRobot)
-Sentiment analysis model trained on Telegram group chats.  
-**Tech Stack:** Python, Jupyter Notebook
-
-### [BELAH Search Engine](https://github.com/Esubaalew/BELAH-Search-Engine)
-C# desktop search engine using web scraping for retrieving specific results.  
-**Tech Stack:** C#, WinForms
-
-### [GradeReport Bot](https://github.com/Esubaalew/AAUROBOT)
-Telegram bot for Addis Ababa University students.  
-**Tech Stack:** Python, Telegram API
-
-### [Modern Dictionary](https://d.esubalew.et/)
-Modern dashboard bringing Britannica and Merriam-Webster dictionaries in single place.  
-**Tech Stack:** Next.js, ASP.NET Core
-
-### [Wereb](https://github.com/Esubaalew/Wereb/)
-Python script to download liturgical music files from Ethiopian Orthodox Church website.  
-**Tech Stack:** Python, BeautifulSoup
-
-### [Ethiopian Dictionary](https://ethiopia.esubalew.et/)
-App that helps translate between Ethiopian languages using Gemini API.  
-**Tech Stack:** Gemini API, Next.js
-
-### [Guade](https://guade.esubalew.et)
-Website to master any subject with AI-powered practice questions.  
-**Tech Stack:** Gemini API, Next.js, PostgreSQL
-
-### Cadastral Information System (CIS)
-10th version of the Cadastral Information System, a computer-based platform for managing land ownership and related information.  
-**Tech Stack:** C#, ASP.NET Core, PostgreSQL, ReactJS
+- **3rd Place** - Ethiopian Data Science Regional Hackathon 2025 (Hack4dev)
+- **Winner** - 12-Hour Hackathon, Addis Ababa University (1st Place)
 
 ---
 
-## Honors & Awards
+## Portfolio & contact
 
-### 3rd Place - Ethiopian Data Science Regional Hackathon 2025
-**Hack4dev** | February 2025
+**Full project list:** [Projects](projects.md) · **OSS activity:** [Contributions](https://esubalew.dev/contributions/) · **Engagement:** [Work with me](work-with-me.md)
 
-Developed a lightweight image classification model to prioritize high-value satellite images for transmission, optimizing bandwidth usage in CubeSat missions.
-
-### Winner - 12-Hour Hackathon (1st Place)
-**School of Information, Addis Ababa University** | December 2023
-
-Ranked 1st place in a 12-hour university hackathon, developing the best project within limited time.
-
----
-
-## Interests
-
-- Mathematical foundations of computer science
-- Systems programming and performance optimization
-- Machine learning and artificial intelligence
-- Open source software development
-- Algorithm design and analysis
-
----
-
-<div style="text-align: center; margin-top: 2rem;">
-  <p><a href="mailto:hi@esubalew.et">Download PDF Resume</a> | <a href="/">Back to Home</a></p>
-</div>
-
+[hi@esubalew.et](mailto:hi@esubalew.et) · [GitHub](https://github.com/Esubaalew) · [LinkedIn](https://linkedin.com/in/esubaalew)

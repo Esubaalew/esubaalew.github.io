@@ -1,5 +1,5 @@
 site_name: Esubalew Chekol
-site_description: Software Engineer & MSc AI Student. Passionate about mathematics, artificial intelligence, and systems programming.
+site_description: Software engineer in Addis Ababa — Rust, Python, C#, AI/ML, full-stack. Portfolio, work-with-me, projects, blog, resume. (Full site uses build.py + dist/; this preview is docs-only.)
 site_author: Esubalew Chekol
 site_url: https://esubalew.dev
 
@@ -127,7 +127,9 @@ plugins:
 
 nav:
   - Home: index.md
+  - Work with me: work-with-me.md
   - Projects: projects.md
+  - Contributions: https://esubalew.dev/contributions/
   - Blog:
     - blog/index.md
     - blog/run-universal-multi-language-runner.md

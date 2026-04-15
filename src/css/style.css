@@ -1253,6 +1253,35 @@ footer a:hover {
     margin-bottom: 1.5rem;
 }
 
+.blog-funnel {
+    margin-top: 3rem;
+}
+
+.blog-cta-lead {
+    font-size: 0.95rem;
+    color: var(--color-text-secondary);
+    margin-bottom: 0.75rem;
+}
+
+.blog-cta-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+}
+
+.blog-cta-links li {
+    margin: 0;
+}
+
+.blog-cta-links a {
+    font-family: var(--font-desta);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
 .blog-tags {
     display: flex;
     flex-wrap: wrap;
@@ -1287,5 +1316,125 @@ footer a:hover {
     color: var(--color-text-tertiary);
     line-height: 1.5;
     margin-top: 0.15rem;
+}
+
+/* Home hero CTAs */
+.intro .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.intro .hero-cta li {
+    margin: 0;
+}
+
+.intro .hero-cta a {
+    display: inline-block;
+    padding: 0.45em 0.9em;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    font-size: 0.92rem;
+    text-decoration: none;
+    color: var(--color-text);
+    background: var(--color-bg);
+}
+
+.intro .hero-cta a:hover {
+    background: var(--color-border);
+    border-color: var(--color-text-tertiary);
+}
+
+.intro h3 {
+    font-size: 1.05rem;
+    margin-top: 1.75rem;
+    margin-bottom: 0.75rem;
+    color: var(--color-text);
+}
+
+/* Work with me page */
+.work-with-me-content table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.work-with-me-content th,
+.work-with-me-content td {
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--color-border);
+    text-align: left;
+}
+
+.work-with-me-content hr {
+    margin: 1.75rem 0;
+}
+
+/* Resume actions */
+.resume-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 0.75rem;
+    align-items: center;
+}
+
+.resume-btn {
+    display: inline-block;
+    padding: 0.45em 0.9em;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    font-size: 0.92rem;
+    font-family: inherit;
+    text-decoration: none;
+    color: var(--color-text);
+    background: var(--color-bg);
+    cursor: pointer;
+}
+
+.resume-btn:hover {
+    background: var(--color-border);
+}
+
+.resume-btn-secondary {
+    border-style: dashed;
+}
+
+.resume-hint {
+    margin: 0 0 1.25rem;
+    color: var(--color-text-tertiary);
+}
+
+.resume-hint code {
+    font-size: 0.85em;
+}
+
+@media print {
+    .no-print {
+        display: none !important;
+    }
+
+    header,
+    footer {
+        display: none !important;
+    }
+
+    body {
+        background: #fff;
+        color: #000;
+    }
+
+    main {
+        max-width: 100%;
+    }
+
+    .resume-content a[href^="http"]::after {
+        content: " (" attr(href) ")";
+        font-size: 0.75em;
+        color: #666;
+    }
 }
 
