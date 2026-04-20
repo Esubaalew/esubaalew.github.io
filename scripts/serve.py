@@ -10,10 +10,10 @@ DIST = os.path.join(ROOT, "dist")
 def main():
     if not os.path.isdir(DIST):
         print(f"Not found: {DIST}")
-        print("Build the site first (use project venv):")
-        print("  python3 -m venv .venv && source .venv/bin/activate  # Windows: .venv\\Scripts\\activate")
-        print("  pip install -r requirements.txt")
-        print("  python build.py")
+        print("Build the site first (project venv):")
+        print("  python3 -m venv .venv")
+        print("  .venv/bin/python -m pip install -r requirements.txt   # Windows: .venv\\Scripts\\python")
+        print("  .venv/bin/python build.py")
         sys.exit(1)
     os.chdir(DIST)
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000

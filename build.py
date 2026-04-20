@@ -172,6 +172,17 @@ def render_template(template: str, **kwargs) -> str:
     kwargs.setdefault("website_schema_script", "")
     kwargs.setdefault("favicon_url", f"{SITE_URL}/assets/favicon.png")
     kwargs.setdefault("apple_touch_icon_url", f"{SITE_URL}/assets/apple-touch-icon.png")
+    kwargs.setdefault("canonical_site_url", CANONICAL_SITE_URL)
+    kwargs.setdefault("canonical_blog_url", canonical_url("/blog"))
+    kwargs.setdefault("canonical_logo_url", f"{CANONICAL_SITE_URL}/assets/logo.png")
+    kwargs.setdefault(
+        "robots_meta",
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+    )
+    kwargs.setdefault(
+        "googlebot_meta",
+        "index, follow, max-image-preview:large, max-snippet:-1",
+    )
     result = template
     for key, value in kwargs.items():
         result = result.replace("{{" + key + "}}", str(value) if value else "")
@@ -711,7 +722,7 @@ def build_blog_tag_pages(posts: list[dict]):
     tag_list_html = '<ul class="post-list">\n'
     for item in sorted(tag_index_items, key=lambda x: -x["count"]):
         tag_list_html += f'''    <li>
-        <span class="title"><a href="/blog/tags/{item["slug"]}">{html_lib.escape(item["tag"])}</a></span>
+        <span class="title"><a href="/blog/tags/{item["slug"]}/">{html_lib.escape(item["tag"])}</a></span>
         <span class="year">{item["count"]} posts</span>
     </li>\n'''
     tag_list_html += '</ul>'
@@ -2408,20 +2419,27 @@ def build_404():
         og_type="website",
         canonical_url=f"{CANONICAL_SITE_URL}/404.html",
         content=content_html,
-    )
-    # Must match base.html exactly — a shorter string never matched, so 404 was still indexable.
-    html = html.replace(
-        '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />',
-        '<meta name="robots" content="noindex, nofollow" />',
-        1,
-    )
-    html = html.replace(
-        '<meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1" />',
-        '<meta name="googlebot" content="noindex, nofollow" />',
-        1,
+        robots_meta="noindex, nofollow",
+        googlebot_meta="noindex, nofollow",
     )
     (OUTPUT / "404.html").write_text(html, encoding="utf-8")
     print("✓ Built 404.html")
+
+
+def write_robots_txt():
+    """Write robots.txt using CANONICAL_SITE_URL (no broad query-string disallow; canonical + redirects handle dupes)."""
+    text = "\n".join(
+        [
+            "User-agent: *",
+            "Allow: /",
+            "Disallow: /404.html",
+            "",
+            f"Sitemap: {CANONICAL_SITE_URL}/sitemap.xml",
+            "",
+        ]
+    )
+    (OUTPUT / "robots.txt").write_text(text, encoding="utf-8")
+    print("✓ Wrote robots.txt")
 
 
 def copy_static():
@@ -2439,10 +2457,7 @@ def copy_static():
     if cname.exists():
         shutil.copy(cname, OUTPUT / "CNAME")
         print("✓ Copied CNAME")
-    robots = ROOT / "docs" / "robots.txt"
-    if robots.exists():
-        shutil.copy(robots, OUTPUT / "robots.txt")
-        print("✓ Copied robots.txt")
+    write_robots_txt()
     (OUTPUT / "ads.txt").write_text(
         "google.com, pub-8324796388482112, DIRECT, f08c47fec0942fa0\n",
         encoding="utf-8",

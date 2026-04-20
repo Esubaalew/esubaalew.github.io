@@ -14,15 +14,16 @@ Always **build first**, then serve `dist/`:
 
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python build.py
-python scripts/serve.py
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python build.py
+.venv/bin/python scripts/serve.py
 ```
+
+On Windows, use `.venv\Scripts\python` instead of `.venv/bin/python`. You can still `source .venv/bin/activate` and run `python` if you prefer, but the commands above work without activating.
 
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Check SEO updates at **`/work-with-me/`**, **`/projects/`**, **`/resume/`**, nav **Work with me**.
 
-If `scripts/serve.py` says `Not found: …/dist`, you skipped `python build.py`.
+If `scripts/serve.py` says `Not found: …/dist`, you skipped `.venv/bin/python build.py`.
 
 ## Optional: MkDocs only
 
