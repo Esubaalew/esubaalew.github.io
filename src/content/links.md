@@ -89,6 +89,9 @@ og_type: "website"
 - [የዘመኑ ፍቅር](/wegoch/yezemenu-fiker) - ስለ ዘመኑ ፍቅር እና ህልም
   - [Modern Love](/wegoch/modern-love) - English translation
 
+- [እሱባለው፦ የሰው ምክርና የአምላክ ፈቃድ ትግል](/wegoch/esubalew-yesew-minkerna-yeamlak-fikad-tegl) - ስለ ስም እሱባለው፣ ግእዝ፣ እና የእግዚአብሔር ፈቃድ
+  - [Esubalew: When the Divine Decree Defies Human Counsel](/wegoch/when-divine-decree-defies-human-counsel) - English translation
+
 ### ግጥሞች
 
 - [ሰው ጥቀመኛ ነው](/getem/sew-tikumegna) - ግጥም በእሱባለው ቸኮል
