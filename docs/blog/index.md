@@ -17,6 +17,15 @@ Thoughts on software engineering, machine learning, and the mathematical foundat
 
 ## Latest Posts
 
+### [Learn run in 11 steps: from --version to WASI](/blog/learn-run-in-11-steps/)
+**May 15, 2026**
+
+A hands-on, eleven-step walkthrough of `run-kit`: install check, inline snippets, file execution, piping, the persistent REPL, meta commands, language aliases, configuration, WASI v2 components, and a one-page cheatsheet.
+
+**Tags:** Rust, Polyglot, REPL, run, Tutorial, CLI
+
+---
+
 ### [run: Universal Multi-Language Runner & Persistent REPL (Tutorial)](/blog/run-universal-multi-language-runner/)
 **December 20, 2025**
 
