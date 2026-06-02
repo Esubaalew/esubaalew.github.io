@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 80" role="img" aria-label="Ch vs ejective Ch prime">
+  <title>Ch vs Ch prime</title>
+  <style>
+    .label { font-family: system-ui, sans-serif; font-size: 8px; fill: #333; }
+    .stroke { stroke: #333; fill: none; }
+    .fill { fill: #333; stroke: none; }
+    @media (prefers-color-scheme: dark) {
+      .label { fill: #ededed; }
+      .stroke { stroke: #ededed; }
+      .fill { fill: #ededed; }
+    }
+  </style>
+  <rect width="140" height="80" fill="none"/>
+  <text class="label" x="12" y="14">Ch (soft)</text>
+  <text class="label" x="78" y="14">Ch&apos; (ejective)</text>
+  <path class="stroke" d="M15 50 Q30 35 50 40" stroke-width="1.5"/>
+  <path class="stroke" d="M80 50 Q95 32 115 38" stroke-width="2"/>
+  <circle class="fill" cx="50" cy="40" r="3"/>
+  <path class="stroke" d="M115 30 L125 22 M118 35 L130 28" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

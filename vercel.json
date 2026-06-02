@@ -1,6 +1,6 @@
 {
   "installCommand": "uv venv && uv pip install -r requirements.txt",
-  "buildCommand": ".venv/bin/python scripts/generate_og_images.py && .venv/bin/python build.py",
+  "buildCommand": ".venv/bin/python scripts/enrich_fidel_data.py && .venv/bin/python scripts/generate_fidel_audio.py && .venv/bin/python scripts/generate_og_images.py && .venv/bin/python build.py && .venv/bin/python scripts/generate_fidel_pdf.py",
   "outputDirectory": "dist",
   "redirects": [
     {
@@ -20,6 +20,7 @@
     { "source": "/wegoch/:path", "destination": "/wegoch/:path/index.html" },
     { "source": "/cs/:path", "destination": "/cs/:path/index.html" },
     { "source": "/blog/:path", "destination": "/blog/:path/index.html" },
+    { "source": "/fidel/:path", "destination": "/fidel/:path/index.html" },
     { "source": "/metshaf-qidus/:path", "destination": "/metshaf-qidus/:path/index.html" }
   ]
 }

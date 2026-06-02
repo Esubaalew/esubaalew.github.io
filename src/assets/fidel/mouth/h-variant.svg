@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 80" role="img" aria-label="H variant tongue positions">
+  <title>H variants</title>
+  <style>
+    .label { font-family: system-ui, sans-serif; font-size: 8px; fill: #333; }
+    .stroke { stroke: #333; fill: none; }
+    @media (prefers-color-scheme: dark) {
+      .label { fill: #ededed; }
+      .stroke { stroke: #ededed; }
+    }
+  </style>
+  <rect width="160" height="80" fill="none"/>
+  <text class="label" x="8" y="12">soft h</text>
+  <text class="label" x="58" y="12">breathy h</text>
+  <text class="label" x="108" y="12">pharyngeal h</text>
+  <path class="stroke" d="M10 55 Q20 40 35 45" stroke-width="1.5"/>
+  <path class="stroke" d="M60 55 Q70 38 85 44" stroke-width="1.5"/>
+  <path class="stroke" d="M110 55 Q118 35 132 42" stroke-width="2"/>
+  <ellipse class="stroke" cx="35" cy="47" rx="10" ry="6" stroke-width="1"/>
+  <ellipse class="stroke" cx="85" cy="46" rx="10" ry="6" stroke-width="1"/>
+  <ellipse class="stroke" cx="132" cy="44" rx="10" ry="6" stroke-width="1"/>
+</svg>

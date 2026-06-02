@@ -38,6 +38,8 @@ og_type: "website"
 
 - [መርምሩ](https://mermru.com/geez/en) - Mermru - Ge'ez dictionary and resources
 
+- [ፊደል](/fidel/) - Complete Amharic alphabet chart with English phonetic pronunciation
+
 - [Legends of Ethiopic Computing](http://abyssiniagateway.net/fidel/legends/) - History of Ethiopic computing pioneers
 
 - [ፊደል](http://abyssiniagateway.net/fidel/) - Fidel - Ethiopic computing resources

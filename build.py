@@ -955,6 +955,356 @@ def build_links():
     print("✓ Built links/index.html")
 
 
+def load_fidel_data() -> dict:
+    """Load Amharic Fidel chart data."""
+    return json.loads((DATA / "fidel.json").read_text(encoding="utf-8"))
+
+
+def _fidel_cell_html(letter: dict, base_roman: str, family_id: str = "", ejective: bool = False) -> str:
+    """Render one interactive Fidel cell (table td or standalone div)."""
+    ch = html_lib.escape(letter["char"])
+    roman = html_lib.escape(letter["roman"])
+    slug = html_lib.escape(letter.get("audio_slug", ""))
+    sound_hint = letter.get("roman", "").replace("ä", "uh").replace("'", "")
+    search = html_lib.escape(
+        f"{letter['char']} {letter['roman']} {base_roman} {sound_hint} {family_id}"
+    )
+    eject = "true" if ejective else "false"
+    mouth = html_lib.escape(letter.get("mouth_diagram", ""))
+    inner = (
+        f'<div class="fidel-cell" data-char="{ch}" data-roman="{roman}" '
+        f'data-audio-slug="{slug}" data-search="{search}" data-ejective="{eject}" '
+        f'data-family-id="{html_lib.escape(family_id)}" data-audio-ready="true">'
+        f'<span class="fidel-glyph">{ch}</span>'
+        f'<span class="fidel-roman">({roman})</span>'
+        f'<span class="fidel-speaker" aria-hidden="true">🔊</span>'
+        f"</div>"
+    )
+    return inner
+
+
+def _fidel_cell_td(letter: dict, base_roman: str, family_id: str = "", ejective: bool = False) -> str:
+    return f"<td>{_fidel_cell_html(letter, base_roman, family_id, ejective)}</td>"
+
+
+def _render_fidel_pronunciation_key(key: list[dict]) -> str:
+    rows = []
+    for item in key:
+        label = html_lib.escape(item.get("label", ""))
+        sound = html_lib.escape(f'"{item.get("sound", "")}"')
+        example = html_lib.escape(item.get("example", ""))
+        note = item.get("note", "")
+        label_cell = f"<strong>{label}</strong>"
+        if note:
+            label_cell += f' <span style="color:var(--color-text-tertiary)">({html_lib.escape(note)})</span>'
+        order_num = item.get("order", "")
+        order_str = html_lib.escape(str(order_num))
+        suffix = {1: "st", 2: "nd", 3: "rd"}.get(order_num, "th")
+        rows.append(
+            f"<tr><th scope=\"row\">{order_str}{suffix}</th>"
+            f"<td>{label_cell}</td><td>{sound}</td><td>{example}</td></tr>"
+        )
+    return (
+        '<table class="fidel-key-table"><thead><tr>'
+        '<th scope="col">Order</th><th scope="col">Vowel</th>'
+        '<th scope="col">Sound</th><th scope="col">Example</th>'
+        "</tr></thead><tbody>" + "".join(rows) + "</tbody></table>"
+    )
+
+
+def _render_fidel_chart_rows(families: list[dict]) -> str:
+    rows = []
+    for family in families:
+        base_label = html_lib.escape(family.get("base_label", ""))
+        base_roman = family.get("base_roman", "")
+        family_id = family.get("family_id", base_roman)
+        ejective = family.get("ejective", False)
+        ejective_cls = " ejective" if ejective else ""
+        cells = "".join(
+            _fidel_cell_td(letter, base_roman, family_id, ejective)
+            for letter in family.get("letters", [])
+        )
+        rows.append(
+            f'<tr data-family="{html_lib.escape(family_id)}" data-family-roman="{html_lib.escape(base_roman.lower())}">'
+            f'<th scope="row" class="fidel-base{ejective_cls}">{base_label}</th>{cells}</tr>'
+        )
+        lab = family.get("labialized") or []
+        if lab:
+            lab_cells = "".join(
+                _fidel_cell_td(letter, base_roman, family_id, ejective) for letter in lab
+            )
+            pad = max(0, 7 - len(lab))
+            lab_cells += "<td></td>" * pad
+            label = html_lib.escape("↳ extended")
+            rows.append(
+                f'<tr class="fidel-extended" data-family="{html_lib.escape(family_id)}" '
+                f'data-family-roman="{html_lib.escape(base_roman.lower())}-ext">'
+                f'<th scope="row" class="fidel-base">{label}</th>{lab_cells}</tr>'
+            )
+    return "".join(rows)
+
+
+def _render_fidel_grid(families: list[dict]) -> str:
+    sections = []
+    for family in families:
+        base_label = html_lib.escape(family.get("base_label", ""))
+        family_id = family.get("family_id", family.get("base_roman", ""))
+        base_roman = family.get("base_roman", "")
+        ejective = family.get("ejective", False)
+        letters = family.get("letters", []) + family.get("labialized", [])
+        cells = "".join(
+            _fidel_cell_html(letter, base_roman, family_id, ejective) for letter in letters
+        )
+        sections.append(
+            f'<div class="fidel-grid-family" data-family="{html_lib.escape(family_id)}">'
+            f'<h3 class="fidel-grid-family-title">{base_label}</h3>'
+            f'<div class="fidel-grid-cells">{cells}</div></div>'
+        )
+    return "".join(sections)
+
+
+def _render_fidel_list(families: list[dict]) -> str:
+    items = []
+    for family in families:
+        base_label = html_lib.escape(family.get("base_label", ""))
+        family_id = family.get("family_id", family.get("base_roman", ""))
+        base_roman = family.get("base_roman", "")
+        ejective = family.get("ejective", False)
+        letters = family.get("letters", []) + family.get("labialized", [])
+        chips = "".join(
+            _fidel_cell_html(letter, base_roman, family_id, ejective) for letter in letters
+        )
+        items.append(
+            f'<details class="fidel-list-item" data-family="{html_lib.escape(family_id)}">'
+            f'<summary>{base_label}</summary>'
+            f'<div class="fidel-list-chips">{chips}</div></details>'
+        )
+    return "".join(items)
+
+
+def _render_fidel_lookalike_options(groups: list[dict]) -> str:
+    opts = ['<option value="">All families</option>']
+    for group in groups:
+        gid = html_lib.escape(group.get("id", ""))
+        label = html_lib.escape(group.get("label", ""))
+        ids = html_lib.escape(",".join(group.get("family_ids", [])))
+        opts.append(f'<option value="{gid}" data-families="{ids}">{label}</option>')
+    return "".join(opts)
+
+
+def _render_fidel_lookalike_strip(groups: list[dict]) -> str:
+    strips = []
+    for group in groups:
+        gid = html_lib.escape(group.get("id", ""))
+        chars = " ".join(
+            f'<span class="fidel-lookalike-char">{html_lib.escape(c)}</span>'
+            for c in group.get("chars", [])
+        )
+        label = html_lib.escape(group.get("label", ""))
+        strips.append(
+            f'<div class="fidel-lookalike-strip" id="lookalike-{gid}" hidden>'
+            f'<strong>{label}:</strong> {chars}</div>'
+        )
+    return "".join(strips)
+
+
+def _render_fidel_punctuation(punctuation: list[dict]) -> str:
+    if not punctuation:
+        return ""
+    cells = []
+    for mark in punctuation:
+        ch = html_lib.escape(mark.get("char", ""))
+        name = html_lib.escape(mark.get("english", mark.get("name", "")))
+        usage = html_lib.escape(mark.get("usage", ""))
+        cells.append(
+            f'<div class="fidel-punct-cell">'
+            f'<span class="fidel-punct-glyph">{ch}</span>'
+            f'<span class="fidel-punct-name">{name}</span>'
+            f'<span class="fidel-punct-usage">{usage}</span></div>'
+        )
+    return "".join(cells)
+
+
+def _build_fidel_client_data(data: dict) -> str:
+    """Compact JSON for client-side practice tools."""
+    letters = []
+    for family in data.get("families", []):
+        fid = family.get("family_id", "")
+        ejective = family.get("ejective", False)
+        for letter in family.get("letters", []) + family.get("labialized", []):
+            letters.append({
+                "char": letter.get("char", ""),
+                "roman": letter.get("roman", ""),
+                "audio_slug": letter.get("audio_slug", ""),
+                "family_id": fid,
+                "ejective": ejective,
+            })
+    payload = {
+        "letters": letters,
+        "lookalike_groups": data.get("lookalike_groups", []),
+        "punctuation": data.get("punctuation", []),
+    }
+    return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+
+
+def _render_fidel_extended_section(families: list[dict]) -> str:
+    """Placeholder for optional standalone extended section (labialized rows are inline)."""
+    return ""
+
+
+def _render_fidel_numerals(numerals: list[dict]) -> str:
+    cells = []
+    for num in numerals:
+        ch = html_lib.escape(num["char"])
+        val = html_lib.escape(str(num["value"]))
+        cells.append(
+            f'<div class="fidel-num-cell" data-char="{ch}" data-roman="{val}" data-search="{ch} {val}">'
+            f'<span class="fidel-num-glyph">{ch}</span>'
+            f'<span class="fidel-num-value">{val}</span></div>'
+        )
+    return "".join(cells)
+
+
+def _fidel_structured_data(
+    title: str,
+    subtitle: str,
+    description: str,
+    canonical: str,
+    og_image: str,
+) -> str:
+    return json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@type": ["LearningResource", "WebPage"],
+            "name": title,
+            "headline": f"{title} – Amharic Alphabet",
+            "alternativeHeadline": subtitle,
+            "description": description,
+            "image": og_image,
+            "url": canonical,
+            "author": {
+                "@type": "Person",
+                "name": "Esubalew Chekol",
+                "url": CANONICAL_SITE_URL,
+            },
+            "publisher": {
+                "@type": "Person",
+                "name": "Esubalew Chekol",
+                "url": CANONICAL_SITE_URL,
+            },
+            "inLanguage": ["am", "en"],
+            "learningResourceType": "Interactive reference chart",
+            "teaches": {
+                "@type": "Language",
+                "name": "Amharic",
+                "sameAs": "https://en.wikipedia.org/wiki/Amharic",
+            },
+            "about": [
+                {
+                    "@type": "Thing",
+                    "name": "Ge'ez script",
+                    "sameAs": "https://en.wikipedia.org/wiki/Ge%CA%BDez_script",
+                },
+                {
+                    "@type": "Thing",
+                    "name": "Fidel",
+                    "sameAs": "https://en.wikipedia.org/wiki/Amharic",
+                },
+            ],
+            "isPartOf": {
+                "@type": "WebSite",
+                "name": "Esubalew Chekol",
+                "url": CANONICAL_SITE_URL,
+            },
+            "mainEntityOfPage": {"@type": "WebPage", "@id": canonical},
+        },
+        ensure_ascii=False,
+    )
+
+
+def build_fidel():
+    """Build the Amharic Fidel reference page."""
+    data = load_fidel_data()
+    meta = data.get("meta", {})
+    families = data.get("families", [])
+    key = data.get("pronunciation_key", [])
+    numerals = data.get("numerals", [])
+    lookalikes = data.get("lookalike_groups", [])
+    punctuation = data.get("punctuation", [])
+
+    column_headers = "".join(
+        f'<th scope="col">{html_lib.escape(item.get("column", ""))}</th>'
+        for item in key
+    )
+    pronunciation_key_html = _render_fidel_pronunciation_key(key)
+    chart_rows = _render_fidel_chart_rows(families)
+    grid_html = _render_fidel_grid(families)
+    list_html = _render_fidel_list(families)
+    lookalike_options = _render_fidel_lookalike_options(lookalikes)
+    lookalike_strips = _render_fidel_lookalike_strip(lookalikes)
+    punctuation_html = _render_fidel_punctuation(punctuation)
+    extended_section = _render_fidel_extended_section(families)
+    numerals_html = _render_fidel_numerals(numerals)
+    fidel_data_script = (
+        f'<script>window.FIDEL_DATA={_build_fidel_client_data(data)};</script>'
+    )
+
+    title = meta.get("title", "ፊደል")
+    subtitle = meta.get("subtitle", "Complete Amharic alphabet (Fidel) organized by family")
+    description = meta.get(
+        "description",
+        "Complete Amharic alphabet (Fidel) with English phonetic pronunciation.",
+    )
+    keywords = (
+        "Amharic alphabet, Fidel, Ethiopian alphabet, Ge'ez script, Amharic letters, "
+        "Amharic pronunciation, learn Amharic, ፊደል, Ethiopian language"
+    )
+    page_url = canonical_url("/fidel")
+    og_image = f"{SITE_URL}/assets/og-fidel.png"
+    breadcrumb = breadcrumb_json_list([
+        ("Home", CANONICAL_SITE_URL),
+        ("Links", canonical_url("/links")),
+        ("ፊደል", page_url),
+    ])
+    structured_data_json = _fidel_structured_data(
+        title, subtitle, description, page_url, og_image
+    )
+
+    template = read_template("fidel.html")
+    html = render_template(
+        template,
+        title=title,
+        title_tag=title_for_tag(f"{title} – Amharic Alphabet"),
+        meta_title=html_lib.escape(title),
+        meta_subtitle=html_lib.escape(subtitle),
+        description=description,
+        keywords=keywords,
+        og_title=f"{title} – Amharic Alphabet | Esubalew Chekol",
+        og_description=description,
+        og_image=og_image,
+        og_image_alt=f"{title} – Amharic alphabet chart with English pronunciation",
+        canonical_url=page_url,
+        breadcrumb_json=breadcrumb,
+        structured_data_json=structured_data_json,
+        pronunciation_key_html=pronunciation_key_html,
+        column_headers=column_headers,
+        chart_rows=chart_rows,
+        grid_html=grid_html,
+        list_html=list_html,
+        lookalike_options=lookalike_options,
+        lookalike_strips=lookalike_strips,
+        punctuation_html=punctuation_html,
+        extended_section=extended_section,
+        numerals_html=numerals_html,
+        fidel_data_script=fidel_data_script,
+    )
+
+    out_dir = OUTPUT / "fidel"
+    out_dir.mkdir(exist_ok=True)
+    (out_dir / "index.html").write_text(html, encoding="utf-8")
+    print("✓ Built fidel/index.html")
+
+
 def build_work_with_me():
     """Build the work-with-me page (clients, employers, collaborators)."""
     content = (CONTENT / "work-with-me.md").read_text(encoding="utf-8")
@@ -2494,6 +2844,25 @@ def copy_static():
             if img_file.is_file():
                 shutil.copy(img_file, geez_out / img_file.name)
         print("✓ Copied geez images")
+    js_src = SRC / "js"
+    if js_src.exists():
+        js_out = OUTPUT / "js"
+        js_out.mkdir(exist_ok=True)
+        for js_file in js_src.glob("*.js"):
+            shutil.copy(js_file, js_out / js_file.name)
+        print("✓ Copied JS files")
+    fidel_assets = SRC / "assets" / "fidel"
+    if fidel_assets.exists():
+        fidel_out = OUTPUT / "assets" / "fidel"
+        shutil.copytree(fidel_assets, fidel_out, dirs_exist_ok=True)
+        print("✓ Copied fidel assets")
+    fidel_audio = SRC / "assets" / "audio" / "fidel"
+    if fidel_audio.exists():
+        audio_out = OUTPUT / "assets" / "audio" / "fidel"
+        audio_out.mkdir(parents=True, exist_ok=True)
+        for mp3 in fidel_audio.glob("*.mp3"):
+            shutil.copy(mp3, audio_out / mp3.name)
+        print("✓ Copied fidel audio")
 
 
 def _file_lastmod(path: Path) -> str:
@@ -2544,6 +2913,7 @@ def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], gee
         (canonical_url("/resume"), "0.7", _file_lastmod(CONTENT / "resume.md"), "monthly"),
         (canonical_url("/work-with-me"), "0.85", _file_lastmod(CONTENT / "work-with-me.md"), "monthly"),
         (canonical_url("/links"), "0.6", _file_lastmod(CONTENT / "links.md"), "monthly"),
+        (canonical_url("/fidel"), "0.75", _file_lastmod(DATA / "fidel.json"), "monthly"),
     ]
     if himamat_built:
         main_entries.append((canonical_url("/himamat"), "0.7", _file_lastmod(CONTENT / "himamat.txt"), "yearly"))
@@ -2678,6 +3048,7 @@ def main():
     build_resume()
     build_work_with_me()
     build_links()
+    build_fidel()
     wegs = build_wegoch()
     poems = build_getem()
     geez_pages = build_geez()

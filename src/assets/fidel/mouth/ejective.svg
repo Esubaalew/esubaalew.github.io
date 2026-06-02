@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80" role="img" aria-label="Ejective glottal pop">
+  <title>Ejective sound</title>
+  <style>
+    .label { font-family: system-ui, sans-serif; font-size: 8px; fill: #333; }
+    .stroke { stroke: #333; fill: none; }
+    .fill { fill: #333; stroke: none; }
+    @media (prefers-color-scheme: dark) {
+      .label { fill: #ededed; }
+      .stroke { stroke: #ededed; }
+      .fill { fill: #ededed; }
+    }
+  </style>
+  <rect width="120" height="80" fill="none"/>
+  <path class="stroke" d="M20 55 Q35 35 55 40 Q75 45 90 30" stroke-width="2"/>
+  <ellipse class="stroke" cx="55" cy="42" rx="18" ry="10" stroke-width="1.5"/>
+  <path class="stroke" d="M55 52 L55 68" stroke-width="2"/>
+  <circle class="fill" cx="55" cy="72" r="4"/>
+  <path class="stroke" d="M75 20 L85 10 M80 25 L92 18" stroke-width="2" stroke-linecap="round"/>
+  <text class="label" x="8" y="14">Glottis closes &#8594; pop</text>
+</svg>

@@ -1,0 +1,2220 @@
+{
+  "meta": {
+    "title": "ፊደል",
+    "subtitle": "Complete Amharic alphabet (Fidel) organized by family",
+    "description": "Full Amharic Fidel chart with English phonetic pronunciation for each letter. Learn the Ethiopian alphabet with the seven vowel orders."
+  },
+  "pronunciation_key": [
+    {
+      "order": 1,
+      "label": "Ä",
+      "column": "1st (Ä)",
+      "sound": "uh",
+      "example": "a in about",
+      "note": ""
+    },
+    {
+      "order": 2,
+      "label": "U",
+      "column": "2nd (U)",
+      "sound": "oo",
+      "example": "oo in boot",
+      "note": ""
+    },
+    {
+      "order": 3,
+      "label": "I",
+      "column": "3rd (I)",
+      "sound": "ee",
+      "example": "ee in meet",
+      "note": ""
+    },
+    {
+      "order": 4,
+      "label": "A",
+      "column": "4th (A)",
+      "sound": "ah",
+      "example": "a in father",
+      "note": ""
+    },
+    {
+      "order": 5,
+      "label": "E",
+      "column": "5th (E)",
+      "sound": "ay",
+      "example": "ay in say",
+      "note": ""
+    },
+    {
+      "order": 6,
+      "label": "I",
+      "column": "6th (I)",
+      "sound": "ih",
+      "example": "i in sit",
+      "note": "bare consonant"
+    },
+    {
+      "order": 7,
+      "label": "O",
+      "column": "7th (O)",
+      "sound": "oh",
+      "example": "o in boat",
+      "note": ""
+    }
+  ],
+  "families": [
+    {
+      "base_label": "H (Hä)",
+      "base_roman": "Hä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "ሀ",
+          "roman": "hä",
+          "order": 1,
+          "audio_slug": "ha"
+        },
+        {
+          "char": "ሁ",
+          "roman": "hu",
+          "order": 2,
+          "audio_slug": "hu"
+        },
+        {
+          "char": "ሂ",
+          "roman": "hi",
+          "order": 3,
+          "audio_slug": "hi"
+        },
+        {
+          "char": "ሃ",
+          "roman": "ha",
+          "order": 4,
+          "audio_slug": "ha"
+        },
+        {
+          "char": "ሄ",
+          "roman": "he",
+          "order": 5,
+          "audio_slug": "he"
+        },
+        {
+          "char": "ህ",
+          "roman": "hi",
+          "order": 6,
+          "audio_slug": "hi"
+        },
+        {
+          "char": "ሆ",
+          "roman": "ho",
+          "order": 7,
+          "audio_slug": "ho"
+        }
+      ],
+      "labialized": [],
+      "mouth_diagram": "h-variant",
+      "family_id": "Hä-h"
+    },
+    {
+      "base_label": "L (Lä)",
+      "base_roman": "Lä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "ለ",
+          "roman": "lä",
+          "order": 1,
+          "audio_slug": "la"
+        },
+        {
+          "char": "ሉ",
+          "roman": "lu",
+          "order": 2,
+          "audio_slug": "lu"
+        },
+        {
+          "char": "ሊ",
+          "roman": "li",
+          "order": 3,
+          "audio_slug": "li"
+        },
+        {
+          "char": "ላ",
+          "roman": "la",
+          "order": 4,
+          "audio_slug": "la"
+        },
+        {
+          "char": "ሌ",
+          "roman": "le",
+          "order": 5,
+          "audio_slug": "le"
+        },
+        {
+          "char": "ል",
+          "roman": "li",
+          "order": 6,
+          "audio_slug": "li"
+        },
+        {
+          "char": "ሎ",
+          "roman": "lo",
+          "order": 7,
+          "audio_slug": "lo"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ሏ",
+          "roman": "lwa",
+          "audio_slug": "lwa"
+        }
+      ],
+      "family_id": "Lä"
+    },
+    {
+      "base_label": "H (Hä)",
+      "base_roman": "Hä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "ሐ",
+          "roman": "hä",
+          "order": 1,
+          "audio_slug": "ha"
+        },
+        {
+          "char": "ሑ",
+          "roman": "hu",
+          "order": 2,
+          "audio_slug": "hu"
+        },
+        {
+          "char": "ሒ",
+          "roman": "hi",
+          "order": 3,
+          "audio_slug": "hi"
+        },
+        {
+          "char": "ሓ",
+          "roman": "ha",
+          "order": 4,
+          "audio_slug": "ha"
+        },
+        {
+          "char": "ሔ",
+          "roman": "he",
+          "order": 5,
+          "audio_slug": "he"
+        },
+        {
+          "char": "ሕ",
+          "roman": "hi",
+          "order": 6,
+          "audio_slug": "hi"
+        },
+        {
+          "char": "ሖ",
+          "roman": "ho",
+          "order": 7,
+          "audio_slug": "ho"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ሗ",
+          "roman": "hwa",
+          "audio_slug": "hwa"
+        }
+      ],
+      "mouth_diagram": "h-variant",
+      "family_id": "Hä-hh"
+    },
+    {
+      "base_label": "M (Mä)",
+      "base_roman": "Mä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "መ",
+          "roman": "mä",
+          "order": 1,
+          "audio_slug": "ma"
+        },
+        {
+          "char": "ሙ",
+          "roman": "mu",
+          "order": 2,
+          "audio_slug": "mu"
+        },
+        {
+          "char": "ሚ",
+          "roman": "mi",
+          "order": 3,
+          "audio_slug": "mi"
+        },
+        {
+          "char": "ማ",
+          "roman": "ma",
+          "order": 4,
+          "audio_slug": "ma"
+        },
+        {
+          "char": "ሜ",
+          "roman": "me",
+          "order": 5,
+          "audio_slug": "me"
+        },
+        {
+          "char": "ም",
+          "roman": "mi",
+          "order": 6,
+          "audio_slug": "mi"
+        },
+        {
+          "char": "ሞ",
+          "roman": "mo",
+          "order": 7,
+          "audio_slug": "mo"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ሟ",
+          "roman": "mwa",
+          "audio_slug": "mwa"
+        }
+      ],
+      "family_id": "Mä"
+    },
+    {
+      "base_label": "S (Sä)",
+      "base_roman": "Sä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "ሠ",
+          "roman": "sä",
+          "order": 1,
+          "audio_slug": "sa"
+        },
+        {
+          "char": "ሡ",
+          "roman": "su",
+          "order": 2,
+          "audio_slug": "su"
+        },
+        {
+          "char": "ሢ",
+          "roman": "si",
+          "order": 3,
+          "audio_slug": "si"
+        },
+        {
+          "char": "ሣ",
+          "roman": "sa",
+          "order": 4,
+          "audio_slug": "sa"
+        },
+        {
+          "char": "ሤ",
+          "roman": "se",
+          "order": 5,
+          "audio_slug": "se"
+        },
+        {
+          "char": "ሥ",
+          "roman": "si",
+          "order": 6,
+          "audio_slug": "si"
+        },
+        {
+          "char": "ሦ",
+          "roman": "so",
+          "order": 7,
+          "audio_slug": "so"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ሧ",
+          "roman": "swa",
+          "audio_slug": "swa"
+        }
+      ],
+      "family_id": "Sä-sza"
+    },
+    {
+      "base_label": "R (Rä)",
+      "base_roman": "Rä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "ረ",
+          "roman": "rä",
+          "order": 1,
+          "audio_slug": "ra"
+        },
+        {
+          "char": "ሩ",
+          "roman": "ru",
+          "order": 2,
+          "audio_slug": "ru"
+        },
+        {
+          "char": "ሪ",
+          "roman": "ri",
+          "order": 3,
+          "audio_slug": "ri"
+        },
+        {
+          "char": "ራ",
+          "roman": "ra",
+          "order": 4,
+          "audio_slug": "ra"
+        },
+        {
+          "char": "ሬ",
+          "roman": "re",
+          "order": 5,
+          "audio_slug": "re"
+        },
+        {
+          "char": "ር",
+          "roman": "ri",
+          "order": 6,
+          "audio_slug": "ri"
+        },
+        {
+          "char": "ሮ",
+          "roman": "ro",
+          "order": 7,
+          "audio_slug": "ro"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ሯ",
+          "roman": "rwa",
+          "audio_slug": "rwa"
+        }
+      ],
+      "family_id": "Rä"
+    },
+    {
+      "base_label": "S (Sä)",
+      "base_roman": "Sä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "ሰ",
+          "roman": "sä",
+          "order": 1,
+          "audio_slug": "sa"
+        },
+        {
+          "char": "ሱ",
+          "roman": "su",
+          "order": 2,
+          "audio_slug": "su"
+        },
+        {
+          "char": "ሲ",
+          "roman": "si",
+          "order": 3,
+          "audio_slug": "si"
+        },
+        {
+          "char": "ሳ",
+          "roman": "sa",
+          "order": 4,
+          "audio_slug": "sa"
+        },
+        {
+          "char": "ሴ",
+          "roman": "se",
+          "order": 5,
+          "audio_slug": "se"
+        },
+        {
+          "char": "ስ",
+          "roman": "si",
+          "order": 6,
+          "audio_slug": "si"
+        },
+        {
+          "char": "ሶ",
+          "roman": "so",
+          "order": 7,
+          "audio_slug": "so"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ሷ",
+          "roman": "swa",
+          "audio_slug": "swa"
+        }
+      ],
+      "family_id": "Sä-s"
+    },
+    {
+      "base_label": "Sh (Shä)",
+      "base_roman": "Shä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "ሸ",
+          "roman": "shä",
+          "order": 1,
+          "audio_slug": "sha"
+        },
+        {
+          "char": "ሹ",
+          "roman": "shu",
+          "order": 2,
+          "audio_slug": "shu"
+        },
+        {
+          "char": "ሺ",
+          "roman": "shi",
+          "order": 3,
+          "audio_slug": "shi"
+        },
+        {
+          "char": "ሻ",
+          "roman": "sha",
+          "order": 4,
+          "audio_slug": "sha"
+        },
+        {
+          "char": "ሼ",
+          "roman": "she",
+          "order": 5,
+          "audio_slug": "she"
+        },
+        {
+          "char": "ሽ",
+          "roman": "shi",
+          "order": 6,
+          "audio_slug": "shi"
+        },
+        {
+          "char": "ሾ",
+          "roman": "sho",
+          "order": 7,
+          "audio_slug": "sho"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ሿ",
+          "roman": "shwa",
+          "audio_slug": "shwa"
+        }
+      ],
+      "family_id": "Shä"
+    },
+    {
+      "base_label": "Q (Qä)*",
+      "base_roman": "Qä",
+      "ejective": true,
+      "letters": [
+        {
+          "char": "ቀ",
+          "roman": "qä",
+          "order": 1,
+          "audio_slug": "qa"
+        },
+        {
+          "char": "ቁ",
+          "roman": "qu",
+          "order": 2,
+          "audio_slug": "qu"
+        },
+        {
+          "char": "ቂ",
+          "roman": "qi",
+          "order": 3,
+          "audio_slug": "qi"
+        },
+        {
+          "char": "ቃ",
+          "roman": "qa",
+          "order": 4,
+          "audio_slug": "qa"
+        },
+        {
+          "char": "ቄ",
+          "roman": "qe",
+          "order": 5,
+          "audio_slug": "qe"
+        },
+        {
+          "char": "ቅ",
+          "roman": "qi",
+          "order": 6,
+          "audio_slug": "qi"
+        },
+        {
+          "char": "ቆ",
+          "roman": "qo",
+          "order": 7,
+          "audio_slug": "qo"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ቈ",
+          "roman": "qwa",
+          "audio_slug": "qwa"
+        },
+        {
+          "char": "ቊ",
+          "roman": "qwi",
+          "audio_slug": "qwi"
+        },
+        {
+          "char": "ቋ",
+          "roman": "qwa",
+          "audio_slug": "qwa"
+        },
+        {
+          "char": "ቌ",
+          "roman": "qwe",
+          "audio_slug": "qwe"
+        },
+        {
+          "char": "ቍ",
+          "roman": "qwi",
+          "audio_slug": "qwi"
+        }
+      ],
+      "mouth_diagram": "ejective",
+      "family_id": "Qä"
+    },
+    {
+      "base_label": "B (Bä)",
+      "base_roman": "Bä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "በ",
+          "roman": "bä",
+          "order": 1,
+          "audio_slug": "ba"
+        },
+        {
+          "char": "ቡ",
+          "roman": "bu",
+          "order": 2,
+          "audio_slug": "bu"
+        },
+        {
+          "char": "ቢ",
+          "roman": "bi",
+          "order": 3,
+          "audio_slug": "bi"
+        },
+        {
+          "char": "ባ",
+          "roman": "ba",
+          "order": 4,
+          "audio_slug": "ba"
+        },
+        {
+          "char": "ቤ",
+          "roman": "be",
+          "order": 5,
+          "audio_slug": "be"
+        },
+        {
+          "char": "ብ",
+          "roman": "bi",
+          "order": 6,
+          "audio_slug": "bi"
+        },
+        {
+          "char": "ቦ",
+          "roman": "bo",
+          "order": 7,
+          "audio_slug": "bo"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ቧ",
+          "roman": "bwa",
+          "audio_slug": "bwa"
+        }
+      ],
+      "family_id": "Bä"
+    },
+    {
+      "base_label": "V (Vä)",
+      "base_roman": "Vä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "ቨ",
+          "roman": "vä",
+          "order": 1,
+          "audio_slug": "va"
+        },
+        {
+          "char": "ቩ",
+          "roman": "vu",
+          "order": 2,
+          "audio_slug": "vu"
+        },
+        {
+          "char": "ቪ",
+          "roman": "vi",
+          "order": 3,
+          "audio_slug": "vi"
+        },
+        {
+          "char": "ቫ",
+          "roman": "va",
+          "order": 4,
+          "audio_slug": "va"
+        },
+        {
+          "char": "ቬ",
+          "roman": "ve",
+          "order": 5,
+          "audio_slug": "ve"
+        },
+        {
+          "char": "ቭ",
+          "roman": "vi",
+          "order": 6,
+          "audio_slug": "vi"
+        },
+        {
+          "char": "ቮ",
+          "roman": "vo",
+          "order": 7,
+          "audio_slug": "vo"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ቯ",
+          "roman": "vwa",
+          "audio_slug": "vwa"
+        }
+      ],
+      "family_id": "Vä"
+    },
+    {
+      "base_label": "T (Tä)",
+      "base_roman": "Tä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "ተ",
+          "roman": "tä",
+          "order": 1,
+          "audio_slug": "ta"
+        },
+        {
+          "char": "ቱ",
+          "roman": "tu",
+          "order": 2,
+          "audio_slug": "tu"
+        },
+        {
+          "char": "ቲ",
+          "roman": "ti",
+          "order": 3,
+          "audio_slug": "ti"
+        },
+        {
+          "char": "ታ",
+          "roman": "ta",
+          "order": 4,
+          "audio_slug": "ta"
+        },
+        {
+          "char": "ቴ",
+          "roman": "te",
+          "order": 5,
+          "audio_slug": "te"
+        },
+        {
+          "char": "ት",
+          "roman": "ti",
+          "order": 6,
+          "audio_slug": "ti"
+        },
+        {
+          "char": "ቶ",
+          "roman": "to",
+          "order": 7,
+          "audio_slug": "to"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ቷ",
+          "roman": "twa",
+          "audio_slug": "twa"
+        }
+      ],
+      "family_id": "Tä"
+    },
+    {
+      "base_label": "Ch (Chä)",
+      "base_roman": "Chä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "ቸ",
+          "roman": "chä",
+          "order": 1,
+          "audio_slug": "cha"
+        },
+        {
+          "char": "ቹ",
+          "roman": "chu",
+          "order": 2,
+          "audio_slug": "chu"
+        },
+        {
+          "char": "ቺ",
+          "roman": "chi",
+          "order": 3,
+          "audio_slug": "chi"
+        },
+        {
+          "char": "ቻ",
+          "roman": "cha",
+          "order": 4,
+          "audio_slug": "cha"
+        },
+        {
+          "char": "ቼ",
+          "roman": "che",
+          "order": 5,
+          "audio_slug": "che"
+        },
+        {
+          "char": "ች",
+          "roman": "chi",
+          "order": 6,
+          "audio_slug": "chi"
+        },
+        {
+          "char": "ቾ",
+          "roman": "cho",
+          "order": 7,
+          "audio_slug": "cho"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ቿ",
+          "roman": "chwa",
+          "audio_slug": "chwa"
+        }
+      ],
+      "family_id": "Chä"
+    },
+    {
+      "base_label": "H (Hä)",
+      "base_roman": "Hä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "ኀ",
+          "roman": "hä",
+          "order": 1,
+          "audio_slug": "ha"
+        },
+        {
+          "char": "ኁ",
+          "roman": "hu",
+          "order": 2,
+          "audio_slug": "hu"
+        },
+        {
+          "char": "ኂ",
+          "roman": "hi",
+          "order": 3,
+          "audio_slug": "hi"
+        },
+        {
+          "char": "ኃ",
+          "roman": "ha",
+          "order": 4,
+          "audio_slug": "ha"
+        },
+        {
+          "char": "ኄ",
+          "roman": "he",
+          "order": 5,
+          "audio_slug": "he"
+        },
+        {
+          "char": "ኅ",
+          "roman": "hi",
+          "order": 6,
+          "audio_slug": "hi"
+        },
+        {
+          "char": "ኆ",
+          "roman": "ho",
+          "order": 7,
+          "audio_slug": "ho"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ኈ",
+          "roman": "hwa",
+          "audio_slug": "hwa"
+        },
+        {
+          "char": "ኊ",
+          "roman": "hwi",
+          "audio_slug": "hwi"
+        },
+        {
+          "char": "ኋ",
+          "roman": "hwa",
+          "audio_slug": "hwa"
+        },
+        {
+          "char": "ኌ",
+          "roman": "hwe",
+          "audio_slug": "hwe"
+        },
+        {
+          "char": "ኍ",
+          "roman": "hwi",
+          "audio_slug": "hwi"
+        }
+      ],
+      "mouth_diagram": "h-variant",
+      "family_id": "Hä-h2"
+    },
+    {
+      "base_label": "N (Nä)",
+      "base_roman": "Nä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "ነ",
+          "roman": "nä",
+          "order": 1,
+          "audio_slug": "na"
+        },
+        {
+          "char": "ኑ",
+          "roman": "nu",
+          "order": 2,
+          "audio_slug": "nu"
+        },
+        {
+          "char": "ኒ",
+          "roman": "ni",
+          "order": 3,
+          "audio_slug": "ni"
+        },
+        {
+          "char": "ና",
+          "roman": "na",
+          "order": 4,
+          "audio_slug": "na"
+        },
+        {
+          "char": "ኔ",
+          "roman": "ne",
+          "order": 5,
+          "audio_slug": "ne"
+        },
+        {
+          "char": "ን",
+          "roman": "ni",
+          "order": 6,
+          "audio_slug": "ni"
+        },
+        {
+          "char": "ኖ",
+          "roman": "no",
+          "order": 7,
+          "audio_slug": "no"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ኗ",
+          "roman": "nwa",
+          "audio_slug": "nwa"
+        }
+      ],
+      "family_id": "Nä"
+    },
+    {
+      "base_label": "Ny (Nyä)",
+      "base_roman": "Nyä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "ኘ",
+          "roman": "nyä",
+          "order": 1,
+          "audio_slug": "nya"
+        },
+        {
+          "char": "ኙ",
+          "roman": "nyu",
+          "order": 2,
+          "audio_slug": "nyu"
+        },
+        {
+          "char": "ኚ",
+          "roman": "nyi",
+          "order": 3,
+          "audio_slug": "nyi"
+        },
+        {
+          "char": "ኛ",
+          "roman": "nya",
+          "order": 4,
+          "audio_slug": "nya"
+        },
+        {
+          "char": "ኜ",
+          "roman": "nye",
+          "order": 5,
+          "audio_slug": "nye"
+        },
+        {
+          "char": "ኝ",
+          "roman": "nyi",
+          "order": 6,
+          "audio_slug": "nyi"
+        },
+        {
+          "char": "ኖ",
+          "roman": "nyo",
+          "order": 7,
+          "audio_slug": "nyo"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ኟ",
+          "roman": "nywa",
+          "audio_slug": "nywa"
+        }
+      ],
+      "family_id": "Nyä"
+    },
+    {
+      "base_label": "A (Ä)",
+      "base_roman": "Ä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "አ",
+          "roman": "ä",
+          "order": 1,
+          "audio_slug": "a"
+        },
+        {
+          "char": "ኡ",
+          "roman": "u",
+          "order": 2,
+          "audio_slug": "u"
+        },
+        {
+          "char": "ኢ",
+          "roman": "i",
+          "order": 3,
+          "audio_slug": "i"
+        },
+        {
+          "char": "ኣ",
+          "roman": "a",
+          "order": 4,
+          "audio_slug": "a"
+        },
+        {
+          "char": "ኤ",
+          "roman": "e",
+          "order": 5,
+          "audio_slug": "e"
+        },
+        {
+          "char": "እ",
+          "roman": "i",
+          "order": 6,
+          "audio_slug": "i"
+        },
+        {
+          "char": "ኦ",
+          "roman": "o",
+          "order": 7,
+          "audio_slug": "o"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ኧ",
+          "roman": "wa",
+          "audio_slug": "wa"
+        }
+      ],
+      "family_id": "Ä-a1"
+    },
+    {
+      "base_label": "K (Kä)",
+      "base_roman": "Kä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "ከ",
+          "roman": "kä",
+          "order": 1,
+          "audio_slug": "ka"
+        },
+        {
+          "char": "ኩ",
+          "roman": "ku",
+          "order": 2,
+          "audio_slug": "ku"
+        },
+        {
+          "char": "ኪ",
+          "roman": "ki",
+          "order": 3,
+          "audio_slug": "ki"
+        },
+        {
+          "char": "ካ",
+          "roman": "ka",
+          "order": 4,
+          "audio_slug": "ka"
+        },
+        {
+          "char": "ኬ",
+          "roman": "ke",
+          "order": 5,
+          "audio_slug": "ke"
+        },
+        {
+          "char": "ክ",
+          "roman": "ki",
+          "order": 6,
+          "audio_slug": "ki"
+        },
+        {
+          "char": "ኮ",
+          "roman": "ko",
+          "order": 7,
+          "audio_slug": "ko"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ኰ",
+          "roman": "kwa",
+          "audio_slug": "kwa"
+        },
+        {
+          "char": "ኲ",
+          "roman": "kwi",
+          "audio_slug": "kwi"
+        },
+        {
+          "char": "ኳ",
+          "roman": "kwa",
+          "audio_slug": "kwa"
+        },
+        {
+          "char": "ኴ",
+          "roman": "kwe",
+          "audio_slug": "kwe"
+        },
+        {
+          "char": "ኵ",
+          "roman": "kwi",
+          "audio_slug": "kwi"
+        }
+      ],
+      "family_id": "Kä"
+    },
+    {
+      "base_label": "Kh (Khä)",
+      "base_roman": "Khä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "ኸ",
+          "roman": "khä",
+          "order": 1,
+          "audio_slug": "kha"
+        },
+        {
+          "char": "ኹ",
+          "roman": "khu",
+          "order": 2,
+          "audio_slug": "khu"
+        },
+        {
+          "char": "ኺ",
+          "roman": "khi",
+          "order": 3,
+          "audio_slug": "khi"
+        },
+        {
+          "char": "ኻ",
+          "roman": "kha",
+          "order": 4,
+          "audio_slug": "kha"
+        },
+        {
+          "char": "ኼ",
+          "roman": "khe",
+          "order": 5,
+          "audio_slug": "khe"
+        },
+        {
+          "char": "ኽ",
+          "roman": "khi",
+          "order": 6,
+          "audio_slug": "khi"
+        },
+        {
+          "char": "ኾ",
+          "roman": "kho",
+          "order": 7,
+          "audio_slug": "kho"
+        }
+      ],
+      "labialized": [],
+      "family_id": "Khä"
+    },
+    {
+      "base_label": "W (Wä)",
+      "base_roman": "Wä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "ወ",
+          "roman": "wä",
+          "order": 1,
+          "audio_slug": "wa"
+        },
+        {
+          "char": "ዉ",
+          "roman": "wu",
+          "order": 2,
+          "audio_slug": "wu"
+        },
+        {
+          "char": "ዊ",
+          "roman": "wi",
+          "order": 3,
+          "audio_slug": "wi"
+        },
+        {
+          "char": "ዋ",
+          "roman": "wa",
+          "order": 4,
+          "audio_slug": "wa"
+        },
+        {
+          "char": "ዌ",
+          "roman": "we",
+          "order": 5,
+          "audio_slug": "we"
+        },
+        {
+          "char": "ው",
+          "roman": "wi",
+          "order": 6,
+          "audio_slug": "wi"
+        },
+        {
+          "char": "ዎ",
+          "roman": "wo",
+          "order": 7,
+          "audio_slug": "wo"
+        }
+      ],
+      "labialized": [],
+      "family_id": "Wä"
+    },
+    {
+      "base_label": "A (Ä)",
+      "base_roman": "Ä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "ዐ",
+          "roman": "ä",
+          "order": 1,
+          "audio_slug": "a"
+        },
+        {
+          "char": "ዑ",
+          "roman": "u",
+          "order": 2,
+          "audio_slug": "u"
+        },
+        {
+          "char": "ዒ",
+          "roman": "i",
+          "order": 3,
+          "audio_slug": "i"
+        },
+        {
+          "char": "ዓ",
+          "roman": "a",
+          "order": 4,
+          "audio_slug": "a"
+        },
+        {
+          "char": "ዔ",
+          "roman": "e",
+          "order": 5,
+          "audio_slug": "e"
+        },
+        {
+          "char": "ዕ",
+          "roman": "i",
+          "order": 6,
+          "audio_slug": "i"
+        },
+        {
+          "char": "ዖ",
+          "roman": "o",
+          "order": 7,
+          "audio_slug": "o"
+        }
+      ],
+      "labialized": [],
+      "family_id": "Ä-a2"
+    },
+    {
+      "base_label": "Z (Zä)",
+      "base_roman": "Zä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "ዘ",
+          "roman": "zä",
+          "order": 1,
+          "audio_slug": "za"
+        },
+        {
+          "char": "ዙ",
+          "roman": "zu",
+          "order": 2,
+          "audio_slug": "zu"
+        },
+        {
+          "char": "ዚ",
+          "roman": "zi",
+          "order": 3,
+          "audio_slug": "zi"
+        },
+        {
+          "char": "ዛ",
+          "roman": "za",
+          "order": 4,
+          "audio_slug": "za"
+        },
+        {
+          "char": "ዜ",
+          "roman": "ze",
+          "order": 5,
+          "audio_slug": "ze"
+        },
+        {
+          "char": "ዝ",
+          "roman": "zi",
+          "order": 6,
+          "audio_slug": "zi"
+        },
+        {
+          "char": "ዞ",
+          "roman": "zo",
+          "order": 7,
+          "audio_slug": "zo"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ዟ",
+          "roman": "zwa",
+          "audio_slug": "zwa"
+        }
+      ],
+      "family_id": "Zä"
+    },
+    {
+      "base_label": "Zh (Zhä)",
+      "base_roman": "Zhä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "ዠ",
+          "roman": "zhä",
+          "order": 1,
+          "audio_slug": "zha"
+        },
+        {
+          "char": "ዡ",
+          "roman": "zhu",
+          "order": 2,
+          "audio_slug": "zhu"
+        },
+        {
+          "char": "ዢ",
+          "roman": "zhi",
+          "order": 3,
+          "audio_slug": "zhi"
+        },
+        {
+          "char": "ዣ",
+          "roman": "zha",
+          "order": 4,
+          "audio_slug": "zha"
+        },
+        {
+          "char": "ዤ",
+          "roman": "zhe",
+          "order": 5,
+          "audio_slug": "zhe"
+        },
+        {
+          "char": "ዥ",
+          "roman": "zhi",
+          "order": 6,
+          "audio_slug": "zhi"
+        },
+        {
+          "char": "ዦ",
+          "roman": "zho",
+          "order": 7,
+          "audio_slug": "zho"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ዧ",
+          "roman": "zhwa",
+          "audio_slug": "zhwa"
+        }
+      ],
+      "family_id": "Zhä"
+    },
+    {
+      "base_label": "Y (Yä)",
+      "base_roman": "Yä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "የ",
+          "roman": "yä",
+          "order": 1,
+          "audio_slug": "ya"
+        },
+        {
+          "char": "ዩ",
+          "roman": "yu",
+          "order": 2,
+          "audio_slug": "yu"
+        },
+        {
+          "char": "ዪ",
+          "roman": "yi",
+          "order": 3,
+          "audio_slug": "yi"
+        },
+        {
+          "char": "ያ",
+          "roman": "ya",
+          "order": 4,
+          "audio_slug": "ya"
+        },
+        {
+          "char": "ዬ",
+          "roman": "ye",
+          "order": 5,
+          "audio_slug": "ye"
+        },
+        {
+          "char": "ይ",
+          "roman": "yi",
+          "order": 6,
+          "audio_slug": "yi"
+        },
+        {
+          "char": "ዮ",
+          "roman": "yo",
+          "order": 7,
+          "audio_slug": "yo"
+        }
+      ],
+      "labialized": [],
+      "family_id": "Yä"
+    },
+    {
+      "base_label": "D (Dä)",
+      "base_roman": "Dä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "ደ",
+          "roman": "dä",
+          "order": 1,
+          "audio_slug": "da"
+        },
+        {
+          "char": "ዱ",
+          "roman": "du",
+          "order": 2,
+          "audio_slug": "du"
+        },
+        {
+          "char": "ዲ",
+          "roman": "di",
+          "order": 3,
+          "audio_slug": "di"
+        },
+        {
+          "char": "ዳ",
+          "roman": "da",
+          "order": 4,
+          "audio_slug": "da"
+        },
+        {
+          "char": "ዴ",
+          "roman": "de",
+          "order": 5,
+          "audio_slug": "de"
+        },
+        {
+          "char": "ድ",
+          "roman": "di",
+          "order": 6,
+          "audio_slug": "di"
+        },
+        {
+          "char": "ዶ",
+          "roman": "do",
+          "order": 7,
+          "audio_slug": "do"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ዷ",
+          "roman": "dwa",
+          "audio_slug": "dwa"
+        }
+      ],
+      "family_id": "Dä"
+    },
+    {
+      "base_label": "J (Jä)",
+      "base_roman": "Jä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "ጀ",
+          "roman": "jä",
+          "order": 1,
+          "audio_slug": "ja"
+        },
+        {
+          "char": "ጁ",
+          "roman": "ju",
+          "order": 2,
+          "audio_slug": "ju"
+        },
+        {
+          "char": "ጂ",
+          "roman": "ji",
+          "order": 3,
+          "audio_slug": "ji"
+        },
+        {
+          "char": "ጃ",
+          "roman": "ja",
+          "order": 4,
+          "audio_slug": "ja"
+        },
+        {
+          "char": "ጄ",
+          "roman": "je",
+          "order": 5,
+          "audio_slug": "je"
+        },
+        {
+          "char": "ጅ",
+          "roman": "ji",
+          "order": 6,
+          "audio_slug": "ji"
+        },
+        {
+          "char": "ጆ",
+          "roman": "jo",
+          "order": 7,
+          "audio_slug": "jo"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ጇ",
+          "roman": "jwa",
+          "audio_slug": "jwa"
+        }
+      ],
+      "family_id": "Jä"
+    },
+    {
+      "base_label": "G (Gä)",
+      "base_roman": "Gä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "ገ",
+          "roman": "gä",
+          "order": 1,
+          "audio_slug": "ga"
+        },
+        {
+          "char": "ጉ",
+          "roman": "gu",
+          "order": 2,
+          "audio_slug": "gu"
+        },
+        {
+          "char": "ጊ",
+          "roman": "gi",
+          "order": 3,
+          "audio_slug": "gi"
+        },
+        {
+          "char": "ጋ",
+          "roman": "ga",
+          "order": 4,
+          "audio_slug": "ga"
+        },
+        {
+          "char": "ጌ",
+          "roman": "ge",
+          "order": 5,
+          "audio_slug": "ge"
+        },
+        {
+          "char": "ግ",
+          "roman": "gi",
+          "order": 6,
+          "audio_slug": "gi"
+        },
+        {
+          "char": "ጎ",
+          "roman": "go",
+          "order": 7,
+          "audio_slug": "go"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ጐ",
+          "roman": "gwa",
+          "audio_slug": "gwa"
+        },
+        {
+          "char": "ጒ",
+          "roman": "gwi",
+          "audio_slug": "gwi"
+        },
+        {
+          "char": "ጓ",
+          "roman": "gwa",
+          "audio_slug": "gwa"
+        },
+        {
+          "char": "ጔ",
+          "roman": "gwe",
+          "audio_slug": "gwe"
+        },
+        {
+          "char": "ጕ",
+          "roman": "gwi",
+          "audio_slug": "gwi"
+        }
+      ],
+      "family_id": "Gä"
+    },
+    {
+      "base_label": "T' (T'ä)*",
+      "base_roman": "T'ä",
+      "ejective": true,
+      "letters": [
+        {
+          "char": "ጠ",
+          "roman": "t'ä",
+          "order": 1,
+          "audio_slug": "t-a"
+        },
+        {
+          "char": "ጡ",
+          "roman": "t'u",
+          "order": 2,
+          "audio_slug": "t-u"
+        },
+        {
+          "char": "ጢ",
+          "roman": "t'i",
+          "order": 3,
+          "audio_slug": "t-i"
+        },
+        {
+          "char": "ጣ",
+          "roman": "t'a",
+          "order": 4,
+          "audio_slug": "t-a"
+        },
+        {
+          "char": "ጤ",
+          "roman": "t'e",
+          "order": 5,
+          "audio_slug": "t-e"
+        },
+        {
+          "char": "ጥ",
+          "roman": "t'i",
+          "order": 6,
+          "audio_slug": "t-i"
+        },
+        {
+          "char": "ጦ",
+          "roman": "t'o",
+          "order": 7,
+          "audio_slug": "t-o"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ጧ",
+          "roman": "t'wa",
+          "audio_slug": "t-wa"
+        }
+      ],
+      "mouth_diagram": "ejective",
+      "family_id": "Tä"
+    },
+    {
+      "base_label": "Ch' (Ch'ä)*",
+      "base_roman": "Ch'ä",
+      "ejective": true,
+      "letters": [
+        {
+          "char": "ጨ",
+          "roman": "ch'ä",
+          "order": 1,
+          "audio_slug": "ch-a"
+        },
+        {
+          "char": "ጩ",
+          "roman": "ch'u",
+          "order": 2,
+          "audio_slug": "ch-u"
+        },
+        {
+          "char": "ጪ",
+          "roman": "ch'i",
+          "order": 3,
+          "audio_slug": "ch-i"
+        },
+        {
+          "char": "ጫ",
+          "roman": "ch'a",
+          "order": 4,
+          "audio_slug": "ch-a"
+        },
+        {
+          "char": "ጬ",
+          "roman": "ch'e",
+          "order": 5,
+          "audio_slug": "ch-e"
+        },
+        {
+          "char": "ጭ",
+          "roman": "ch'i",
+          "order": 6,
+          "audio_slug": "ch-i"
+        },
+        {
+          "char": "ጮ",
+          "roman": "ch'o",
+          "order": 7,
+          "audio_slug": "ch-o"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ጯ",
+          "roman": "ch'wa",
+          "audio_slug": "ch-wa"
+        }
+      ],
+      "mouth_diagram": "ejective",
+      "family_id": "Chä"
+    },
+    {
+      "base_label": "P' (P'ä)*",
+      "base_roman": "P'ä",
+      "ejective": true,
+      "letters": [
+        {
+          "char": "ጰ",
+          "roman": "p'ä",
+          "order": 1,
+          "audio_slug": "p-a"
+        },
+        {
+          "char": "ጱ",
+          "roman": "p'u",
+          "order": 2,
+          "audio_slug": "p-u"
+        },
+        {
+          "char": "ጲ",
+          "roman": "p'i",
+          "order": 3,
+          "audio_slug": "p-i"
+        },
+        {
+          "char": "ጳ",
+          "roman": "p'a",
+          "order": 4,
+          "audio_slug": "p-a"
+        },
+        {
+          "char": "ጴ",
+          "roman": "p'e",
+          "order": 5,
+          "audio_slug": "p-e"
+        },
+        {
+          "char": "ጵ",
+          "roman": "p'i",
+          "order": 6,
+          "audio_slug": "p-i"
+        },
+        {
+          "char": "ጶ",
+          "roman": "p'o",
+          "order": 7,
+          "audio_slug": "p-o"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ጷ",
+          "roman": "p'wa",
+          "audio_slug": "p-wa"
+        }
+      ],
+      "mouth_diagram": "ejective",
+      "family_id": "Pä"
+    },
+    {
+      "base_label": "Ts' (Ts'ä)*",
+      "base_roman": "Ts'ä",
+      "ejective": true,
+      "letters": [
+        {
+          "char": "ጸ",
+          "roman": "ts'ä",
+          "order": 1,
+          "audio_slug": "ts-a"
+        },
+        {
+          "char": "ጹ",
+          "roman": "ts'u",
+          "order": 2,
+          "audio_slug": "ts-u"
+        },
+        {
+          "char": "ጺ",
+          "roman": "ts'i",
+          "order": 3,
+          "audio_slug": "ts-i"
+        },
+        {
+          "char": "ጻ",
+          "roman": "ts'a",
+          "order": 4,
+          "audio_slug": "ts-a"
+        },
+        {
+          "char": "ጼ",
+          "roman": "ts'e",
+          "order": 5,
+          "audio_slug": "ts-e"
+        },
+        {
+          "char": "ጽ",
+          "roman": "ts'i",
+          "order": 6,
+          "audio_slug": "ts-i"
+        },
+        {
+          "char": "ጾ",
+          "roman": "ts'o",
+          "order": 7,
+          "audio_slug": "ts-o"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ጿ",
+          "roman": "ts'wa",
+          "audio_slug": "ts-wa"
+        }
+      ],
+      "mouth_diagram": "ejective",
+      "family_id": "Ts'ä-1"
+    },
+    {
+      "base_label": "Ts' (Ts'ä)*",
+      "base_roman": "Ts'ä",
+      "ejective": true,
+      "letters": [
+        {
+          "char": "ፀ",
+          "roman": "ts'ä",
+          "order": 1,
+          "audio_slug": "ts-a"
+        },
+        {
+          "char": "ፁ",
+          "roman": "ts'u",
+          "order": 2,
+          "audio_slug": "ts-u"
+        },
+        {
+          "char": "ፂ",
+          "roman": "ts'i",
+          "order": 3,
+          "audio_slug": "ts-i"
+        },
+        {
+          "char": "ፃ",
+          "roman": "ts'a",
+          "order": 4,
+          "audio_slug": "ts-a"
+        },
+        {
+          "char": "ፄ",
+          "roman": "ts'e",
+          "order": 5,
+          "audio_slug": "ts-e"
+        },
+        {
+          "char": "ፅ",
+          "roman": "ts'i",
+          "order": 6,
+          "audio_slug": "ts-i"
+        },
+        {
+          "char": "ፆ",
+          "roman": "ts'o",
+          "order": 7,
+          "audio_slug": "ts-o"
+        }
+      ],
+      "labialized": [],
+      "mouth_diagram": "ejective",
+      "family_id": "Ts'ä-2"
+    },
+    {
+      "base_label": "F (Fä)",
+      "base_roman": "Fä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "ፈ",
+          "roman": "fä",
+          "order": 1,
+          "audio_slug": "fa"
+        },
+        {
+          "char": "ፉ",
+          "roman": "fu",
+          "order": 2,
+          "audio_slug": "fu"
+        },
+        {
+          "char": "ፊ",
+          "roman": "fi",
+          "order": 3,
+          "audio_slug": "fi"
+        },
+        {
+          "char": "ፋ",
+          "roman": "fa",
+          "order": 4,
+          "audio_slug": "fa"
+        },
+        {
+          "char": "ፌ",
+          "roman": "fe",
+          "order": 5,
+          "audio_slug": "fe"
+        },
+        {
+          "char": "ፍ",
+          "roman": "fi",
+          "order": 6,
+          "audio_slug": "fi"
+        },
+        {
+          "char": "ፎ",
+          "roman": "fo",
+          "order": 7,
+          "audio_slug": "fo"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ፏ",
+          "roman": "fwa",
+          "audio_slug": "fwa"
+        }
+      ],
+      "family_id": "Fä"
+    },
+    {
+      "base_label": "P (Pä)",
+      "base_roman": "Pä",
+      "ejective": false,
+      "letters": [
+        {
+          "char": "ፐ",
+          "roman": "pä",
+          "order": 1,
+          "audio_slug": "pa"
+        },
+        {
+          "char": "ፑ",
+          "roman": "pu",
+          "order": 2,
+          "audio_slug": "pu"
+        },
+        {
+          "char": "ፒ",
+          "roman": "pi",
+          "order": 3,
+          "audio_slug": "pi"
+        },
+        {
+          "char": "ፓ",
+          "roman": "pa",
+          "order": 4,
+          "audio_slug": "pa"
+        },
+        {
+          "char": "ፔ",
+          "roman": "pe",
+          "order": 5,
+          "audio_slug": "pe"
+        },
+        {
+          "char": "ፕ",
+          "roman": "pi",
+          "order": 6,
+          "audio_slug": "pi"
+        },
+        {
+          "char": "ፖ",
+          "roman": "po",
+          "order": 7,
+          "audio_slug": "po"
+        }
+      ],
+      "labialized": [
+        {
+          "char": "ፗ",
+          "roman": "pwa",
+          "audio_slug": "pwa"
+        }
+      ],
+      "family_id": "Pä"
+    }
+  ],
+  "numerals": [
+    {
+      "value": 1,
+      "char": "፩"
+    },
+    {
+      "value": 2,
+      "char": "፪"
+    },
+    {
+      "value": 3,
+      "char": "፫"
+    },
+    {
+      "value": 4,
+      "char": "፬"
+    },
+    {
+      "value": 5,
+      "char": "፭"
+    },
+    {
+      "value": 6,
+      "char": "፮"
+    },
+    {
+      "value": 7,
+      "char": "፯"
+    },
+    {
+      "value": 8,
+      "char": "፰"
+    },
+    {
+      "value": 9,
+      "char": "፱"
+    },
+    {
+      "value": 10,
+      "char": "፲"
+    }
+  ],
+  "lookalike_groups": [
+    {
+      "id": "h-triple",
+      "label": "H lookalikes (ሀ / ሐ / ኀ)",
+      "chars": [
+        "ሀ",
+        "ሐ",
+        "ኀ"
+      ],
+      "family_ids": [
+        "Hä-h",
+        "Hä-hh",
+        "Hä-h2"
+      ]
+    },
+    {
+      "id": "s-double",
+      "label": "S lookalikes (ሠ / ሰ)",
+      "chars": [
+        "ሠ",
+        "ሰ"
+      ],
+      "family_ids": [
+        "Sä-sza",
+        "Sä-s"
+      ]
+    },
+    {
+      "id": "a-double",
+      "label": "A vowel sets (አ / ዐ)",
+      "chars": [
+        "አ",
+        "ዐ"
+      ],
+      "family_ids": [
+        "Ä-a1",
+        "Ä-a2"
+      ]
+    },
+    {
+      "id": "ts-double",
+      "label": "Ts' lookalikes (ጸ / ፀ)",
+      "chars": [
+        "ጸ",
+        "ፀ"
+      ],
+      "family_ids": [
+        "Ts'ä-1",
+        "Ts'ä-2"
+      ]
+    },
+    {
+      "id": "ch-pair",
+      "label": "Ch vs Ch' (ቸ / ጨ)",
+      "chars": [
+        "ቸ",
+        "ጨ"
+      ],
+      "family_ids": [
+        "Chä",
+        "Ch'ä"
+      ]
+    },
+    {
+      "id": "t-pair",
+      "label": "T vs T' (ተ / ጠ)",
+      "chars": [
+        "ተ",
+        "ጠ"
+      ],
+      "family_ids": [
+        "Tä",
+        "T'ä"
+      ]
+    }
+  ],
+  "punctuation": [
+    {
+      "char": "።",
+      "name": "Arat Matsehayt",
+      "english": "period",
+      "usage": "Four-dot period ending a sentence (like .)"
+    },
+    {
+      "char": "፣",
+      "name": "T'ena Matsehayt",
+      "english": "comma",
+      "usage": "Separates items in a list"
+    },
+    {
+      "char": "፤",
+      "name": "Semicolon",
+      "english": "semicolon",
+      "usage": "Separates related clauses"
+    },
+    {
+      "char": "፥",
+      "name": "Colon",
+      "english": "colon",
+      "usage": "Introduces a list or explanation"
+    },
+    {
+      "char": "፦",
+      "name": "Preface colon",
+      "english": "preface colon",
+      "usage": "Marks prefatory material"
+    },
+    {
+      "char": "፧",
+      "name": "Question mark",
+      "english": "question mark",
+      "usage": "Ends a question"
+    },
+    {
+      "char": "፨",
+      "name": "Paragraph separator",
+      "english": "paragraph mark",
+      "usage": "Separates paragraphs"
+    }
+  ]
+}
