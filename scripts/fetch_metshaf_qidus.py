@@ -217,11 +217,35 @@ def extract_geez_text(html_content: str) -> str:
     body = re.sub(r'<table[^>]*>.*?</table>', '', body, flags=re.DOTALL | re.IGNORECASE)
     body = re.sub(r'<form[^>]*>.*?</form>', '', body, flags=re.DOTALL | re.IGNORECASE)
 
-    verse_pattern = re.compile(
-        r"""<span\s+style=['"]\s*font-size:\s*70%\s*['"]>\s*<a[^>]*>(\d+)</a>\s*</span>""",
-        re.IGNORECASE
-    )
-    body = verse_pattern.sub(r'[\1]', body)
+    verse_patterns = [
+        # Octateuch / Kings style (e.g. Genesis, Ruth)
+        re.compile(
+            r"""<span\s+style=['"]\s*font-size:\s*70%\s*['"]>\s*<a[^>]*>(\d+)</a>\s*</span>""",
+            re.IGNORECASE,
+        ),
+        # 70% plain verse numbers without links (e.g. Sirach, Psalms)
+        re.compile(
+            r"""<span\s+style=['"]\s*font-size:\s*70%\s*['"]>\s*(\d+)\s*</span>""",
+            re.IGNORECASE,
+        ),
+        # 8.5pt verse links: <span><a>n</a></span>
+        re.compile(
+            r"""<span[^>]*font-size:\s*8\.5pt[^>]*>\s*<a[^>]*>(\d+)</a>\s*</span>""",
+            re.IGNORECASE | re.DOTALL,
+        ),
+        # 8.5pt verse links: <a><span>n</span></a> (e.g. Cant 3)
+        re.compile(
+            r"""<a[^>]*>\s*<span[^>]*font-size:\s*8\.5pt[^>]*>\s*(\d+)\s*</span>\s*</a>""",
+            re.IGNORECASE | re.DOTALL,
+        ),
+        # 8.5pt plain verse numbers without links (e.g. Baruch)
+        re.compile(
+            r"""<span[^>]*font-size:\s*8\.5pt[^>]*>\s*(\d+)\s*</span>""",
+            re.IGNORECASE | re.DOTALL,
+        ),
+    ]
+    for verse_pattern in verse_patterns:
+        body = verse_pattern.sub(r"[\1]", body)
 
     cap_pattern = re.compile(r'<a[^>]*><!--Cap\.-->(\d+)<!--Cap\.end\s*--></a>', re.IGNORECASE)
     body = cap_pattern.sub('', body)

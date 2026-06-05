@@ -2485,6 +2485,12 @@ def build_cs():
     return articles
 
 
+def _mq_format_verse_line(line: str) -> str:
+    """Turn [n] verse markers from fetched text into superscript spans."""
+    line_esc = html_lib.escape(line)
+    return re.sub(r'\[(\d+)\]', r'<span class="mq-verse-num">\1</span>', line_esc)
+
+
 def build_metshaf_qidus():
     """Build the Ethiopic Bible section: index, book pages, and chapter pages."""
     mq_dir = CONTENT / "metshaf-qidus"
@@ -2624,9 +2630,7 @@ def build_metshaf_qidus():
                     if not line:
                         body_html += "<br/>\n"
                         continue
-                    line_esc = html_lib.escape(line)
-                    line_esc = re.sub(r'\[(\d+)\]', r'<span class="mq-verse-num">\1</span>', line_esc)
-                    body_html += line_esc + "\n"
+                    body_html += _mq_format_verse_line(line) + "\n"
             else:
                 img_rel = f"/metshaf-qidus/{slug}/misloch/{ch}.png"
                 ch_out_img_dir = book_dir / "misloch"
