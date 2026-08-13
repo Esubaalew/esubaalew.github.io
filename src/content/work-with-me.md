@@ -30,7 +30,7 @@ Use this page to choose the path that fits you, then **[email hi@esubalew.et](ma
 
 ## For recruiters and hiring managers (employers)
 
-**Background:** Software Engineer at **INTAPS** (cadastral / land systems), **MSc AI** at Addis Ababa University, **Assistant Lecturer** at AAU. Strong open-source footprint on [GitHub](https://github.com/Esubaalew) and [Contributions](/contributions/).
+**Background:** Junior System Architect at **INTAPS** (cadastral / land systems), **MSc AI** at Addis Ababa University, **Assistant Lecturer** at AAU. Strong open-source footprint on [GitHub](https://github.com/Esubaalew) and [Contributions](/contributions/).
 
 **Open to:** senior/mid engineering roles, remote-first or Ethiopia-based, aligned with Rust, Python, .NET, or ML-heavy product work.
 

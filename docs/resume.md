@@ -1,6 +1,6 @@
 ---
 title: "Resume - Esubalew Chekol | Software Engineer & AI"
-description: "Resume: Esubalew Chekol — Software Engineer (INTAPS), Assistant Lecturer (AAU), MSc AI. Rust, Python, C#, ASP.NET Core, ML. Addis Ababa, Ethiopia. Open to selective consulting and strong engineering roles."
+description: "Resume: Esubalew Chekol — Junior System Architect (INTAPS), Assistant Lecturer (AAU), MSc AI. Rust, Python, C#, ASP.NET Core, ML. Addis Ababa, Ethiopia. Open to selective consulting and strong engineering roles."
 keywords: "Esubalew Chekol resume, software engineer Ethiopia, hire developer Addis Ababa, Rust developer resume, Python C# engineer, AI MSc, INTAPS, AAU, full stack Ethiopia"
 author: "Esubalew Chekol"
 og:title: "Resume | Esubalew Chekol"
@@ -17,7 +17,7 @@ Use your browser's **Print** dialog to print or save this page.
 
 ## Summary
 
-Software Engineer at **INTAPS**, **Assistant Lecturer** at Addis Ababa University, and **MSc AI** student. I build production systems with **Rust**, **Python**, **C#**, **ASP.NET Core**, and applied **AI/ML**.
+Junior System Architect at **INTAPS**, **Assistant Lecturer** at Addis Ababa University, and **MSc AI** student. I build production systems with **Rust**, **Python**, **C#**, **ASP.NET Core**, and applied **AI/ML**.
 
 **Open to:** selective consulting, strong remote or Ethiopia-based engineering roles, and the occasional open-source or teaching-adjacent collaboration.
 
@@ -41,19 +41,26 @@ Strong foundation in software engineering, database systems, and information tec
 
 ## Experience
 
+### Junior System Architect
+
+**INTAPS** · Addis Ababa · August 2026 - Present
+
+- Design architecture for cadastral and land-administration systems used by major Ethiopian cities
+- Guide technical direction across **ASP.NET Core**, **PostgreSQL**, and **Docker** deployments
+
+### Software Engineer
+
+**INTAPS** · Addis Ababa · June 2025 - July 2026
+
+- Developed and maintained large-scale systems serving major Ethiopian cities
+- Built scalable solutions using **ASP.NET Core**, **PostgreSQL**, and **Docker**
+- Worked on software systems for land administration
+
 ### Assistant Lecturer
 
 **Addis Ababa University** · Addis Ababa · Nov 2025 - Present
 
 - Teaching and supporting courses in the College of Technology and Built Environment, School of Information Technology and Engineering
-
-### Software Engineer
-
-**INTAPS** · Addis Ababa · June 2025 - Present
-
-- Develop and maintain large-scale systems serving major Ethiopian cities
-- Build scalable solutions using **ASP.NET Core**, **PostgreSQL**, and **Docker**
-- Work on software systems for land administration
 
 ### Fullstack Python Developer
 

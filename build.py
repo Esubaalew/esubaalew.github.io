@@ -238,7 +238,7 @@ def website_schema_json() -> str:
             "@type": "Person",
             "name": "Esubalew Chekol",
             "url": CANONICAL_SITE_URL,
-            "jobTitle": "Software Engineer",
+            "jobTitle": "Junior System Architect",
             "alumniOf": {"@type": "EducationalOrganization", "name": "Addis Ababa University"},
         },
         "inLanguage": ["en", "am", "gez"],
