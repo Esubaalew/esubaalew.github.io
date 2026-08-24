@@ -37,4 +37,6 @@ tmp_kidase_pdfs/
 *.pdf
 
 # Google Search Console / local exports (do not commit)
-*.zipscripts/generate_resume.py
+*.zip
+scripts/generate_resume.py
+
