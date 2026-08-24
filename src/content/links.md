@@ -96,7 +96,7 @@ og_type: "website"
 
 ### ግጥሞች
 
-- [አደራ](/adera/) — paperback on [Lulu](https://www.lulu.com/shop/esubalew-chekol-muluye/adera/paperback/product-v8nr4wj.html)
+- [አደራ](/adera/) — [ebook](https://www.lulu.com/shop/esubalew-chekol-muluye/%E1%8A%A0%E1%8B%B0%E1%88%AB-adera/ebook/product-2mg2g2m.html) and [paperback](https://www.lulu.com/shop/esubalew-chekol-muluye/adera/paperback/product-v8nr4wj.html) on Lulu
 
 - [ሰው ጥቀመኛ ነው](/getem/sew-tikumegna) - ግጥም በእሱባለው ቸኮል
 

@@ -29,6 +29,6 @@ I'm pursuing an **MSc in Artificial Intelligence** at **Addis Ababa University**
 
 ### Beyond engineering
 
-I also publish **Ethiopic literature**, **Ge'ez texts**, and creative writing—see the site navigation for those collections. The paperback **[Adera](/adera/)** is on Lulu. The focus of my *professional* brand here is **software engineering** first.
+I also publish **Ethiopic literature**, **Ge'ez texts**, and creative writing—see the site navigation for those collections. **[Adera](/adera/)** is on Lulu as an ebook and a paperback. The focus of my *professional* brand here is **software engineering** first.
 
 When I'm offline, I read Ethiopic literature, write getem and weg, and explore places like [qelem qend](http://gzamargna.net/html/qelemqend_gttm_tegegnteamru.html).

@@ -1364,11 +1364,26 @@ LULU_ADERA_URL = (
     "https://www.lulu.com/shop/esubalew-chekol-muluye/adera/"
     "paperback/product-v8nr4wj.html"
 )
+LULU_ADERA_EBOOK_URL = (
+    "https://www.lulu.com/shop/esubalew-chekol-muluye/"
+    "%E1%8A%A0%E1%8B%B0%E1%88%AB-adera/ebook/product-2mg2g2m.html"
+)
 ADERA_ISBN = "978-0-557-92636-7"
 
 
 def adera_book_schema(canonical: str, og_image: str, description: str) -> str:
-    """Book + WebPage JSON-LD so ISBN, language, and the Lulu offer are crawlable."""
+    """Book + WebPage JSON-LD so ISBN, language, and the Lulu offers are crawlable."""
+    author = {
+        "@type": "Person",
+        "name": "Esubalew Chekol Muluye",
+        "alternateName": ["Esubalew Chekol", "እሱባለው ቸኮል ሙሉዬ"],
+        "url": CANONICAL_SITE_URL,
+    }
+    publisher = {
+        "@type": "Organization",
+        "name": "Lulu Press, Inc.",
+        "url": "https://www.lulu.com",
+    }
     return json.dumps(
         {
             "@context": "https://schema.org",
@@ -1378,34 +1393,47 @@ def adera_book_schema(canonical: str, og_image: str, description: str) -> str:
                     "@id": f"{canonical}#book",
                     "name": "Adera",
                     "alternateName": ["አደራ", "Adera የግጥም ስብስብ"],
-                    "isbn": ADERA_ISBN,
-                    "bookFormat": "https://schema.org/Paperback",
-                    "numberOfPages": 156,
                     "inLanguage": "am",
                     "genre": ["Poetry", "Amharic poetry"],
                     "description": description,
                     "image": og_image,
                     "url": canonical,
-                    "sameAs": [LULU_ADERA_URL],
+                    "sameAs": [LULU_ADERA_URL, LULU_ADERA_EBOOK_URL],
                     "datePublished": "2026-08-23",
-                    "author": {
-                        "@type": "Person",
-                        "name": "Esubalew Chekol Muluye",
-                        "alternateName": ["Esubalew Chekol", "እሱባለው ቸኮል ሙሉዬ"],
-                        "url": CANONICAL_SITE_URL,
-                    },
-                    "publisher": {
-                        "@type": "Organization",
-                        "name": "Lulu Press, Inc.",
-                        "url": "https://www.lulu.com",
-                    },
-                    "offers": {
-                        "@type": "Offer",
-                        "url": LULU_ADERA_URL,
-                        "priceCurrency": "USD",
-                        "price": "18.99",
-                        "availability": "https://schema.org/InStock",
-                    },
+                    "author": author,
+                    "publisher": publisher,
+                    "workExample": [
+                        {
+                            "@type": "Book",
+                            "@id": f"{canonical}#paperback",
+                            "bookFormat": "https://schema.org/Paperback",
+                            "isbn": ADERA_ISBN,
+                            "numberOfPages": 156,
+                            "inLanguage": "am",
+                            "url": LULU_ADERA_URL,
+                            "offers": {
+                                "@type": "Offer",
+                                "url": LULU_ADERA_URL,
+                                "priceCurrency": "USD",
+                                "price": "18.99",
+                                "availability": "https://schema.org/InStock",
+                            },
+                        },
+                        {
+                            "@type": "Book",
+                            "@id": f"{canonical}#ebook",
+                            "bookFormat": "https://schema.org/EBook",
+                            "inLanguage": "am",
+                            "url": LULU_ADERA_EBOOK_URL,
+                            "offers": {
+                                "@type": "Offer",
+                                "url": LULU_ADERA_EBOOK_URL,
+                                "priceCurrency": "USD",
+                                "price": "2.99",
+                                "availability": "https://schema.org/InStock",
+                            },
+                        },
+                    ],
                 },
                 {
                     "@type": "WebPage",
