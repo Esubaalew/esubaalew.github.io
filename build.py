@@ -183,6 +183,7 @@ def render_template(template: str, **kwargs) -> str:
         "googlebot_meta",
         "index, follow, max-image-preview:large, max-snippet:-1",
     )
+    kwargs.setdefault("html_lang", "en")
     result = template
     for key, value in kwargs.items():
         result = result.replace("{{" + key + "}}", str(value) if value else "")
@@ -1357,6 +1358,125 @@ def build_work_with_me():
     wdir.mkdir(exist_ok=True)
     (wdir / "index.html").write_text(html, encoding="utf-8")
     print("✓ Built work-with-me/index.html")
+
+
+LULU_ADERA_URL = (
+    "https://www.lulu.com/shop/esubalew-chekol-muluye/adera/"
+    "paperback/product-v8nr4wj.html"
+)
+ADERA_ISBN = "978-0-557-92636-7"
+
+
+def adera_book_schema(canonical: str, og_image: str, description: str) -> str:
+    """Book + WebPage JSON-LD so ISBN, language, and the Lulu offer are crawlable."""
+    return json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "Book",
+                    "@id": f"{canonical}#book",
+                    "name": "Adera",
+                    "alternateName": ["አደራ", "Adera የግጥም ስብስብ"],
+                    "isbn": ADERA_ISBN,
+                    "bookFormat": "https://schema.org/Paperback",
+                    "numberOfPages": 156,
+                    "inLanguage": "am",
+                    "genre": ["Poetry", "Amharic poetry"],
+                    "description": description,
+                    "image": og_image,
+                    "url": canonical,
+                    "sameAs": [LULU_ADERA_URL],
+                    "datePublished": "2026-08-23",
+                    "author": {
+                        "@type": "Person",
+                        "name": "Esubalew Chekol Muluye",
+                        "alternateName": ["Esubalew Chekol", "እሱባለው ቸኮል ሙሉዬ"],
+                        "url": CANONICAL_SITE_URL,
+                    },
+                    "publisher": {
+                        "@type": "Organization",
+                        "name": "Lulu Press, Inc.",
+                        "url": "https://www.lulu.com",
+                    },
+                    "offers": {
+                        "@type": "Offer",
+                        "url": LULU_ADERA_URL,
+                        "priceCurrency": "USD",
+                        "price": "18.99",
+                        "availability": "https://schema.org/InStock",
+                    },
+                },
+                {
+                    "@type": "WebPage",
+                    "@id": canonical,
+                    "url": canonical,
+                    "name": "Adera",
+                    "inLanguage": ["am", "en"],
+                    "isPartOf": {
+                        "@type": "WebSite",
+                        "name": "Esubalew Chekol",
+                        "url": CANONICAL_SITE_URL,
+                    },
+                    "mainEntity": {"@id": f"{canonical}#book"},
+                },
+            ],
+        },
+        ensure_ascii=False,
+    )
+
+
+def build_adera():
+    """Build the Adera book page. Shop link only — no poems on this page."""
+    content = (CONTENT / "adera.md").read_text(encoding="utf-8")
+    meta, body = parse_frontmatter(content)
+
+    body_html = render_markdown(body)
+
+    content_html = f'''
+        <section>
+            <h1 class="section-header">Adera</h1>
+            <div class="post-content">
+                {body_html}
+            </div>
+        </section>
+    '''
+
+    page_url = canonical_url("/adera")
+    og_image = f"{SITE_URL}{meta.get('og_image', '/assets/adera-cover.jpg')}"
+    description = meta.get("description", "")
+    breadcrumb = breadcrumb_json_list(
+        [("Home", CANONICAL_SITE_URL), ("Adera", page_url)]
+    )
+    book_schema = adera_book_schema(page_url, og_image, description)
+    extra_schema = (
+        '<script type="application/ld+json">\n' + book_schema + '\n</script>\n'
+        '<script type="application/ld+json">\n' + breadcrumb + '\n</script>'
+    )
+
+    template = read_template("base.html")
+    title = meta.get("title", "Adera")
+    html = render_template(
+        template,
+        title=title,
+        title_tag=title_for_tag(title),
+        description=description,
+        keywords=meta.get("keywords", ""),
+        og_title=meta.get("og_title", title),
+        og_description=meta.get("og_description", description),
+        og_image=og_image,
+        og_image_alt=meta.get("og_image_alt", "Cover of Adera"),
+        og_type="book",
+        canonical_url=page_url,
+        content=content_html,
+        website_schema_script=extra_schema,
+        html_lang="am",
+    )
+
+    adir = OUTPUT / "adera"
+    adir.mkdir(exist_ok=True)
+    (adir / "index.html").write_text(html, encoding="utf-8")
+    print("✓ Built adera/index.html")
 
 
 def build_contributions():
@@ -2916,6 +3036,7 @@ def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], gee
         (canonical_url("/projects"), "0.8", _file_lastmod(CONTENT / "projects.md"), "monthly"),
         (canonical_url("/resume"), "0.7", _file_lastmod(CONTENT / "resume.md"), "monthly"),
         (canonical_url("/work-with-me"), "0.85", _file_lastmod(CONTENT / "work-with-me.md"), "monthly"),
+        (canonical_url("/adera"), "0.8", _file_lastmod(CONTENT / "adera.md"), "monthly"),
         (canonical_url("/links"), "0.6", _file_lastmod(CONTENT / "links.md"), "monthly"),
         (canonical_url("/fidel"), "0.75", _file_lastmod(DATA / "fidel.json"), "monthly"),
     ]
@@ -3051,6 +3172,7 @@ def main():
     build_projects()
     build_resume()
     build_work_with_me()
+    build_adera()
     build_links()
     build_fidel()
     wegs = build_wegoch()
