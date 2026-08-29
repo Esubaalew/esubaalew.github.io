@@ -224,7 +224,7 @@ def mezmur_category_labels() -> dict[int, str]:
             continue
         label = strip_tags(match.group(2))
         label = re.sub(r"^\d+\s*[-–]\s*", "", label).strip()
-        if label and not re.fullmatch(r"\d{1,2}/\d{1,2}/\d{2,4}", label):
+        if label and _ETHIOPIC_LETTER_RE.search(label) and not re.fullmatch(r"\d{1,2}/\d{1,2}/\d{2,4}", label):
             labels[cid] = label
     return labels
 

@@ -2125,9 +2125,25 @@ def _mezmur_canonical_stems() -> dict[str, str]:
     return canonical
 
 
-def _mezmur_is_date_category(category: str) -> bool:
-    """Awde Mehret used upload dates as folders; those are not site categories."""
-    return bool(_MEZMUR_DATE_CAT_RE.match((category or "").strip()))
+def _mezmur_is_junk_category(category: str) -> bool:
+    """Drop Awde upload folders: dates, DMKM_TSSS, A&L, and other Latin codes."""
+    cat = (category or "").strip()
+    if not cat:
+        return True
+    if _MEZMUR_DATE_CAT_RE.match(cat):
+        return True
+    return not _ETHIOPIC_LETTER_RE.search(cat)
+
+
+def _mezmur_clean_keywords(raw: str) -> str:
+    kept = []
+    for part in (raw or "").split(","):
+        token = part.strip()
+        if not token:
+            continue
+        if _ETHIOPIC_LETTER_RE.search(token) or re.fullmatch(r"[A-Za-z][A-Za-z .'-]+", token):
+            kept.append(token)
+    return ", ".join(dict.fromkeys(kept))
 
 
 def _mezmur_repeat_to_geez(text: str) -> str:
@@ -2533,7 +2549,7 @@ def build_mezmur():
         category = ""
         if isinstance(meta.get("category"), str):
             category = meta.get("category", "").strip()
-        if _mezmur_is_date_category(category):
+        if _mezmur_is_junk_category(category):
             category = ""
         if not category and not file_slug.startswith("awde-"):
             category = "የሰሙነ ሕማማት"
@@ -2543,7 +2559,7 @@ def build_mezmur():
             title=title,
             title_tag=title_for_tag(title, " - መዝሙር | Esubalew Chekol"),
             description=meta.get("description", ""),
-            keywords=meta.get("keywords", ""),
+            keywords=_mezmur_clean_keywords(str(meta.get("keywords", ""))),
             og_title=meta.get("og_title", meta.get("title", "")),
             og_description=meta.get("og_description", meta.get("description", "")),
             og_image=f"{SITE_URL}/assets/og-mezmur-{file_slug}.png",
@@ -3710,7 +3726,7 @@ def build_mezmur_index(works: list[dict]):
     group_order: list[str] = []
     for work in works:
         cat = work.get("category") or ""
-        if _mezmur_is_date_category(cat):
+        if _mezmur_is_junk_category(cat):
             cat = ""
         cat = cat or "መዝሙር"
         if cat not in groups:

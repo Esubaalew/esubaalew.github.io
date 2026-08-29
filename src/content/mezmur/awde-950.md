@@ -1,11 +1,11 @@
 ---
 title: "በኀዘኔ"
 description: "በኀዘኔ — Ethiopian Orthodox Tewahedo mezmur."
-keywords: "mezmur, በኀዘኔ, Ethiopian Orthodox, Tewahedo, DMKM_TSSS_W1"
+keywords: "mezmur, በኀዘኔ, Ethiopian Orthodox, Tewahedo"
 og_title: "በኀዘኔ - mezmur"
 og_description: "በኀዘኔ — Ethiopian Orthodox Tewahedo mezmur"
 og_image: "/assets/og-mezmur.png"
-category: "DMKM_TSSS_W1"
+category: ""
 awde_mid: 950
 ---
 

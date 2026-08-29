@@ -1,11 +1,11 @@
 ---
 title: "ሞቼ ስለማልቀር"
 description: "ሞቼ ስለማልቀር — Ethiopian Orthodox Tewahedo mezmur."
-keywords: "mezmur, ሞቼ ስለማልቀር, Ethiopian Orthodox, Tewahedo, DMKM_TSSS_W1"
+keywords: "mezmur, ሞቼ ስለማልቀር, Ethiopian Orthodox, Tewahedo"
 og_title: "ሞቼ ስለማልቀር - mezmur"
 og_description: "ሞቼ ስለማልቀር — Ethiopian Orthodox Tewahedo mezmur"
 og_image: "/assets/og-mezmur.png"
-category: "DMKM_TSSS_W1"
+category: ""
 awde_mid: 467
 ---
 
