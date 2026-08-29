@@ -2503,7 +2503,7 @@ def build_mezmur():
             keywords=meta.get("keywords", ""),
             og_title=meta.get("og_title", meta.get("title", "")),
             og_description=meta.get("og_description", meta.get("description", "")),
-            og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
+            og_image=f"{SITE_URL}/assets/og-mezmur-{file_slug}.png",
             og_image_alt=meta.get("og_image_alt", f"{title} - መዝሙር | Esubalew Chekol"),
             canonical_url=canonical,
             content=content_html,

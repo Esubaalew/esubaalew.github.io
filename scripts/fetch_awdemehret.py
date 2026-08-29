@@ -582,7 +582,7 @@ def fetch_mezmur(resume: bool = False, limit: int = 0) -> None:
             f'keywords: "መዝሙር, {safe_title}, Ethiopian Orthodox, Tewahedo{(", " + safe_cat) if safe_cat else ""}"\n'
             f'og_title: "{safe_title} - መዝሙር"\n'
             f'og_description: "{safe_title} — Ethiopian Orthodox Tewahedo mezmur"\n'
-            'og_image: "/assets/og-mezmur.png"\n'
+            f'og_image: "/assets/og-mezmur-awde-{mid}.png"\n'
             f'category: "{safe_cat}"\n'
             f"awde_mid: {mid}\n"
             "---\n\n"

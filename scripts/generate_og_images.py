@@ -351,12 +351,6 @@ def process_works(content_dir: Path, work_type: str, force_regenerate: bool = Fa
     for md_file in content_dir.glob("*.md"):
         if md_file.name == "index.md":
             continue
-        if work_type == "mezmur" and (
-            md_file.stem.startswith("awde-")
-            or 'og_image: "/assets/og-mezmur.png"' in md_file.read_text(encoding="utf-8")
-        ):
-            skipped += 1
-            continue
         og_base = f"og-{work_type}-{md_file.stem}"
         og_png = ASSETS_DIR / f"{og_base}.png"
         og_svg = ASSETS_DIR / f"{og_base}.svg"
@@ -378,8 +372,10 @@ def process_works(content_dir: Path, work_type: str, force_regenerate: bool = Fa
             og_svg.write_text(svg_content, encoding="utf-8")
             print(f"Generated {og_svg.name}")
             convert_svg_to_png(og_svg, og_png)
-        update_og_image_in_md(md_file, f"/assets/{og_base}.png")
-        
+        # Awde files are rewritten by fetch; build.py uses the stem path.
+        if not (work_type == "mezmur" and md_file.stem.startswith("awde-")):
+            update_og_image_in_md(md_file, f"/assets/{og_base}.png")
+
         generated += 1
     
     return generated, skipped
