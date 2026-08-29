@@ -86,7 +86,7 @@ og_type: "website"
 
 - [የልደታ ማርያም የህንጻ ኮሌጅ ትዝታዎቼ](/wegoch/yeldeta-mariam-tizitawoche) - በትንሽ ነገር ሰው ማዳን ይቻላል
 
-- [እንካ ስላንትያ](/wegoch/enka-slantya) - የኢትዮጵያ ጨዋታ
+- [እንካ ስላንቲያ](/wegoch/enka-slantya) - የኢትዮጵያ ጨዋታ
 
 - [የዘመኑ ፍቅር](/wegoch/yezemenu-fiker) - ስለ ዘመኑ ፍቅር እና ህልም
   - [Modern Love](/wegoch/modern-love) - English translation
