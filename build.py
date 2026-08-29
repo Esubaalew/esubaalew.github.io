@@ -1947,6 +1947,18 @@ def _mezmur_fold_title_letters(title: str) -> str:
     return _mezmur_lyric_letters(title).translate(_MEZMUR_TITLE_FOLD)
 
 
+def _mezmur_consonant_key(letters: str) -> str:
+    """Collapse Ethiopic vowel orders so ኪዳን / ክዳን compare as the same stem."""
+    out: list[str] = []
+    for ch in letters or "":
+        code = ord(ch)
+        if 0x1200 <= code <= 0x135A:
+            out.append(chr(0x1200 + ((code - 0x1200) // 8) * 8))
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
 def _mezmur_titles_related(a: str, b: str) -> bool:
     if not a or not b:
         return False
@@ -2053,6 +2065,37 @@ def _mezmur_canonical_stems() -> dict[str, str]:
                 best = (extra, full)
         if best:
             _mark(short["stem"], best[1]["stem"])
+
+    for stub in items:
+        if stub["part"] or canonical.get(stub["stem"], stub["stem"]) != stub["stem"]:
+            continue
+        if stub["spans"] > 2 or len(stub["letters"]) >= 24:
+            continue
+        sig = stub["title_letters"] if len(stub["title_letters"]) >= len(stub["letters"]) else stub["letters"]
+        sig_c = _mezmur_consonant_key(sig)
+        body_c = _mezmur_consonant_key(stub["letters"])
+        if len(sig_c) < 8 and len(body_c) < 7:
+            continue
+        best = None
+        for full in items:
+            if stub["stem"] == full["stem"] or full["part"]:
+                continue
+            extra = len(full["letters"]) - len(stub["letters"])
+            if extra < 8:
+                continue
+            full_c = _mezmur_consonant_key(full["letters"])
+            title_hit = len(sig_c) >= 8 and full_c.startswith(sig_c)
+            body_hit = (
+                len(body_c) >= 7
+                and full_c.startswith(body_c)
+                and full["spans"] > stub["spans"]
+            )
+            if not title_hit and not body_hit:
+                continue
+            if best is None or extra > best[0]:
+                best = (extra, full)
+        if best:
+            _mark(stub["stem"], best[1]["stem"])
 
     by_body: dict[str, list[dict]] = {}
     for item in items:
