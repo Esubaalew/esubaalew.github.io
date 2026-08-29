@@ -54,9 +54,11 @@
 
     <style>
       .himamat-content { padding: 2rem 1.5rem 4rem; max-width: 900px; margin: 0 auto; }
-      .himamat-title { font-family: var(--font-tesfa), var(--font-ethiopic); font-size: clamp(1.8rem, 5vw, 2.5rem); color: var(--color-text); margin-bottom: 0.5rem; text-align: center; }
+      .himamat-title { font-family: var(--font-tesfa), var(--font-ethiopic); font-size: clamp(1.8rem, 5vw, 2.5rem); color: var(--color-text); margin: 0 0 0.75rem; padding-top: 1.5rem; line-height: 1.4; text-align: center; }
+      .himamat-content .translation-link:not(.metsehaf-also-end) { margin-top: 0.25rem; margin-bottom: 2rem; }
       .himamat-subtitle { font-size: 1rem; color: var(--color-text-tertiary); text-align: center; margin-bottom: 2rem; }
       .himamat-body { font-family: var(--font-addis), var(--font-ethiopic), serif; font-size: clamp(1rem, 2.5vw, 1.2rem); line-height: 1.8; color: var(--color-text); white-space: pre-wrap; word-wrap: break-word; background: var(--color-bg-elevated); border: 1px solid var(--color-border); border-radius: 12px; padding: 2rem; }
+      .metsehaf-also-end { margin-top: 1.5rem; }
       .himamat-credit { margin-top: 1.5rem; font-size: 0.85rem; color: var(--color-text-tertiary); text-align: center; }
       .himamat-credit a { color: var(--color-text-tertiary); text-decoration: underline; }
       .himamat-credit a:hover { color: var(--color-text-secondary); }
@@ -83,7 +85,9 @@
         <article>
           <h1 class="himamat-title">{{title}}</h1>
           <p class="himamat-subtitle">{{subtitle}}</p>
+          {{also_nav}}
           <div class="himamat-body">{{body_text}}</div>
+          {{also_nav_end}}
         </article>
         <p class="himamat-credit">ምንጭ / Source: <a href="https://mytewahdo.org/" target="_blank" rel="noopener">mytewahdo.org</a></p>
         <a href="/" class="himamat-back">← Home</a>

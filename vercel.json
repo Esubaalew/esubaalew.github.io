@@ -16,6 +16,8 @@
     { "source": "/kidase/:path", "destination": "/kidase/:path/index.html" },
     { "source": "/tselote-negih/:path", "destination": "/tselote-negih/:path/index.html" },
     { "source": "/geez/:path", "destination": "/geez/:path/index.html" },
+    { "source": "/mezmur/:path", "destination": "/mezmur/:path/index.html" },
+    { "source": "/metsehaf/:path", "destination": "/metsehaf/:path/index.html" },
     { "source": "/getem/:path", "destination": "/getem/:path/index.html" },
     { "source": "/wegoch/:path", "destination": "/wegoch/:path/index.html" },
     { "source": "/cs/:path", "destination": "/cs/:path/index.html" },

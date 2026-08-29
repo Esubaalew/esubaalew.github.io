@@ -6,6 +6,7 @@ keywords: ትዌድሶ, መርዓት, ወልድ ኅሁየ, ቃልከ አዳም, 
 og:title: ትዌድሶ - ግእዝ ቅኔ
 og:description: ትዌድሶ መርዓት ወትብሎ - The bride praises him
 og:image: /assets/og-geez-twedso.png
+also_mezmur: awde-339
 ---
 
 geez:

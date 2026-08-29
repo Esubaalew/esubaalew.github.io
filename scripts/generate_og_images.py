@@ -18,6 +18,7 @@ MEZMUR_DIR = Path("src/content/mezmur")
 CS_DIR = Path("src/content/cs")
 KIDASE_LIST = Path("src/content/kidase/list.json")
 TSELOTE_NEGIH_LIST = Path("src/content/tselote-negih/list.json")
+METSEHAF_LIST = Path("src/content/metsehaf/list.json")
 ASSETS_DIR = Path("docs/assets")
 FONT_DIR = Path("docs/assets")
 OUTPUT_WIDTH = 1200
@@ -350,6 +351,12 @@ def process_works(content_dir: Path, work_type: str, force_regenerate: bool = Fa
     for md_file in content_dir.glob("*.md"):
         if md_file.name == "index.md":
             continue
+        if work_type == "mezmur" and (
+            md_file.stem.startswith("awde-")
+            or 'og_image: "/assets/og-mezmur.png"' in md_file.read_text(encoding="utf-8")
+        ):
+            skipped += 1
+            continue
         og_base = f"og-{work_type}-{md_file.stem}"
         og_png = ASSETS_DIR / f"{og_base}.png"
         og_svg = ASSETS_DIR / f"{og_base}.svg"
@@ -429,6 +436,40 @@ def process_tselote_negih(force_regenerate: bool = False):
         if not slug:
             continue
         og_base = f"og-tselote-negih-{slug}"
+        og_png = ASSETS_DIR / f"{og_base}.png"
+        og_svg = ASSETS_DIR / f"{og_base}.svg"
+        if not force_regenerate and (og_png.exists() or og_svg.exists()):
+            skipped += 1
+            continue
+        if not title:
+            continue
+        if has_ethiopic(title) and _generate_og_pillow(title, og_png):
+            print(f"Generated {og_png.name} (Pillow)")
+        else:
+            svg_content = generate_svg(title)
+            og_svg.write_text(svg_content, encoding="utf-8")
+            convert_svg_to_png(og_svg, og_png)
+        generated += 1
+    return generated, skipped
+
+
+def process_metsehaf(force_regenerate: bool = False):
+    """Generate OG image per imported liturgical book from list.json."""
+    if not METSEHAF_LIST.exists():
+        return 0, 0
+    import json
+    items = json.loads(METSEHAF_LIST.read_text(encoding="utf-8"))
+    if not items:
+        return 0, 0
+    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+    generated = 0
+    skipped = 0
+    for item in items:
+        title = item.get("title", "")
+        slug = item.get("slug", "")
+        if not slug or item.get("kind") == "link":
+            continue
+        og_base = f"og-metsehaf-{slug}"
         og_png = ASSETS_DIR / f"{og_base}.png"
         og_svg = ASSETS_DIR / f"{og_base}.svg"
         if not force_regenerate and (og_png.exists() or og_svg.exists()):
@@ -605,6 +646,8 @@ def main():
     kidase_gen, kidase_skip = process_kidase(force_regenerate=force)
     print("\n📿 Processing ጸሎተ ነግህ...")
     tselote_negih_gen, tselote_negih_skip = process_tselote_negih(force_regenerate=force)
+    print("\n📖 Processing መጽሐፍ...")
+    metsehaf_gen, metsehaf_skip = process_metsehaf(force_regenerate=force)
     print("\n📖 Processing መጽሐፍ ቅዱስ books...")
     mq_gen, mq_skip = process_metshaf_qidus(force_regenerate=force)
     print("\n📖 Processing መጽሐፍ ቅዱስ chapters...")
@@ -619,11 +662,12 @@ def main():
     ensure_section_og_image("himamat", "ህማማት – ዕለተ ዐርብ ስቅለት", force=force)
     ensure_section_og_image("kidase", "ቅዳሴ – Kidase", force=force)
     ensure_section_og_image("tselote-negih", "ጸሎተ ነግህ", force=force)
+    ensure_section_og_image("metsehaf", "መጽሐፍ – Books", force=force)
     ensure_section_og_image("metshaf-qidus", "መጽሐፍ ቅዱስ – Ethiopic Bible", force=force)
     ensure_section_og_image("contributions", "Open Source Contributions", force=force)
     ensure_section_og_image("fidel", "ፊደል – Amharic Alphabet", force=force)
-    total_gen = blog_gen + weg_gen + poem_gen + geez_gen + misbak_gen + mezmur_gen + cs_gen + kidase_gen + tselote_negih_gen + mq_gen + mqc_gen
-    total_skip = blog_skip + weg_skip + poem_skip + geez_skip + misbak_skip + mezmur_skip + cs_skip + kidase_skip + tselote_negih_skip + mq_skip + mqc_skip
+    total_gen = blog_gen + weg_gen + poem_gen + geez_gen + misbak_gen + mezmur_gen + cs_gen + kidase_gen + tselote_negih_gen + metsehaf_gen + mq_gen + mqc_gen
+    total_skip = blog_skip + weg_skip + poem_skip + geez_skip + misbak_skip + mezmur_skip + cs_skip + kidase_skip + tselote_negih_skip + metsehaf_skip + mq_skip + mqc_skip
     
     print(f"\n📊 Summary: {total_gen} generated, {total_skip} skipped")
 

@@ -58,11 +58,13 @@ og_type: "website"
 
 - [ጸሎተ ነግህ](/tselote-negih) - ጸሎተ ነግህ
 
+- [መጽሐፍ](/metsehaf/) - መዝገበ ጸሎት፣ ማኅሌት፣ መልክአ መልክእ፣ ቅዳሴ ፣ ሰዓታት እና ኪዳን
+
 - [ግእዝ](/geez) - ግእዝ — Ge'ez qine and hymns
 
 - [ህማማት](/himamat) - ዕለተ ዐርብ ስቅለት
 
-- [መዝሙር](/mezmur) - የሰሙነ ሕማማት መዝሙሮች — Semune Himamat mezmurs
+- [መዝሙር](/mezmur) - የሰሙነ ሕማማት እና ሌሎች መዝሙሮች — mezmur lyrics
 
 - [ማኅሌት](https://mytewahdo.org/%e1%88%9b%e1%8a%85%e1%88%8c%e1%89%b5/) - ማኅሌት
 

@@ -6,6 +6,7 @@ keywords: ወረብ, መጋቢት, መድኃኔ ዓለም, መሐርኩከ, ማ�
 og:title: በለኒ መሐርኩከ - ወረብ ዘመጋቢት መድኃኔ ዓለም
 og:description: በለኒ መሐርኩከ በእንተ ማርያም እስመ አልቦ ዘእንበሌከ ዘይሜሕር ቃል መድኃኔ ዓለም
 og:image: /assets/og-geez-wereb-zemegabit-beleni-meharkuke.png
+also_mezmur: awde-1077
 ---
 
 geez:

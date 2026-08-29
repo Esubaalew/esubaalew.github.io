@@ -84,6 +84,14 @@
         font-size: 1.1rem;
       }
 
+      .works-index .translation-link {
+        max-width: 28rem;
+        margin-left: auto;
+        margin-right: auto;
+        margin-top: -1.5rem;
+        margin-bottom: 2.5rem;
+      }
+
       .works-list {
         list-style: none;
         padding: 0;
@@ -186,6 +194,7 @@
       <main class="works-index">
         <h1>{{title_ethiopic}}</h1>
         <p class="subtitle">{{subtitle}}</p>
+        {{also_nav}}
 
         {{content}}
       </main>

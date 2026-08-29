@@ -9,6 +9,28 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, "dist")
 
 
+class DistHandler(http.server.SimpleHTTPRequestHandler):
+    """Same as the stock handler, but missing paths get dist/404.html."""
+
+    def send_error(self, code, message=None, explain=None):
+        if code != 404:
+            return super().send_error(code, message, explain)
+        page = os.path.join(DIST, "404.html")
+        try:
+            body = open(page, "rb").read()
+        except OSError:
+            return super().send_error(code, message, explain)
+        self.send_response(404, message)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if self.command != "HEAD" and self.wfile:
+            self.wfile.write(body)
+
+    def log_message(self, fmt, *args):
+        sys.stderr.write("%s - %s\n" % (self.address_string(), fmt % args))
+
+
 def main():
     if not os.path.isdir(DIST):
         print(f"Not found: {DIST}")
@@ -18,10 +40,7 @@ def main():
         print("  .venv/bin/python build.py")
         sys.exit(1)
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
-    handler = functools.partial(
-        http.server.SimpleHTTPRequestHandler,
-        directory=DIST,
-    )
+    handler = functools.partial(DistHandler, directory=DIST)
     httpd = http.server.HTTPServer(("", port), handler)
     print(f"Serving dist/ at http://127.0.0.1:{port}/")
     print("  (This is the real site — not mkdocs serve.)")

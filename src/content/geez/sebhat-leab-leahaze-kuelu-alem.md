@@ -6,6 +6,7 @@ keywords: ስብሐት ለአብ, ለአኃዜ ኲሉ ዓለም, ስብሐት �
 og:title: ስብሐት ለአብ ለአኃዜ - ግእዝ ቅኔ
 og:description: ምስጋና ለአብ ይገባል ዓለምን ኹሉ ለያዘ
 og:image: /assets/og-geez-sebhat-leab-leahaze-kuelu-alem.png
+also_mezmur: awde-1110
 ---
 
 geez:

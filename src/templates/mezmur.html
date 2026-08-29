@@ -141,6 +141,17 @@
       .mezmur-lyrics .poem { margin-bottom: 1.5rem; text-align: center; }
       .mezmur-lyrics .poem:last-child { margin-bottom: 0; }
       .mezmur-lyrics .poem span { display: inline; }
+      .mezmur-meaning {
+        font-family: var(--font-desta), var(--font-body);
+        font-size: clamp(1rem, 2.5vw, 1.3rem);
+        line-height: 2;
+        color: var(--color-text-secondary);
+        margin-top: 1.75rem;
+        text-align: center;
+        width: 100%;
+      }
+      .mezmur-meaning .line { display: block; margin-bottom: 0.3rem; }
+      .mezmur-tirgum-label { color: var(--color-text-secondary); }
       .mezmur-repeat { display: inline; white-space: nowrap; margin: 0 0.1em; }
       .mezmur-repeat-geez {
         font-family: var(--font-ethiopic), serif;
@@ -165,6 +176,18 @@
         font-weight: 500;
         color: var(--color-text-secondary);
         margin-right: 0.3em;
+      }
+      .mezmur-source {
+        margin-top: 1.25rem;
+        font-family: var(--font-body);
+        font-size: 0.85rem;
+        color: var(--color-text-tertiary);
+        text-align: center;
+      }
+      .mezmur-source a { color: var(--color-text-tertiary); text-decoration: underline; }
+      .mezmur-content .translation-link {
+        max-width: 800px;
+        width: 100%;
       }
       .mezmur-back {
         position: fixed;
@@ -216,9 +239,12 @@
         <div class="mezmur-container">
           <div class="mezmur-lyrics">{{content}}</div>
           {{artist_section}}
+          {{source_section}}
         </div>
 
         {{image_bottom_section}}
+
+        {{also_nav}}
 
         <div class="mezmur-ornament">✦</div>
       </main>

@@ -1750,17 +1750,678 @@ def build_getem():
     return works
 
 
+_MEZMUR_REPEAT_RE = re.compile(r"(?:/|\()\s*(\d+|[\u1369-\u137C]+)\s*(?:/|\))")
+_MEZMUR_CREDIT_RE = re.compile(r"ዘማሪት?|^(?:ግጥም(?: እና ዜማ)?|ዜማ)\b")
+_MEZMUR_DATE_CAT_RE = re.compile(r"^\d{1,2}/\d{1,2}/\d{2,4}$")
+_MEZMUR_PART_TITLE_RE = re.compile(r"(?:ቁ\.?\s*[0-9፩-፼]+|(?:^|\s)[0-9፩-፼]+\s*$)")
+_MEZMUR_CANONICAL_PAIRS = (
+    ("awde-1923", "awde-1922"),
+)
+_MEZMUR_LYRIC_FIXES = (
+    ("ሲሰደደድ", "ሲሰደድ"),
+    ("መልካ  ነው", "መልካም  ነው"),
+    ("መልካ ነው", "መልካም ነው"),
+)
+_MEZMUR_EXTRA_REDIRECTS = (
+    ("egziabher-melkam-new-2", "egziabher-melkam-new", "እግዚአብሔር መልካም ነው"),
+    ("awde-1923", "egziabher-melkam-new", "እግዚአብሔር መልካም ነው"),
+)
+_MEZMUR_TITLE_FOLD = str.maketrans({
+    "ዐ": "አ", "ኣ": "አ", "ዓ": "አ",
+    "ዑ": "ኡ", "ዒ": "ኢ", "ዔ": "ኤ",
+    "ዕ": "እ", "ዖ": "ኦ",
+})
+_ETHIOPIC_LETTER_RE = re.compile(r"[\u1200-\u137F]")
+
+
+def _mezmur_is_english(title: str, body: str) -> bool:
+    """English lyrics/titles stay off this mezmur collection."""
+    plain = re.sub(r"<[^>]+>", " ", f"{title}\n{body}")
+    latin = len(re.findall(r"[A-Za-z]", plain))
+    ethiopic = len(_ETHIOPIC_LETTER_RE.findall(plain))
+    total = latin + ethiopic
+    if latin >= 60 and (not total or latin / total >= 0.7):
+        return True
+    title_latin = len(re.findall(r"[A-Za-z]", title or ""))
+    title_ethiopic = len(_ETHIOPIC_LETTER_RE.findall(title or ""))
+    return title_latin >= 10 and title_latin > title_ethiopic * 2
+
+
+def _ethiopic_slug_map() -> tuple[dict[str, str], set[str]]:
+    """SERA-style ASCII for title slugs: dinq-new, cheru-hoy, twedso."""
+    vowels = ("e", "u", "i", "a", "e", "", "o")
+    families = (
+        (0x1200, "h"),
+        (0x1208, "l"),
+        (0x1210, "h"),
+        (0x1218, "m"),
+        (0x1220, "s"),
+        (0x1228, "r"),
+        (0x1230, "s"),
+        (0x1238, "sh"),
+        (0x1240, "q"),
+        (0x1250, "q"),
+        (0x1260, "b"),
+        (0x1268, "v"),
+        (0x1270, "t"),
+        (0x1278, "ch"),
+        (0x1280, "h"),
+        (0x1290, "n"),
+        (0x1298, "ny"),
+        (0x12A8, "k"),
+        (0x12B0, "h"),
+        (0x12C8, "w"),
+        (0x12D8, "z"),
+        (0x12E0, "zh"),
+        (0x12E8, "y"),
+        (0x12F0, "d"),
+        (0x1300, "j"),
+        (0x1308, "g"),
+        (0x1320, "t"),
+        (0x1328, "ch"),
+        (0x1330, "p"),
+        (0x1338, "ts"),
+        (0x1340, "ts"),
+        (0x1348, "f"),
+        (0x1350, "p"),
+    )
+    mapping: dict[str, str] = {}
+    for start, cons in families:
+        for i, vow in enumerate(vowels):
+            mapping[chr(start + i)] = cons + vow
+    mapping.update({
+        "አ": "a", "ኡ": "u", "ኢ": "i", "ኣ": "a", "ኤ": "ie", "እ": "e", "ኦ": "o",
+        "ዐ": "a", "ዑ": "u", "ዒ": "i", "ዓ": "a", "ዔ": "ie", "ዕ": "e", "ዖ": "o",
+        "ኈ": "hwe", "ቈ": "qwe", "ኰ": "kwe", "ጐ": "gwe",
+    })
+    sixth = {chr(start + 5) for start, _ in families}
+    return mapping, sixth
+
+
+_ETHIOPIC_SLUG_MAP, _ETHIOPIC_SIXTH = _ethiopic_slug_map()
+_mezmur_slug_cache: dict[str, str] | None = None
+
+
+def _title_to_mezmur_slug(title: str) -> str:
+    """Title-based public slug, same idea as /geez/twedso/."""
+    words: list[str] = []
+    current: list[str] = []
+    at_word_start = True
+    for ch in (title or "").strip():
+        if ch.isspace() or ch in "-_/":
+            if current:
+                words.append("".join(current))
+                current = []
+            at_word_start = True
+            continue
+        mapped = _ETHIOPIC_SLUG_MAP.get(ch)
+        if mapped is not None:
+            if at_word_start and ch in _ETHIOPIC_SIXTH:
+                mapped = mapped + "i"
+            current.append(mapped)
+            at_word_start = False
+        elif ch.isascii() and ch.isalnum():
+            current.append(ch.lower())
+            at_word_start = False
+    if current:
+        words.append("".join(current))
+    slug = "-".join(part for part in words if part)
+    slug = re.sub(r"-+", "-", slug).strip("-")
+    if len(slug) > 60:
+        clipped = slug[:60].rsplit("-", 1)[0]
+        slug = clipped or slug[:60]
+    return slug or "mezmur"
+
+
+def _mezmur_public_slugs() -> dict[str, str]:
+    """File stem → public title slug. Named files keep their filename."""
+    global _mezmur_slug_cache
+    if _mezmur_slug_cache is not None:
+        return _mezmur_slug_cache
+    mezmur_dir = CONTENT / "mezmur"
+    result: dict[str, str] = {}
+    used: set[str] = set()
+    files = sorted(mezmur_dir.glob("*.md")) if mezmur_dir.exists() else []
+    for md_file in files:
+        if not md_file.stem.startswith("awde-"):
+            used.add(md_file.stem)
+            result[md_file.stem] = md_file.stem
+    for md_file in files:
+        if not md_file.stem.startswith("awde-"):
+            continue
+        content = md_file.read_text(encoding="utf-8")
+        meta, body = parse_frontmatter(content)
+        title = str(meta.get("title") or md_file.stem)
+        if _mezmur_is_english(title, body):
+            continue
+        base = _title_to_mezmur_slug(title)
+        slug = base
+        n = 2
+        while slug in used:
+            slug = f"{base}-{n}"
+            n += 1
+        used.add(slug)
+        result[md_file.stem] = slug
+    _mezmur_slug_cache = result
+    return result
+
+
+def _mezmur_redirect_html(title: str, dest: str) -> str:
+    safe_dest = html_lib.escape(dest, quote=True)
+    return (
+        "<!DOCTYPE html>\n<html lang=\"am\"><head><meta charset=\"utf-8\">"
+        f"<title>{html_lib.escape(title)}</title>"
+        f"<link rel=\"canonical\" href=\"{html_lib.escape(canonical_url(dest), quote=True)}\">"
+        f"<meta http-equiv=\"refresh\" content=\"0;url={safe_dest}\">"
+        f"<script>location.replace({json.dumps(dest)})</script></head>"
+        f"<body><p><a href=\"{safe_dest}\">{html_lib.escape(title)}</a></p></body></html>\n"
+    )
+
+
+def _mezmur_write_slug_redirects(
+    output_base: Path, file_slug: str, public_slug: str, title: str, dest: str,
+) -> None:
+    dest_slug = dest.strip("/").rsplit("/", 1)[-1]
+    targets = {public_slug}
+    if file_slug.startswith("awde-"):
+        targets.add(file_slug)
+    for slug in targets:
+        if slug == dest_slug:
+            continue
+        dest_dir = output_base / slug
+        dest_dir.mkdir(exist_ok=True)
+        (dest_dir / "index.html").write_text(
+            _mezmur_redirect_html(title, dest), encoding="utf-8",
+        )
+
+
+def _mezmur_lyric_letters(text: str) -> str:
+    text = _HTML_TAG_RE.sub(" ", text or "")
+    text = html_lib.unescape(text)
+    text = _ETHIOPIC_REPEAT_RE.sub(" ", text)
+    text = _ETHIOPIC_PUNCT_RE.sub(" ", text)
+    return "".join(_ETHIOPIC_LETTER_RE.findall(text))
+
+
+def _mezmur_fold_title_letters(title: str) -> str:
+    return _mezmur_lyric_letters(title).translate(_MEZMUR_TITLE_FOLD)
+
+
+def _mezmur_titles_related(a: str, b: str) -> bool:
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    if min(len(a), len(b)) >= 3 and (a.startswith(b) or b.startswith(a)):
+        return True
+    return abs(len(a) - len(b)) <= 1 and (a[:-1] == b[:-1] or a == b[:-1] or b == a[:-1])
+
+
+def _mezmur_tirgum_state(body: str) -> str:
+    """none / empty / present — whether the file has a real ትርጉም gloss."""
+    spans = re.findall(r"<span>(.*?)</span>", body or "", flags=re.S)
+    started = False
+    gloss = []
+    for raw in spans:
+        plain = _mezmur_plain_line(raw)
+        headed = _MEZMUR_TIRGUM_RE.match(plain)
+        if headed:
+            started = True
+            rest = _MEZMUR_TIRGUM_PREFIX_RE.sub("", plain).strip()
+            if rest:
+                gloss.append(rest)
+            continue
+        if started:
+            gloss.append(plain)
+    if not started:
+        return "none"
+    return "present" if any(_mezmur_lyric_letters(item) for item in gloss) else "empty"
+
+
+def _mezmur_title_fit(title_letters: str, body_letters: str) -> int:
+    n = 0
+    for i, ch in enumerate(title_letters):
+        if i < len(body_letters) and body_letters[i] == ch:
+            n += 1
+        else:
+            break
+    return n
+
+
+_mezmur_canonical_cache: dict[str, str] | None = None
+
+
+def _mezmur_canonical_stems() -> dict[str, str]:
+    """Map file stem → fuller/duplicate canonical stem. Self if unique."""
+    global _mezmur_canonical_cache
+    if _mezmur_canonical_cache is not None:
+        return _mezmur_canonical_cache
+
+    mezmur_dir = CONTENT / "mezmur"
+    items: list[dict] = []
+    if mezmur_dir.exists():
+        for md_file in sorted(mezmur_dir.glob("*.md")):
+            meta, body = parse_frontmatter(md_file.read_text(encoding="utf-8"))
+            title = str(meta.get("title") or md_file.stem)
+            if _mezmur_is_english(title, body):
+                continue
+            mid_raw = str(meta.get("awde_mid") or "")
+            try:
+                mid = int(mid_raw)
+            except ValueError:
+                mid = 10**9
+            items.append({
+                "stem": md_file.stem,
+                "title": title,
+                "body": body,
+                "letters": _mezmur_lyric_letters(body),
+                "title_letters": _mezmur_fold_title_letters(title),
+                "spans": len(re.findall(r"<span>(.*?)</span>", body or "", flags=re.S)),
+                "tirgum": _mezmur_tirgum_state(body),
+                "part": bool(_MEZMUR_PART_TITLE_RE.search(title)),
+                "mid": mid,
+            })
+
+    canonical = {item["stem"]: item["stem"] for item in items}
+
+    def _mark(src: str, dest: str) -> None:
+        while dest != canonical.get(dest, dest):
+            dest = canonical[dest]
+        if src == dest:
+            return
+        canonical[src] = dest
+
+    for short in items:
+        if len(short["letters"]) < 8 or short["part"]:
+            continue
+        best = None
+        for full in items:
+            if short["stem"] == full["stem"] or full["part"]:
+                continue
+            if not full["letters"].startswith(short["letters"]):
+                continue
+            extra = len(full["letters"]) - len(short["letters"])
+            if extra < 8:
+                continue
+            related = _mezmur_titles_related(short["title_letters"], full["title_letters"])
+            fuller_tirgum = full["tirgum"] == "present" and short["tirgum"] != "present"
+            one_line = short["spans"] == 1 and full["spans"] >= 2
+            more_lines = related and short["spans"] < full["spans"] and extra >= 16
+            if not (related and one_line) and not fuller_tirgum and not more_lines:
+                continue
+            if best is None or extra > best[0]:
+                best = (extra, full)
+        if best:
+            _mark(short["stem"], best[1]["stem"])
+
+    by_body: dict[str, list[dict]] = {}
+    for item in items:
+        if len(item["letters"]) >= 16:
+            by_body.setdefault(item["letters"], []).append(item)
+    for group in by_body.values():
+        if len(group) < 2:
+            continue
+        winner = max(
+            group,
+            key=lambda item: (
+                _mezmur_title_fit(item["title_letters"], item["letters"]),
+                len(item["title_letters"]),
+                -item["mid"],
+            ),
+        )
+        for item in group:
+            if item["stem"] != winner["stem"]:
+                _mark(item["stem"], winner["stem"])
+
+    stems = {item["stem"] for item in items}
+    for src, dest in _MEZMUR_CANONICAL_PAIRS:
+        if src in stems and dest in stems:
+            _mark(src, dest)
+
+    _mezmur_canonical_cache = canonical
+    return canonical
+
+
+def _mezmur_is_date_category(category: str) -> bool:
+    """Awde Mehret used upload dates as folders; those are not site categories."""
+    return bool(_MEZMUR_DATE_CAT_RE.match((category or "").strip()))
+
+
 def _mezmur_repeat_to_geez(text: str) -> str:
-    """Replace (2), (3) etc. in mezmur lyrics with styled Ge'ez numeral superscripts."""
+    """Turn (2), /2/, /፪/ repeat marks into the site's small Ge'ez superscripts."""
     def _replace_repeat(m):
-        n = int(m.group(1))
+        token = m.group(1)
+        n = int(token) if token.isascii() and token.isdigit() else _geez_num_string_to_int(token)
+        if not n or n < 1 or n > 20:
+            return m.group(0)
         geez = _int_to_geez_numeral(n)
         return (
             f'<span class="mezmur-repeat">'
             f'<sup class="mezmur-repeat-geez" aria-label="×{n}">{geez}</sup>'
             f'</span>'
         )
-    return re.sub(r'\((\d+)\)', _replace_repeat, text)
+    return _MEZMUR_REPEAT_RE.sub(_replace_repeat, text)
+
+
+def _mezmur_plain_line(line: str) -> str:
+    text = re.sub(r"<[^>]+>", "", line)
+    return html_lib.unescape(text).strip(" \t‘’\"'")
+
+
+def _mezmur_is_credit_line(plain: str) -> bool:
+    if not plain or len(plain) > 70:
+        return False
+    if "ያዘጋጀ" in plain and "ዘማሪ" not in plain:
+        return False
+    return bool(_MEZMUR_CREDIT_RE.search(plain))
+
+
+def _mezmur_credit_name(plain: str) -> str:
+    text = re.sub(r"^(ግጥም እና ዜማ|ግጥም|ዜማ)\s*", "", plain).strip()
+    text = re.sub(r"^ዲ\.?\s*ን\s+", "ዲ.ን ", text)
+    text = re.sub(r"^ዘማሪት?\s+", "", text).strip()
+    return text
+
+
+def _mezmur_extract_artist(html: str) -> tuple[str, str]:
+    """Move lyric credit lines (ዘማሪ / ዜማ) into the artist field used by existing mezmurs."""
+    spans = list(re.finditer(r"<span>(.*?)</span>", html, flags=re.S))
+    if not spans:
+        return "", html
+    credit_idxs: list[int] = []
+    names: list[str] = []
+    for i in range(len(spans) - 1, -1, -1):
+        plain = _mezmur_plain_line(spans[i].group(1))
+        if _mezmur_is_credit_line(plain):
+            credit_idxs.append(i)
+            name = _mezmur_credit_name(plain)
+            if name:
+                names.append(name)
+            continue
+        if credit_idxs and re.fullmatch(r"[=\-./_…\s]+", plain or ""):
+            credit_idxs.append(i)
+            continue
+        if credit_idxs:
+            break
+        if i < len(spans) - 3:
+            break
+    if not names:
+        return "", html
+    drop = set(credit_idxs)
+    parts: list[str] = []
+    last = 0
+    for i, match in enumerate(spans):
+        if i not in drop:
+            continue
+        parts.append(html[last:match.start()])
+        last = match.end()
+        # drop a leftover <br> sitting next to the removed span
+        if last + 4 <= len(html) and html[last:last + 4].lower() == "<br>":
+            last += 4
+        elif parts and parts[-1].lower().endswith("<br>"):
+            parts[-1] = parts[-1][:-4]
+        elif parts and parts[-1].lower().endswith("<br>\n"):
+            parts[-1] = parts[-1][:-5]
+    parts.append(html[last:])
+    artist = "፣ ".join(reversed(names))
+    return artist, "".join(parts)
+
+
+_MEZMUR_TIRGUM_RE = re.compile(
+    r"^(?:\(\s*)?ትርጉም(?:\s*\(\s*Tirgum\s*\))?\s*[:፡፥፣፤]?\s*-?\s*(.*)$",
+    re.I,
+)
+_MEZMUR_TIRGUM_INLINE_RE = re.compile(
+    r"(ትርጉም(?:\s*\(\s*Tirgum\s*\))?\s*[:፡፥፣፤]?\s*-?\s*)",
+    re.I,
+)
+_MEZMUR_TIRGUM_PREFIX_RE = re.compile(
+    r"^(?:\(\s*)?ትርጉም(?:\s*\(\s*Tirgum\s*\))?\s*[:፡፥፣፤]?\s*-?\s*",
+    re.I,
+)
+
+
+def _mezmur_meaning_block(lines: list[str]) -> str:
+    """Render tirgum lines in the /geez meaning style: ትርጉም ፡ - then the gloss."""
+    cleaned = [ln.strip() for ln in lines if ln and ln.strip()]
+    if not cleaned:
+        return ""
+    first = cleaned[0]
+    rest = cleaned[1:]
+    parts = [
+        '<div class="mezmur-meaning">',
+        f'<span class="line"><span class="mezmur-tirgum-label">ትርጉም ፡ -</span> {first}</span>',
+    ]
+    for line in rest:
+        parts.append(f'<span class="line">{line}</span>')
+    parts.append("</div>")
+    return "\n".join(parts)
+
+
+def _mezmur_style_tirgum_poem(inner: str) -> str:
+    spans = list(re.finditer(r"<span>(.*?)</span>", inner, flags=re.S))
+    if not spans:
+        return inner
+    split_at = None
+    meaning: list[str] = []
+    lyrics_html = inner
+    for i, match in enumerate(spans):
+        raw = match.group(1)
+        plain = _mezmur_plain_line(raw)
+        headed = _MEZMUR_TIRGUM_RE.match(plain)
+        if headed:
+            rest = _MEZMUR_TIRGUM_PREFIX_RE.sub("", raw, count=1).strip()
+            if rest:
+                meaning.append(rest)
+            meaning.extend(m.group(1).strip() for m in spans[i + 1 :] if m.group(1).strip())
+            lyrics_html = inner[: match.start()]
+            split_at = i
+            break
+        inline = _MEZMUR_TIRGUM_INLINE_RE.search(raw)
+        if inline and inline.start() > 0:
+            before = raw[: inline.start()].rstrip()
+            after = raw[inline.end() :].strip()
+            lyrics_html = inner[: match.start()] + (f"<span>{before}</span>" if before else "")
+            if after:
+                meaning.append(after)
+            meaning.extend(m.group(1).strip() for m in spans[i + 1 :] if m.group(1).strip())
+            split_at = i
+            break
+    if split_at is None:
+        return inner
+    lyrics_html = re.sub(r"(?:<br\s*/?>|\s)+$", "", lyrics_html, flags=re.I)
+    meaning_html = _mezmur_meaning_block(meaning)
+    if lyrics_html.strip() and meaning_html:
+        return f"{lyrics_html}\n{meaning_html}"
+    return lyrics_html.strip() or meaning_html
+
+
+def _mezmur_style_tirgum(html: str) -> str:
+    """Style ትርጉም like /geez meaning: smaller secondary type after the Ge'ez lines."""
+    def repl(match: re.Match) -> str:
+        rebuilt = _mezmur_style_tirgum_poem(match.group(1))
+        if not rebuilt.strip():
+            return ""
+        if rebuilt.lstrip().startswith('<div class="mezmur-meaning">'):
+            return rebuilt
+        return f'<div class="poem spaced">\n{rebuilt}\n</div>'
+
+    return re.sub(
+        r'<div class="poem(?:\s+spaced)?">\s*(.*?)\s*</div>',
+        repl,
+        html,
+        flags=re.S,
+    )
+
+
+# Geez ↔ mezmur also-read. Geez frontmatter `also_mezmur` is the usual way to
+# add a pair. Mezmur files are rewritten by fetch_awdemehret, so durable
+# defaults live here. `also_mezmur: none` / `also_geez: none` suppresses auto.
+_GEEZ_MEZMUR_PAIRS = (
+    ("twedso", "awde-339"),
+    ("wereb-zemegabit-beleni-meharkuke", "awde-1077"),
+    ("sebhat-leab-leahaze-kuelu-alem", "awde-1110"),
+    ("emgeboke-wuhze", "awde-68"),
+)
+_ETHIOPIC_PUNCT_RE = re.compile(r"[፡፣፤፥፦፧፠፨።.,;:!?'\"()\[\]/\\|_–—\-…·•]+")
+_ETHIOPIC_REPEAT_RE = re.compile(r"[/／]\s*[0-9፩-፼]+\s*[/／]?|\(\s*[0-9፩-፼]+\s*\)")
+_HTML_TAG_RE = re.compile(r"<[^>]+>")
+_WS_RE = re.compile(r"\s+")
+_SKIP_INCIPITS = (
+    "እስመ ለዓለም ምሕረቱ",
+    "ሃሌ ሉያ",
+    "ቅዱስ ቅዱስ",
+)
+_geez_mezmur_also_cache: dict[str, dict[str, list[tuple[str, str]]]] | None = None
+
+
+def _frontmatter_also_slugs(meta: dict, key: str) -> list[str] | None:
+    """Slugs from also_geez / also_mezmur, or None if the key is unset."""
+    if key not in meta:
+        return None
+    raw = meta[key]
+    if isinstance(raw, list):
+        return [str(item).strip() for item in raw if str(item).strip()]
+    text = str(raw).strip()
+    if text.lower() in ("", "none", "false"):
+        return []
+    return [part.strip() for part in text.split(",") if part.strip()]
+
+
+def _ethiopic_incipit(text: str) -> str:
+    """First lyric line, stripped of HTML, repeats, and punctuation."""
+    text = _HTML_TAG_RE.sub(" ", text or "")
+    text = _ETHIOPIC_REPEAT_RE.sub(" ", text)
+    for line in text.splitlines():
+        cleaned = _WS_RE.sub(" ", _ETHIOPIC_PUNCT_RE.sub(" ", line)).strip()
+        if cleaned:
+            return cleaned
+    return _WS_RE.sub(" ", _ETHIOPIC_PUNCT_RE.sub(" ", text)).strip()
+
+
+def _incipit_is_common(incipit: str) -> bool:
+    if len(incipit) < 16:
+        return True
+    return any(incipit == skip or incipit.startswith(skip + " ") for skip in _SKIP_INCIPITS)
+
+
+def _geez_mezmur_also_maps() -> dict[str, dict[str, list[tuple[str, str]]]]:
+    """Resolve geez_slug -> [(href, label)] and mezmur_slug -> [(href, label)]."""
+    global _geez_mezmur_also_cache
+    if _geez_mezmur_also_cache is not None:
+        return _geez_mezmur_also_cache
+
+    geez_dir = CONTENT / "geez"
+    mezmur_dir = CONTENT / "mezmur"
+    geez_items: dict[str, dict] = {}
+    mezmur_items: dict[str, dict] = {}
+
+    if geez_dir.exists():
+        for md_file in geez_dir.glob("*.md"):
+            meta, body = parse_frontmatter(md_file.read_text(encoding="utf-8"))
+            parsed = parse_geez_content(body)
+            slug = md_file.stem
+            geez_items[slug] = {
+                "title": meta.get("title", slug),
+                "incipit": _ethiopic_incipit(parsed.get("geez", "")),
+                "also": _frontmatter_also_slugs(meta, "also_mezmur"),
+            }
+
+    if mezmur_dir.exists():
+        for md_file in mezmur_dir.glob("*.md"):
+            meta, body = parse_frontmatter(md_file.read_text(encoding="utf-8"))
+            slug = md_file.stem
+            mezmur_items[slug] = {
+                "title": meta.get("title", slug),
+                "incipit": _ethiopic_incipit(body),
+                "also": _frontmatter_also_slugs(meta, "also_geez"),
+            }
+
+    geez_to: dict[str, list[str]] = {slug: [] for slug in geez_items}
+    mezmur_to: dict[str, list[str]] = {slug: [] for slug in mezmur_items}
+
+    def add_pair(geez_slug: str, mezmur_slug: str) -> None:
+        if geez_slug not in geez_items or mezmur_slug not in mezmur_items:
+            return
+        if mezmur_slug not in geez_to[geez_slug]:
+            geez_to[geez_slug].append(mezmur_slug)
+        if geez_slug not in mezmur_to[mezmur_slug]:
+            mezmur_to[mezmur_slug].append(geez_slug)
+
+    for geez_slug, mezmur_slug in _GEEZ_MEZMUR_PAIRS:
+        add_pair(geez_slug, mezmur_slug)
+
+    for geez_slug, item in geez_items.items():
+        if item["also"] is None:
+            continue
+        for targets in mezmur_to.values():
+            if geez_slug in targets:
+                targets.remove(geez_slug)
+        geez_to[geez_slug] = []
+        for mezmur_slug in item["also"]:
+            add_pair(geez_slug, mezmur_slug)
+
+    for mezmur_slug, item in mezmur_items.items():
+        if item["also"] is None:
+            continue
+        for targets in geez_to.values():
+            if mezmur_slug in targets:
+                targets.remove(mezmur_slug)
+        mezmur_to[mezmur_slug] = []
+        for geez_slug in item["also"]:
+            add_pair(geez_slug, mezmur_slug)
+
+    geez_by_incipit: dict[str, list[str]] = {}
+    mezmur_by_incipit: dict[str, list[str]] = {}
+    for slug, item in geez_items.items():
+        key = item["incipit"]
+        if not _incipit_is_common(key):
+            geez_by_incipit.setdefault(key, []).append(slug)
+    for slug, item in mezmur_items.items():
+        key = item["incipit"]
+        if not _incipit_is_common(key):
+            mezmur_by_incipit.setdefault(key, []).append(slug)
+
+    for incipit, geez_slugs in geez_by_incipit.items():
+        mezmur_slugs = mezmur_by_incipit.get(incipit, [])
+        if len(geez_slugs) == 1 and len(mezmur_slugs) == 1:
+            geez_slug, mezmur_slug = geez_slugs[0], mezmur_slugs[0]
+            if geez_items[geez_slug]["also"] is None and mezmur_items[mezmur_slug]["also"] is None:
+                add_pair(geez_slug, mezmur_slug)
+
+    public_mezmur = _mezmur_public_slugs()
+    canonical_mezmur = _mezmur_canonical_stems()
+    geez_nav = {
+        slug: [
+            (
+                public_path(
+                    f"/mezmur/{public_mezmur.get(canonical_mezmur.get(other, other), other)}"
+                ),
+                str(mezmur_items[canonical_mezmur.get(other, other)]["title"])
+                if canonical_mezmur.get(other, other) in mezmur_items
+                else str(mezmur_items[other]["title"]),
+            )
+            for other in others
+        ]
+        for slug, others in geez_to.items()
+    }
+    mezmur_nav = {
+        slug: [
+            (public_path(f"/geez/{other}"), str(geez_items[other]["title"]))
+            for other in others
+        ]
+        for slug, others in mezmur_to.items()
+    }
+    _geez_mezmur_also_cache = {"geez": geez_nav, "mezmur": mezmur_nav}
+    return _geez_mezmur_also_cache
+
+
+def _also_nav_for(section: str, slug: str) -> str:
+    pairs = _geez_mezmur_also_maps().get(section, {}).get(slug, [])
+    return "".join(
+        _also_read_nav(href, label, after="እዚህም ይገኛል")
+        for href, label in pairs
+    )
 
 
 def build_mezmur():
@@ -1770,6 +2431,7 @@ def build_mezmur():
         return []
 
     works = []
+    folded = 0
     template = read_template("mezmur.html")
     output_base = OUTPUT / "mezmur"
     output_base.mkdir(exist_ok=True)
@@ -1778,12 +2440,26 @@ def build_mezmur():
         content = md_file.read_text(encoding="utf-8")
         meta, body = parse_frontmatter(content)
 
-        slug = md_file.stem
+        file_slug = md_file.stem
+        title = meta.get("title", file_slug.replace("-", " ").title())
+        if _mezmur_is_english(str(title), body):
+            continue
+        slug = _mezmur_public_slugs().get(file_slug, file_slug)
+        canon_stem = _mezmur_canonical_stems().get(file_slug, file_slug)
+        if canon_stem != file_slug:
+            dest_slug = _mezmur_public_slugs().get(canon_stem, canon_stem)
+            dest_url = public_path(f"/mezmur/{dest_slug}")
+            _mezmur_write_slug_redirects(
+                output_base, file_slug, slug, str(title), dest_url,
+            )
+            folded += 1
+            continue
         url = public_path(f"/mezmur/{slug}")
 
+        for old, new in _MEZMUR_LYRIC_FIXES:
+            body = body.replace(old, new)
         content_html = render_markdown(body)
         content_html = _mezmur_repeat_to_geez(content_html)
-        title = meta.get("title", slug.replace("-", " ").title())
         canonical = canonical_url(url)
         breadcrumb = breadcrumb_json_list([
             ("Home", CANONICAL_SITE_URL),
@@ -1803,9 +2479,21 @@ def build_mezmur():
             image_bottom_section = f'<figure class="mezmur-image-bottom"><img src="{image_bottom}" alt="{alt}" loading="lazy" decoding="async" /></figure>'
 
         artist = meta.get("artist", "").strip() if isinstance(meta.get("artist", ""), str) else ""
+        if not artist:
+            extracted, content_html = _mezmur_extract_artist(content_html)
+            artist = extracted
+        content_html = _mezmur_style_tirgum(content_html)
         artist_section = ""
         if artist:
             artist_section = f'<div class="mezmur-artist"><span class="mezmur-artist-label">ዘማሪ</span> {html_lib.escape(artist)}</div>'
+
+        category = ""
+        if isinstance(meta.get("category"), str):
+            category = meta.get("category", "").strip()
+        if _mezmur_is_date_category(category):
+            category = ""
+        if not category and not file_slug.startswith("awde-"):
+            category = "የሰሙነ ሕማማት"
 
         html = render_template(
             template,
@@ -1822,20 +2510,40 @@ def build_mezmur():
             image_top_section=image_top_section,
             image_bottom_section=image_bottom_section,
             artist_section=artist_section,
+            source_section="",
+            also_nav=_also_nav_for("mezmur", file_slug),
             breadcrumb_json=breadcrumb,
         )
 
         work_dir = output_base / slug
         work_dir.mkdir(exist_ok=True)
         (work_dir / "index.html").write_text(html, encoding="utf-8")
+        if file_slug.startswith("awde-") and file_slug != slug:
+            old_dir = output_base / file_slug
+            old_dir.mkdir(exist_ok=True)
+            (old_dir / "index.html").write_text(
+                _mezmur_redirect_html(str(title), url),
+                encoding="utf-8",
+            )
 
         works.append({
             "title": title,
             "url": url,
             "slug": slug,
             "type": "mezmur",
+            "category": category,
         })
 
+    for slug, dest_slug, title in _MEZMUR_EXTRA_REDIRECTS:
+        dest_url = public_path(f"/mezmur/{dest_slug}")
+        dest_dir = output_base / slug
+        dest_dir.mkdir(exist_ok=True)
+        (dest_dir / "index.html").write_text(
+            _mezmur_redirect_html(title, dest_url), encoding="utf-8",
+        )
+
+    if folded:
+        print(f"✓ Folded {folded} mezmur fragments into fuller pages")
     if works:
         print(f"✓ Built {len(works)} mezmur pages")
     return works
@@ -2254,6 +2962,8 @@ def build_himamat():
         canonical_url=canonical,
         body_text=body_text,
         breadcrumb_json=breadcrumb,
+        also_nav=_also_read_nav("/metsehaf/sirate-tselot-wesigdet-zesemone-himamat/", "ሰሙነ ሕማማት"),
+        also_nav_end=_also_read_nav("/metsehaf/sirate-tselot-wesigdet-zesemone-himamat/", "ሰሙነ ሕማማት", extra_class="metsehaf-also-end"),
     )
     (output_dir / "index.html").write_text(html, encoding="utf-8")
     print("✓ Built Himamat page")
@@ -2465,6 +3175,553 @@ def build_tselote_negih():
     return pages
 
 
+_METSEHAF_MARKS = "ተቂጣፍ"
+_METSEHAF_MARK_RE = re.compile(r"\^([" + _METSEHAF_MARKS + "])")
+_METSEHAF_NAME_RE = re.compile(
+    r"(?:(?<![ሀ-ፚ])|(?<=[ወዘለበከም]))"
+    r"((?:እግዚአ ኃይላት|መንፈስ ቅዱስ|ቅዱስ መንፈስ|እግዚአብሔር|እግዚአ ኩሉ|እግዚኦ ኩሉ|እግዚአ ኪሉ|ሥሉስ ቅዱስ|እግዚትነ|እግእትነ|እግዚእነ|ክርስቶስ|እማርያም|ገብርኤል|አምላክነ|እግዚእ|እግዚኦ|እየሱሱ|እየሱስ|ኢየሱስ|ማርያም|ሚካኤል|አዶናይ|አማላክ|አምላክ)(?:ሆሙ|ነ|ኪ|ከ|ኩ|ኡ|ሙ|ያ|ም)?)"
+    r"(?![ሀ-ፚ])"
+)
+_METSEHAF_NOTE_RE = re.compile(r"\(([^)]+)\)")
+_METSEHAF_SLASH_RE = re.compile(r"/([^/<\n]{1,40})/")
+_METSEHAF_JOIN_RE = re.compile(r"(?<=[\u1200-\u137F])-(?=[\u1200-\u137F])")
+_METSEHAF_ETHIOPIC_RE = re.compile(r"[\u1200-\u137F]")
+_METSEHAF_SCRIPTURE_HEADING_RE = re.compile(r"መዝሙረ|መዝሙር|ጸሎተ\s*ምናሴ|ማር\s*ይስሐቅ|፥")
+# Longer / more specific day names first so ማክሰኞ is not read as ሰኞ.
+_METSEHAF_DAYS: list[tuple[str, str, tuple[str, ...]]] = [
+    ("", "ይዌድስዋ", ("ይዌድስዋ",)),
+    ("makseno", "ማክሰኞ", ("ማክሰኞ", "ማከሰኞ", "ሠሉስ")),
+    ("senoy", "ሰኞ", ("ሰኑይ", "ሰኞ")),
+    ("rebu", "ረቡዕ", ("ረቡዕ",)),
+    ("hamus", "ሐሙስ", ("ሐሙስ",)),
+    ("arb", "ዓርብ", ("ዓርብ",)),
+    ("kedamit", "ቀዳሚት", ("ቀዳሚት", "ቅዳሜ", "ቀዳም")),
+    ("ehud", "እሁድ", ("እሑድ", "እሁድ", "ሰንበተ ክርስቲያን")),
+    ("", "የዘወትር", ("የዘወትር", "ዘዘወትር", "ዘወትር")),
+]
+_METSEHAF_LANG_GROUPS = (
+    (("wmg", "ግዕዝ"), ("wma", "አማርኛ")),
+    (("psg", "ግዕዝ"), ("psa", "አማርኛ")),
+    (("mab", "ግዕዝ"), ("maa", "አማርኛ")),
+)
+_WUDASIE_LANGS = _METSEHAF_LANG_GROUPS[0]
+_METSEHAF_LANG_BY_BID = {
+    code: group
+    for group in _METSEHAF_LANG_GROUPS
+    for code, _ in group
+}
+
+
+def _metsehaf_heading_is_incipit(heading: str, book_title: str) -> bool:
+    """True when a source <h3> is the first sentence of the book, not a section title."""
+    if not heading or not book_title:
+        return False
+    h, t = heading.strip(), book_title.strip()
+    return h.startswith(t) and len(h) > len(t) + 2
+
+
+def _metsehaf_heading_is_book_title(heading: str, book_title: str) -> bool:
+    """True when a source heading repeats the page title or its opening words."""
+    if not heading or not book_title:
+        return False
+    h, t = heading.strip(), book_title.strip()
+    return h == t or t.startswith(h)
+
+
+def _metsehaf_strip_title_echo(body: str, book_title: str, heading: str) -> str:
+    """Drop opening lines that only repeat the book title."""
+    title = book_title.strip()
+    echoes = {title, heading.strip()}
+    lines = body.splitlines()
+    i = 0
+    while i < len(lines):
+        s = lines[i].strip()
+        if not s or s in echoes or s in title:
+            i += 1
+            continue
+        break
+    return "\n".join(lines[i:]).strip()
+
+
+def _metsehaf_section_id(heading: str) -> str:
+    heading = heading.strip()
+    if heading in _METSEHAF_SECTION_IDS:
+        return _METSEHAF_SECTION_IDS[heading]
+    slug = re.sub(r"[^\u1200-\u137F0-9]+", "-", heading).strip("-")
+    return slug[:80]
+
+
+def _metsehaf_toc_html(toc: list) -> str:
+    items = []
+    for row in toc or []:
+        title = (row.get("title") or "").strip()
+        href = (row.get("href") or "").strip()
+        if not title or not href:
+            continue
+        items.append(
+            f'<li><a href="{html_lib.escape(href, quote=True)}">'
+            f"{html_lib.escape(title)}</a></li>"
+        )
+    if not items:
+        return ""
+    return (
+        '<section class="metsehaf-section">'
+        '<h2 class="metsehaf-section-title">ማውጫ</h2>'
+        '<nav class="metsehaf-toc" aria-label="ማውጫ"><ul>'
+        + "".join(items)
+        + "</ul></nav></section>"
+    )
+
+
+def _also_read_nav(
+    href: str,
+    label: str,
+    extra_class: str = "",
+    after: str = "",
+) -> str:
+    cls = "translation-link" + (f" {extra_class}" if extra_class else "")
+    link = f'<a href="{html_lib.escape(href, quote=True)}">{html_lib.escape(label)}</a>'
+    if after:
+        sentence = f"{link} {html_lib.escape(after)}"
+    else:
+        sentence = f"ይህንንም ሊመለከቱ ይችላሉ: {link}"
+    return f'<p class="{cls}">{sentence}</p>'
+
+
+_METSEHAF_ALSO = {
+    "sht": {"href": "/himamat/", "label": "ህማማት"},
+    "stt": {"href": "/tselote-negih/", "label": "ጸሎተ ነግህ"},
+    "snk": {"href": "/tselote-negih/", "label": "ጸሎተ ነግህ"},
+    "psg": {"href": "/metshaf-qidus/psalmus/", "label": "መዝሙራት ዘዳዊት", "after": "እዚህም ይገኛል"},
+    "psa": {"href": "/metshaf-qidus/psalmus/", "label": "መዝሙራት ዘዳዊት", "after": "እዚህም ይገኛል"},
+}
+_METSEHAF_SECTION_IDS = {
+    "ዘትንሣኤ እና የሰንበተ ክርስቲያን እሁድ": "ዘትንሣኤ",
+}
+
+
+
+def _metsehaf_day_info(heading: str) -> tuple[str, str] | None:
+    """Map a section title to (weekday key, short tab label), or None."""
+    if not heading:
+        return None
+    for weekday, short, keys in _METSEHAF_DAYS:
+        if any(key in heading for key in keys):
+            return (weekday, short)
+    return None
+
+
+def _metsehaf_lang_nav(item: dict, slug_by_bid: dict[str, str]) -> str:
+    bid = item.get("bid") or item.get("slug")
+    group = _METSEHAF_LANG_BY_BID.get(bid)
+    if not group:
+        return ""
+    parts = ['<nav class="metsehaf-langs" aria-label="Language">']
+    for code, label in group:
+        safe = html_lib.escape(label)
+        if code == bid:
+            parts.append(f'<span class="metsehaf-lang is-active">{safe}</span>')
+        else:
+            href_slug = slug_by_bid.get(code, code)
+            parts.append(f'<a class="metsehaf-lang" href="/metsehaf/{href_slug}/">{safe}</a>')
+    parts.append("</nav>")
+    return "".join(parts)
+
+
+def _metsehaf_is_scripture_heading(heading: str) -> bool:
+    return bool(heading and _METSEHAF_SCRIPTURE_HEADING_RE.search(heading))
+
+
+def _format_metsehaf_plain_text(text: str) -> str:
+    text = html_lib.escape(text)
+    text = _METSEHAF_NOTE_RE.sub(r'<span class="metsehaf-note">(\1)</span>', text)
+    text = _METSEHAF_SLASH_RE.sub(r'<span class="metsehaf-note">(\1)</span>', text)
+    text = _METSEHAF_NAME_RE.sub(r'<span class="metsehaf-name">\1</span>', text)
+    text = _METSEHAF_JOIN_RE.sub('<span class="metsehaf-join">-</span>', text)
+    return text
+
+
+def _metsehaf_paragraphs(body: str, marked: bool) -> list[str]:
+    if marked:
+        chunks = [p.strip() for p in re.split(r"\n\s*\n", body) if p.strip()]
+        return chunks or [body.strip()]
+    if _METSEHAF_ETHIOPIC_RE.search(body):
+        return [ln.strip() for ln in body.splitlines() if ln.strip()]
+    return [re.sub(r"\s+", " ", p).strip() for p in re.split(r"\n\s*\n", body) if p.strip()]
+
+
+def _metsehaf_is_kicker(line: str) -> bool:
+    if re.match(r"^[0-9፩-፼]", line):
+        return False
+    if "ሃሌ" in line:
+        return False
+    words = line.split()
+    return 1 <= len(words) <= 8 and len(line) <= 48
+
+
+def format_metsehaf_body(body: str) -> str:
+    """Escape body text; turn ^ተ/^ቂ/^ጣ/^ፍ into reading-mark superscripts."""
+    if not body:
+        return ""
+    marked = bool(_METSEHAF_MARK_RE.search(body))
+    paragraphs = _metsehaf_paragraphs(body, marked)
+    out = []
+    for i, para in enumerate(paragraphs):
+        if marked:
+            parts: list[str] = []
+            pos = 0
+            for match in _METSEHAF_MARK_RE.finditer(para):
+                parts.append(_format_metsehaf_plain_text(para[pos:match.start()]))
+                parts.append(f'<sup class="metsehaf-mark">{html_lib.escape(match.group(1))}</sup>')
+                pos = match.end()
+            parts.append(_format_metsehaf_plain_text(para[pos:]))
+            html = "".join(parts)
+        else:
+            html = _format_metsehaf_plain_text(para)
+        kind = "metsehaf-kicker" if i == 0 and _metsehaf_is_kicker(para) else "metsehaf-verse"
+        out.append(f'<p class="{kind}">{html}</p>')
+    return "".join(out)
+
+
+def _metsehaf_psalm_num(heading: str, fallback: int) -> str:
+    match = re.search(r"(\d+)", heading or "")
+    return match.group(1) if match else str(fallback)
+
+
+def parse_metsehaf_text(raw: str, book_title: str = "", nav: str = "") -> str:
+    """Turn fetched book text (# heading + body blocks) into section HTML."""
+    sections: list[tuple[str, str]] = []
+    heading = ""
+    body_lines: list[str] = []
+
+    def flush() -> None:
+        nonlocal heading, body_lines
+        body = "\n".join(body_lines).strip()
+        if body:
+            sections.append((heading, body))
+        heading = ""
+        body_lines = []
+
+    for line in raw.splitlines():
+        line = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", line)
+        if line.startswith("# "):
+            flush()
+            heading = line[2:].strip()
+            continue
+        body_lines.append(line)
+    flush()
+    if not sections:
+        return ""
+    grouped: list[tuple[tuple[str, str] | None, list[tuple[str, str]]]] = []
+    for label, body in sections:
+        if nav != "psalm" and label and _metsehaf_heading_is_incipit(label, book_title):
+            body = f"{label}\n\n{body}".strip()
+            label = ""
+        elif nav != "psalm" and label and _metsehaf_heading_is_book_title(label, book_title):
+            body = _metsehaf_strip_title_echo(body, book_title, label)
+            label = ""
+        if not body:
+            continue
+        if nav == "psalm":
+            grouped.append((None, [(label, body)]))
+            continue
+        info = _metsehaf_day_info(label) if label else None
+        if info:
+            grouped.append((info, [(label, body)]))
+        elif grouped:
+            grouped[-1][1].append((label, body))
+        else:
+            grouped.append((None, [(label, body)]))
+    psalm_nav = nav == "psalm" and len(grouped) >= 2
+    day_nav = (
+        not psalm_nav
+        and len(grouped) >= 5
+        and all(info is not None for info, _ in grouped)
+        and len({info[1] for info, _ in grouped}) == len(grouped)
+    )
+    has_marks = any("^" in body for _, pieces in grouped for _, body in pieces)
+    out = []
+    if day_nav and has_marks:
+        out.append(
+            '<div class="metsehaf-legend">'
+            '<p class="metsehaf-legend-title">ንባብ ምልክት</p>'
+            '<ul class="metsehaf-legend-list">'
+            '<li><sup class="metsehaf-mark">ተ</sup> ተነሽ</li>'
+            '<li><sup class="metsehaf-mark">ቂ</sup> ወዳቂ</li>'
+            '<li><sup class="metsehaf-mark">ጣ</sup> ተጣይ</li>'
+            '<li><sup class="metsehaf-mark">ፍ</sup> ስያፍ-ተነሽ</li>'
+            '<li><span class="metsehaf-join">-</span> ተናባቢ</li>'
+            "</ul>"
+            "</div>"
+        )
+    if psalm_nav:
+        out.append('<nav class="metsehaf-days metsehaf-psalms" role="tablist" aria-label="መዝሙር">')
+        for i, (_, pieces) in enumerate(grouped):
+            label = pieces[0][0] if pieces else ""
+            tab_label = _metsehaf_psalm_num(label, i + 1)
+            active = " is-active" if i == 0 else ""
+            out.append(
+                f'<button type="button" class="metsehaf-day-btn{active}" '
+                f'data-day="{i}" role="tab">{html_lib.escape(tab_label)}</button>'
+            )
+        out.append("</nav>")
+    elif day_nav:
+        out.append('<nav class="metsehaf-days" role="tablist">')
+        for i, (info, _) in enumerate(grouped):
+            weekday, tab_label = info
+            active = " is-active" if i == 0 else ""
+            weekday_attr = f' data-weekday="{html_lib.escape(weekday, quote=True)}"' if weekday else ""
+            out.append(
+                f'<button type="button" class="metsehaf-day-btn{active}" '
+                f'data-day="{i}"{weekday_attr} role="tab">{html_lib.escape(tab_label)}</button>'
+            )
+        out.append("</nav>")
+    used_ids: set[str] = set()
+    for i, (info, pieces) in enumerate(grouped):
+        inner = []
+        for label, body in pieces:
+            companion = bool(day_nav and info and label and _metsehaf_day_info(label) is None)
+            title = label if (label and (psalm_nav or not day_nav or companion)) else ""
+            title_class = "metsehaf-section-title"
+            if title and _metsehaf_is_scripture_heading(title):
+                title_class += " metsehaf-cite"
+            title_html = (
+                f'<h2 class="{title_class}">{html_lib.escape(title)}</h2>'
+                if title else ""
+            )
+            sid = _metsehaf_section_id(label) if label else ""
+            if sid in used_ids:
+                sid = ""
+            elif sid:
+                used_ids.add(sid)
+            id_attr = f' id="{html_lib.escape(sid, quote=True)}"' if sid else ""
+            inner.append(
+                f'<section class="metsehaf-section"{id_attr}>{title_html}'
+                f'<div class="metsehaf-section-text">{format_metsehaf_body(body)}</div></section>'
+            )
+        block = "\n".join(inner)
+        if day_nav or psalm_nav:
+            hidden = "" if i == 0 else " hidden"
+            active = " is-active" if i == 0 else ""
+            weekday_attr = ""
+            if day_nav and info and info[0]:
+                weekday_attr = f' data-weekday="{html_lib.escape(info[0], quote=True)}"'
+            block = (
+                f'<div class="metsehaf-day{active}" data-day="{i}"{weekday_attr}{hidden}>'
+                f"{block}</div>"
+            )
+        out.append(block)
+    return "\n".join(out)
+
+
+def build_metsehaf():
+    """Build liturgical books imported from awdemehret.org."""
+    books_dir = CONTENT / "metsehaf"
+    list_file = books_dir / "list.json"
+    if not list_file.exists():
+        return []
+    items = json.loads(list_file.read_text(encoding="utf-8"))
+    if not items:
+        return []
+    output_base = OUTPUT / "metsehaf"
+    output_base.mkdir(parents=True, exist_ok=True)
+    template_index = read_template("metsehaf-index.html")
+    template_item = read_template("metsehaf-item.html")
+
+    groups: dict[str, list[dict]] = {}
+    group_order: list[str] = []
+    for item in items:
+        cat = item.get("category") or "መጽሐፍ"
+        if cat not in groups:
+            groups[cat] = []
+            group_order.append(cat)
+        groups[cat].append(item)
+
+    list_html = ""
+    text_count = 0
+    for cat in group_order:
+        list_html += f'<section class="metsehaf-group"><h2>{html_lib.escape(cat)}</h2>\n'
+        list_html += '<ul class="metsehaf-list">\n'
+        for item in groups[cat]:
+            if item.get("listed") is False:
+                continue
+            title = item.get("index_title") or item["title"]
+            latin = item.get("latin") or ""
+            if item.get("bid") in {"psg", "psa"}:
+                latin = ""
+            latin_html = f'<span class="metsehaf-latin">{html_lib.escape(latin)}</span>' if latin else ""
+            text_count += 1
+            href = item.get("href") or public_path(f"/metsehaf/{item['slug']}")
+            list_html += (
+                f'  <li><a href="{href}">{html_lib.escape(title)}</a>{latin_html}</li>\n'
+            )
+        list_html += "</ul></section>\n"
+    list_html += f'<p class="metsehaf-count">{text_count} books</p>'
+
+    metsehaf_breadcrumb = breadcrumb_json_list([
+        ("Home", CANONICAL_SITE_URL),
+        ("መጽሐፍ", canonical_url("/metsehaf")),
+    ])
+    html_index = render_template(
+        template_index,
+        title_tag="መጽሐፍ | Books | Esubalew Chekol",
+        title_ethiopic="መጽሐፍ",
+        subtitle="መዝገበ ጸሎት፣ ማኅሌት፣ መልክአ መልክእ፣ ቅዳሴ ፣ ሰዓታት እና ኪዳን",
+        description="Ethiopian Orthodox Tewahedo liturgical books: prayers, mahlet, melka, hours, and covenant texts from awdemehret.org.",
+        keywords="መጽሐፍ, Books, ማኅሌት, መልክአ, ውዳሴ ማርያም, Ethiopian Orthodox, Ge'ez, awdemehret",
+        og_title="መጽሐፍ | Books | Esubalew Chekol",
+        og_description="Ethiopian Orthodox liturgical books: prayers, mahlet, and melka.",
+        og_image=f"{SITE_URL}/assets/og-metsehaf.png",
+        canonical_url=canonical_url("/metsehaf"),
+        breadcrumb_json=metsehaf_breadcrumb,
+        content=list_html,
+    )
+    (output_base / "index.html").write_text(html_index, encoding="utf-8")
+
+    pages = []
+    slug_by_bid = {
+        (item.get("bid") or item.get("slug")): item["slug"]
+        for item in items
+    }
+    for item in items:
+        title = item["title"]
+        slug = item["slug"]
+        source_url = item.get("source_url", "https://awdemehret.org/apps/book/")
+        if item.get("kind") == "link":
+            continue
+        bid = item.get("bid") or slug
+        body_file = books_dir / f"{bid}.txt"
+        if not body_file.exists():
+            body_file = books_dir / f"{slug}.txt"
+        if body_file.exists():
+            body_html = parse_metsehaf_text(
+                body_file.read_text(encoding="utf-8"),
+                book_title=title,
+                nav="psalm" if bid in {"psa", "psg"} else "",
+            )
+            lang_nav = _metsehaf_lang_nav(item, slug_by_bid)
+        else:
+            body_html = ""
+            lang_nav = _metsehaf_lang_nav(item, slug_by_bid)
+        toc_html = _metsehaf_toc_html(item.get("toc") or [])
+        if toc_html:
+            body_html = f"{body_html}\n{toc_html}" if body_html.strip() else toc_html
+        also = _METSEHAF_ALSO.get(slug) or _METSEHAF_ALSO.get(bid)
+        also_nav = _also_read_nav(**also) if also else ""
+        also_nav_end = _also_read_nav(**also, extra_class="metsehaf-also-end") if also else ""
+        if not body_html.strip():
+            body_html = (
+                '<section class="metsehaf-section">'
+                '<div class="metsehaf-section-text">Text is not available on this page.</div>'
+                "</section>"
+            )
+        url = public_path(f"/metsehaf/{slug}")
+        canonical = canonical_url(url)
+        breadcrumb = breadcrumb_json_list([
+            ("Home", CANONICAL_SITE_URL),
+            ("መጽሐፍ", canonical_url("/metsehaf")),
+            (title, canonical),
+        ])
+        html = render_template(
+            template_item,
+            title=title,
+            title_tag=f"{title} | መጽሐፍ | Esubalew Chekol",
+            description=f"{title} – Ethiopian Orthodox Tewahedo liturgical book.",
+            keywords="መጽሐፍ, Ge'ez, Ethiopian Orthodox, liturgical book",
+            og_title=f"{title} – መጽሐፍ | Esubalew Chekol",
+            og_description=f"{title} – Ethiopian Orthodox liturgical book.",
+            og_image=f"{SITE_URL}/assets/og-metsehaf-{slug}.png",
+            og_image_alt=f"{title} – መጽሐፍ | Esubalew Chekol",
+            canonical_url=canonical,
+            body_html=body_html,
+            lang_nav=lang_nav,
+            also_nav=also_nav,
+            also_nav_end=also_nav_end,
+            source_url=html_lib.escape(source_url, quote=True),
+            back_label="መጽሐፍ",
+            breadcrumb_json=breadcrumb,
+        )
+        (output_base / slug).mkdir(exist_ok=True)
+        (output_base / slug / "index.html").write_text(html, encoding="utf-8")
+        if bid and bid != slug:
+            old_dir = output_base / bid
+            old_dir.mkdir(exist_ok=True)
+            (old_dir / "index.html").write_text(
+                _mezmur_redirect_html(title, url),
+                encoding="utf-8",
+            )
+        pages.append({"url": url, "title": title, "slug": slug})
+    print(f"✓ Built መጽሐፍ: list + {len(pages)} book pages")
+    return pages
+
+
+def build_mezmur_index(works: list[dict]):
+    """Mezmur index grouped by category so imported hymns stay readable."""
+    if not works:
+        return
+    template = read_template("mezmur-index.html")
+    output_dir = OUTPUT / "mezmur"
+    output_dir.mkdir(exist_ok=True)
+
+    groups: dict[str, list[dict]] = {}
+    group_order: list[str] = []
+    for work in works:
+        cat = work.get("category") or ""
+        if _mezmur_is_date_category(cat):
+            cat = ""
+        cat = cat or "መዝሙር"
+        if cat not in groups:
+            groups[cat] = []
+            group_order.append(cat)
+        groups[cat].append(work)
+
+    preferred = "የሰሙነ ሕማማት"
+    if preferred in group_order:
+        group_order.remove(preferred)
+        group_order.insert(0, preferred)
+
+    list_html = ""
+    for cat in group_order:
+        list_html += f'<section class="mezmur-group"><h2>{html_lib.escape(cat)}</h2>\n'
+        list_html += '<ul class="works-list">\n'
+        for work in groups[cat]:
+            list_html += (
+                f'  <li><a href="{work["url"]}">'
+                f'<span class="work-title">{html_lib.escape(work["title"])}</span>'
+                "</a></li>\n"
+            )
+        list_html += "</ul></section>\n"
+    list_html += f'<p class="works-count">{len(works)} መዝሙራት</p>'
+
+    section_url = canonical_url("/mezmur")
+    breadcrumb = breadcrumb_json_list([
+        ("Home", CANONICAL_SITE_URL),
+        ("መዝሙር", section_url),
+    ])
+    breadcrumb_script = '<script type="application/ld+json">\n' + breadcrumb + "\n</script>"
+    html = render_template(
+        template,
+        lang="am",
+        title="መዝሙር – Ethiopian Orthodox Tewahedo Mezmur",
+        title_tag=title_for_tag("መዝሙር – Ethiopian Orthodox Tewahedo Mezmur"),
+        title_ethiopic="መዝሙር",
+        subtitle="Lyrics of Ethiopian Orthodox Tewahedo Church hymns (መዝሙራት)",
+        description="መዝሙር (Mezmur) – lyrics of Ethiopian Orthodox Tewahedo Church hymns and spiritual songs in Amharic.",
+        keywords="መዝሙር, Mezmur, Ethiopian Orthodox, Tewahedo, hymns, mezmurat, spiritual songs, Amharic",
+        og_title="መዝሙር – Ethiopian Orthodox Mezmur | Esubalew Chekol",
+        og_description="Ethiopian Orthodox Tewahedo Church hymn lyrics in Amharic.",
+        og_image=f"{SITE_URL}/assets/og-mezmur.png",
+        og_image_alt="መዝሙር - Esubalew Chekol",
+        canonical_url=section_url,
+        content=list_html,
+        breadcrumb_script=breadcrumb_script,
+        credit_html="",
+        also_nav=_also_read_nav("/geez/", "ግእዝ", after="እዚህም ይገኛል"),
+    )
+    (output_dir / "index.html").write_text(html, encoding="utf-8")
+    print("✓ Built mezmur/index.html")
+
+
 def build_geez():
     """Build all Ge'ez qine pages (hidden SEO pages)."""
     geez_dir = CONTENT / "geez"
@@ -2543,6 +3800,7 @@ def build_geez():
             meaning_section=meaning_section,
             reference_section=reference_section,
             memorial_section=memorial_section,
+            also_nav=_also_nav_for("geez", slug),
             breadcrumb_json=breadcrumb,
         )
         
@@ -2906,6 +4164,7 @@ def build_works_index(works: list[dict], section: str, config: dict):
         canonical_url=section_url,
         content=list_html,
         breadcrumb_script=breadcrumb_script,
+        also_nav=config.get("also_nav", ""),
     )
     
     (output_dir / "index.html").write_text(html, encoding="utf-8")
@@ -3066,7 +4325,7 @@ def _write_urlset(filename: str, entries: list[tuple[str, str, str, str]]):
     (OUTPUT / filename).write_text(xml, encoding="utf-8")
 
 
-def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], geez_pages: list[dict], misbak_pages: list[dict], cs_articles: list[dict], himamat_built: bool = False, kidase_pages: list[dict] = None, tselote_negih_pages: list[dict] = None, metshaf_qidus_pages: list[dict] = None, mezmur_pages: list[dict] = None):
+def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], geez_pages: list[dict], misbak_pages: list[dict], cs_articles: list[dict], himamat_built: bool = False, kidase_pages: list[dict] = None, tselote_negih_pages: list[dict] = None, metshaf_qidus_pages: list[dict] = None, mezmur_pages: list[dict] = None, metsehaf_pages: list[dict] = None):
     """Generate a sitemap index with per-section sitemaps for better crawl efficiency."""
     today = datetime.now().strftime("%Y-%m-%d")
     home_mod = _file_lastmod(CONTENT / "index.md")
@@ -3133,10 +4392,12 @@ def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], gee
         for s in tselote_negih_pages:
             slug = s.get("slug", "")
             lit_entries.append((canonical_url(s["url"]), "0.7", _content_lastmod("tselote-negih", slug, (".txt",)), "yearly"))
-    if mezmur_pages:
-        lit_entries.append((canonical_url("/mezmur"), "0.7", today, "monthly"))
-        for m in mezmur_pages:
-            lit_entries.append((canonical_url(m["url"]), "0.6", today, "yearly"))
+    if metsehaf_pages:
+        ms_mod = _file_lastmod(CONTENT / "metsehaf" / "list.json")
+        lit_entries.append((canonical_url("/metsehaf"), "0.7", ms_mod, "monthly"))
+        for book in metsehaf_pages:
+            slug = book.get("slug", "")
+            lit_entries.append((canonical_url(book["url"]), "0.6", _content_lastmod("metsehaf", slug, (".txt",)), "yearly"))
     if lit_entries:
         _write_urlset("sitemap-literature.xml", lit_entries)
         sub_sitemaps.append(("sitemap-literature.xml", today))
@@ -3170,6 +4431,14 @@ def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], gee
         _write_urlset("sitemap-metshaf-qidus.xml", mq_entries)
         sub_sitemaps.append(("sitemap-metshaf-qidus.xml", today))
 
+    if mezmur_pages:
+        mz_entries = [(canonical_url("/mezmur"), "0.7", today, "monthly")]
+        for m in mezmur_pages:
+            mz_entries.append((canonical_url(m["url"]), "0.6", today, "yearly"))
+        _write_urlset("sitemap-mezmur.xml", mz_entries)
+        sub_sitemaps.append(("sitemap-mezmur.xml", today))
+
+
     # --- Sitemap Index ---
     index_xml = '<?xml version="1.0" encoding="UTF-8"?>\n'
     index_xml += '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -3185,8 +4454,9 @@ def generate_og_images():
     """Try to generate OG images for blog posts without them."""
     try:
         import sys
-        sys.path.insert(0, str(ROOT / "scripts"))
-        from generate_og_images import main as og_main
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        from scripts.generate_og_images import main as og_main
         print("Generating OG images...")
         og_main()
     except ImportError as e:
@@ -3226,6 +4496,7 @@ def main():
     himamat_built = build_himamat()
     kidase_pages = build_kidase()
     tselote_negih_pages = build_tselote_negih()
+    metsehaf_pages = build_metsehaf()
     cs_articles = build_cs()
     metshaf_qidus_pages = build_metshaf_qidus()
     build_works_index(wegs, "wegoch", {
@@ -3264,19 +4535,10 @@ def main():
         "og_title": "ግእዝ – Ge'ez Qine & Sacred Texts | Esubalew Chekol",
         "og_description": "Ge'ez qine, hymns, and sacred verses with Amharic translations.",
         "count_label": "ቅኔዎች",
+        "also_nav": _also_read_nav("/mezmur/", "መዝሙር", after="እዚህም ይገኛል"),
     })
     
-    build_works_index(mezmur_pages, "mezmur", {
-        "lang": "am",
-        "title": "መዝሙር – Ethiopian Orthodox Tewahedo Mezmur",
-        "title_ethiopic": "መዝሙር",
-        "subtitle": "Lyrics of Ethiopian Orthodox Tewahedo Church hymns (መዝሙራት)",
-        "description": "መዝሙር (Mezmur) – lyrics of Ethiopian Orthodox Tewahedo Church hymns and spiritual songs in Amharic. A curated collection of beloved mezmurat.",
-        "keywords": "መዝሙር, Mezmur, Ethiopian Orthodox, Tewahedo, hymns, mezmurat, spiritual songs, Amharic, church music, ኢትዮጵያ ኦርቶዶክስ",
-        "og_title": "መዝሙር – Ethiopian Orthodox Mezmur | Esubalew Chekol",
-        "og_description": "Ethiopian Orthodox Tewahedo Church hymn lyrics in Amharic.",
-        "count_label": "መዝሙራት",
-    })
+    build_mezmur_index(mezmur_pages)
 
     build_works_index(misbak_pages, "misbak", {
         "lang": "am",
@@ -3306,7 +4568,7 @@ def main():
     build_404()
     print()
     copy_static()
-    generate_sitemap(posts, wegs, poems, geez_pages, misbak_pages, cs_articles, himamat_built, kidase_pages, tselote_negih_pages, metshaf_qidus_pages, mezmur_pages)
+    generate_sitemap(posts, wegs, poems, geez_pages, misbak_pages, cs_articles, himamat_built, kidase_pages, tselote_negih_pages, metshaf_qidus_pages, mezmur_pages, metsehaf_pages)
     
     print("\nSite built successfully!")
     print(f"   Output: {OUTPUT}\n")

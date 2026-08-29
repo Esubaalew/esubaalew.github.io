@@ -6,6 +6,7 @@ keywords: እምገቦከ ውኅዘ, ነቅዓ ማይ, ፈያታይ, መስቀ�
 og:title: እምገቦከ ውኅዘ ነቅዓ ማይ - ግእዝ ቅኔ
 og:description: መስቀልከ እግዚኦ ምስካይ ለነዳይ - Your Cross, O Lord, is a refuge for the poor
 og:image: /assets/og-geez-emgeboke-wuhze.png
+also_mezmur: awde-68
 ---
 
 geez:

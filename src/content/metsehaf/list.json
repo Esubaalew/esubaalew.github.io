@@ -1,0 +1,519 @@
+[
+  {
+    "title": "መዝሙረ ዳዊት ግዕዝ",
+    "latin": "Psalms Geez",
+    "slug": "mezmure-dawit-geez",
+    "bid": "psg",
+    "kind": "text",
+    "category": "መዝገበ ጸሎት",
+    "category_slug": "mezgebe-tselot",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=psg",
+    "index_title": "መዝሙረ ዳዊት"
+  },
+  {
+    "title": "መዝሙረ ዳዊት",
+    "latin": "Psalms",
+    "slug": "mezmure-dawit",
+    "bid": "psa",
+    "kind": "text",
+    "category": "መዝገበ ጸሎት",
+    "category_slug": "mezgebe-tselot",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=psa",
+    "listed": false
+  },
+  {
+    "title": "ውዳሴ ማርያም ግዕዝ",
+    "latin": "Wudase Marima Geez",
+    "slug": "wudase-mariam-geez",
+    "bid": "wmg",
+    "kind": "text",
+    "category": "መዝገበ ጸሎት",
+    "category_slug": "mezgebe-tselot",
+    "source_url": "https://awdemehret.org/apps/book/reading.php?bid=wmg&view=d"
+  },
+  {
+    "title": "ውዳሴ ማርያም አማርኛ",
+    "latin": "Wudase Marima Amharic",
+    "slug": "wudase-mariam-amarinna",
+    "bid": "wma",
+    "kind": "text",
+    "category": "መዝገበ ጸሎት",
+    "category_slug": "mezgebe-tselot",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=wma"
+  },
+  {
+    "title": "ውዳሴ አምላክ አማርኛ",
+    "latin": "Wudase Amlak Amharic",
+    "slug": "wudase-amlak-amarinna",
+    "bid": "waa",
+    "kind": "text",
+    "category": "መዝገበ ጸሎት",
+    "category_slug": "mezgebe-tselot",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=waa"
+  },
+  {
+    "title": "አንቀጸ ብርሃን  ግዕዝ",
+    "latin": "Anketse Berhan Geez",
+    "slug": "anketse-berhan-geez",
+    "bid": "abg",
+    "kind": "text",
+    "category": "መዝገበ ጸሎት",
+    "category_slug": "mezgebe-tselot",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=abg"
+  },
+  {
+    "title": "መልእክተ ዮሐንስ",
+    "latin": "Melhikte Yohanes",
+    "slug": "melikte-yohannes",
+    "bid": "myg",
+    "kind": "text",
+    "category": "መዝገበ ጸሎት",
+    "category_slug": "mezgebe-tselot",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=myg"
+  },
+  {
+    "title": "የሰኔ ጎልጎታ",
+    "latin": "Yesene Gologota",
+    "slug": "yesene-gologota",
+    "bid": "sgo",
+    "kind": "text",
+    "category": "መዝገበ ጸሎት",
+    "category_slug": "mezgebe-tselot",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=sgo"
+  },
+  {
+    "title": "ሥርዓተ ጸሎት ወስግደት ዘሰሙነ ሕማማት",
+    "latin": "Yesemone Himamat Tselot",
+    "slug": "sirate-tselot-wesigdet-zesemone-himamat",
+    "bid": "sht",
+    "kind": "text",
+    "category": "መዝገበ ጸሎት",
+    "category_slug": "mezgebe-tselot",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=sht"
+  },
+  {
+    "title": "ማኅሌት",
+    "latin": "Mahlet",
+    "slug": "mahlet",
+    "bid": "mgb",
+    "kind": "text",
+    "category": "ማኅሌት",
+    "category_slug": "mahlet",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=mgb"
+  },
+  {
+    "title": "የአዲስ ዓመት ማኅሌት",
+    "latin": "Addis Amet Mahlet",
+    "slug": "yeaddis-amet-mahlet",
+    "bid": "aam",
+    "kind": "text",
+    "category": "ማኅሌት",
+    "category_slug": "mahlet",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=aam"
+  },
+  {
+    "title": "ማኅሌት ዘጽጌ",
+    "latin": "Mahlete Tsege",
+    "slug": "mahlete-tsege",
+    "bid": "mt2",
+    "kind": "text",
+    "category": "ማኅሌት",
+    "category_slug": "mahlet",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=mt2"
+  },
+  {
+    "title": "የቅድስት  አርሴማና  የ፳፯ቱ  ሰማዕታት  መታሰቢያ ሥርዓተ  ማኅሌት",
+    "latin": "Kidist Arsema and 27 Semahtat Metasebiya",
+    "slug": "kidist-arsema-27-semahtat-mahlet",
+    "bid": "ats",
+    "kind": "text",
+    "category": "ማኅሌት",
+    "category_slug": "mahlet",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=ats"
+  },
+  {
+    "title": "የሕዳር ሚካኤል  ማህሌት",
+    "latin": "Hidar Michael Mahlet",
+    "slug": "yehidar-michael-mahlet",
+    "bid": "hmm",
+    "kind": "text",
+    "category": "ማኅሌት",
+    "category_slug": "mahlet",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=hmm"
+  },
+  {
+    "title": "ዘታኅሣሥ ቅዱስ ገብርኤል",
+    "latin": "Tahisas St. Gebriel",
+    "slug": "zetahsas-kidus-gebriel",
+    "bid": "tqg",
+    "kind": "text",
+    "category": "ማኅሌት",
+    "category_slug": "mahlet",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=tqg"
+  },
+  {
+    "title": "ዘታኅሣሥ ልደቱ አቡነ ተክለ ሃይማኖት ማኅሌት",
+    "latin": "Abune Tekle Haimanot",
+    "slug": "zetahsas-abune-tekle-haimanot-mahlet",
+    "bid": "ath",
+    "kind": "text",
+    "category": "ማኅሌት",
+    "category_slug": "mahlet",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=ath"
+  },
+  {
+    "title": "የልደት  ማኅሌት",
+    "latin": "Lidet Mahlet",
+    "slug": "yelidet-mahlet",
+    "bid": "lma",
+    "kind": "text",
+    "category": "ማኅሌት",
+    "category_slug": "mahlet",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=lma"
+  },
+  {
+    "title": "የጥምቀት  ማኅሌት",
+    "latin": "Timket Mahlet",
+    "slug": "yetimket-mahlet",
+    "bid": "tbm",
+    "kind": "text",
+    "category": "ማኅሌት",
+    "category_slug": "mahlet",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=tbm"
+  },
+  {
+    "title": "የቃና ዘገሊላ  ማኅሌት",
+    "latin": "Kana Zegelila Mahlet",
+    "slug": "yekana-zegelila-mahlet",
+    "bid": "kzm",
+    "kind": "text",
+    "category": "ማኅሌት",
+    "category_slug": "mahlet",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=kzm"
+  },
+  {
+    "title": "የሆሳህና  ማኅሌት",
+    "latin": "Hosahna Mahlet",
+    "slug": "yehosahna-mahlet",
+    "bid": "hma",
+    "kind": "text",
+    "category": "ማኅሌት",
+    "category_slug": "mahlet",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=hma"
+  },
+  {
+    "title": "የሐምሌ 19 ቅዱስ ገብርኤል ማኅሌት",
+    "latin": "Hemle 19 Kidus Gebriel Mahelet",
+    "slug": "yehamle-19-kidus-gebriel-mahlet",
+    "bid": "h19",
+    "kind": "text",
+    "category": "ማኅሌት",
+    "category_slug": "mahlet",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=h19"
+  },
+  {
+    "title": "ነሐሴ ፩፮ ኪዳነ ምሕረት ማኅሌት",
+    "latin": "Nehese 16 Kidane Mehret Mahlet",
+    "slug": "nehase-16-kidane-mehret-mahlet",
+    "bid": "n16",
+    "kind": "text",
+    "category": "ማኅሌት",
+    "category_slug": "mahlet",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=n16"
+  },
+  {
+    "title": "ሥርዓተ ማኅሌት ዘጳጒሜን ሩፋኤል",
+    "latin": "Pagume Rufael Mahlet",
+    "slug": "sirate-mahlet-zepagume-rufael",
+    "bid": "prm",
+    "kind": "text",
+    "category": "ማኅሌት",
+    "category_slug": "mahlet",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=prm"
+  },
+  {
+    "title": "ጥር 7 ቅድስት ሥላሴ ማኅሌት",
+    "latin": "Tir 7 Kidist Silase",
+    "slug": "tir-7-kidist-silase-mahlet",
+    "bid": "st7",
+    "kind": "text",
+    "category": "ማኅሌት",
+    "category_slug": "mahlet",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=st7"
+  },
+  {
+    "title": "ጥር ፪፩ ማኅሌት",
+    "latin": "Tir 21 Mahlet",
+    "slug": "tir-21-mahlet",
+    "bid": "t21",
+    "kind": "text",
+    "category": "ማኅሌት",
+    "category_slug": "mahlet",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=t21"
+  },
+  {
+    "title": "የትንሳኤ ማኅሌት",
+    "latin": "Tinsae Mahlet",
+    "slug": "yetinsae-mahlet",
+    "bid": "tma",
+    "kind": "text",
+    "category": "ማኅሌት",
+    "category_slug": "mahlet",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=tma"
+  },
+  {
+    "title": "የሰኔ ሚካኤል  ማኅሌት",
+    "latin": "Sene Michael Mahlet",
+    "slug": "yesene-michael-mahlet",
+    "bid": "smm",
+    "kind": "text",
+    "category": "ማኅሌት",
+    "category_slug": "mahlet",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=smm"
+  },
+  {
+    "title": "የሐምሌ ገብረኤል  ማኅሌት",
+    "latin": "Hemle Gebriel Mahlet",
+    "slug": "yehamle-gebriel-mahlet",
+    "bid": "hgm",
+    "kind": "text",
+    "category": "ማኅሌት",
+    "category_slug": "mahlet",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=hgm"
+  },
+  {
+    "title": "የደብረ ታቦር  ማኅሌት",
+    "latin": "Debre Tabor Mahlet",
+    "slug": "yedebre-tabor-mahlet",
+    "bid": "dtm",
+    "kind": "text",
+    "category": "ማኅሌት",
+    "category_slug": "mahlet",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=dtm"
+  },
+  {
+    "title": "መልክዐ ማርያም ግዕዝ",
+    "latin": "Melka Mariam Geez",
+    "slug": "melkea-mariam-geez",
+    "bid": "mmg",
+    "kind": "text",
+    "category": "መልክአ መልክእ",
+    "category_slug": "melka",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=mmg"
+  },
+  {
+    "title": "መልክዐ ኢየሱስ ግዕዝ",
+    "latin": "Melka Eyesus Geez",
+    "slug": "melkea-iyesus-geez",
+    "bid": "meg",
+    "kind": "text",
+    "category": "መልክአ መልክእ",
+    "category_slug": "melka",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=meg"
+  },
+  {
+    "title": "መልክዐ ፍልሰታ ግዕዝ",
+    "latin": "Melka Filseta Geez",
+    "slug": "melkea-filseta-geez",
+    "bid": "mfg",
+    "kind": "text",
+    "category": "መልክአ መልክእ",
+    "category_slug": "melka",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=mfg"
+  },
+  {
+    "title": "መልክአ ገብረ መንፈስ ቅዱስ ግዕዝ",
+    "latin": "Melka Gebre Menfes Kidus",
+    "slug": "melkea-gebre-menfes-kidus-geez",
+    "bid": "mgm",
+    "kind": "text",
+    "category": "መልክአ መልክእ",
+    "category_slug": "melka",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=mgm"
+  },
+  {
+    "title": "መልክአ ሕማማቲሁ ለክርስቶስ",
+    "latin": "Melka Himamat Lekirstos",
+    "slug": "melkea-himamatihu-lekirstos",
+    "bid": "mhl",
+    "kind": "text",
+    "category": "መልክአ መልክእ",
+    "category_slug": "melka",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=mhl"
+  },
+  {
+    "title": "መልክአ ኪዳነ ምሕረት ግዕዝ",
+    "latin": "Melka Kidane Mehret Geez",
+    "slug": "melkea-kidane-mehret-geez",
+    "bid": "mkm",
+    "kind": "text",
+    "category": "መልክአ መልክእ",
+    "category_slug": "melka",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=mkm"
+  },
+  {
+    "title": "መልክአ መድኃኔ ዓለም",
+    "latin": "Melka Medhanialem",
+    "slug": "melkea-medhanealem",
+    "bid": "mma",
+    "kind": "text",
+    "category": "መልክአ መልክእ",
+    "category_slug": "melka",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=mma"
+  },
+  {
+    "title": "መልክአ ተክለ ሃይማኖት ግዕዝ",
+    "latin": "Melka Tekle Haymanot",
+    "slug": "melkea-tekle-haimanot-geez",
+    "bid": "mth",
+    "kind": "text",
+    "category": "መልክአ መልክእ",
+    "category_slug": "melka",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=mth"
+  },
+  {
+    "title": "መልክዐ ውዳሴ",
+    "latin": "Melka Wudase",
+    "slug": "melkea-wudase",
+    "bid": "mwg",
+    "kind": "text",
+    "category": "መልክአ መልክእ",
+    "category_slug": "melka",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=mwg"
+  },
+  {
+    "title": "መልክአ ሥዕል",
+    "latin": "Melka Seel",
+    "slug": "melkea-siel",
+    "kind": "link",
+    "href": "/tselote-negih/melkea-siel/",
+    "category": "መልክአ መልክእ",
+    "category_slug": "melka",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=msg"
+  },
+  {
+    "title": "መልክዐ ዮሐንስ መጥምቅ ግዕዝ",
+    "latin": "Melka Yohanes Metmik Geez",
+    "slug": "melkea-yohannes-metmik-geez",
+    "bid": "mym",
+    "kind": "text",
+    "category": "መልክአ መልክእ",
+    "category_slug": "melka",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=mym"
+  },
+  {
+    "title": "ቅዳሴ",
+    "latin": "Kidase",
+    "slug": "kidase",
+    "kind": "link",
+    "href": "/kidase/",
+    "category": "ቅዳሴ ፣ ሰዓታት እና ኪዳን",
+    "category_slug": "kidase-saatat-kidan",
+    "source_url": "https://awdemehret.org/apps/book/index.php?btype=4"
+  },
+  {
+    "title": "የኪዳን ጸሎት",
+    "latin": "Yekidan Tselot",
+    "slug": "yekidan-tselot",
+    "bid": "kts",
+    "kind": "text",
+    "category": "ቅዳሴ ፣ ሰዓታት እና ኪዳን",
+    "category_slug": "kidase-saatat-kidan",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=kts"
+  },
+  {
+    "title": "መሐረነ አብ",
+    "latin": "Meharene Ab",
+    "slug": "meherene-ab",
+    "bid": "mab",
+    "kind": "text",
+    "category": "ቅዳሴ ፣ ሰዓታት እና ኪዳን",
+    "category_slug": "kidase-saatat-kidan",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=mab"
+  },
+  {
+    "title": "መሐረነ አብ አማርኛ",
+    "latin": "Meharene Ab Amharic",
+    "slug": "meherene-ab-amarinna",
+    "bid": "maa",
+    "kind": "text",
+    "category": "ቅዳሴ ፣ ሰዓታት እና ኪዳን",
+    "category_slug": "kidase-saatat-kidan",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=maa",
+    "listed": false
+  },
+  {
+    "title": "ምስባክ",
+    "latin": "Misbak",
+    "slug": "misbak",
+    "kind": "link",
+    "href": "/misbak/",
+    "category": "ቅዳሴ ፣ ሰዓታት እና ኪዳን",
+    "category_slug": "kidase-saatat-kidan",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=mbk"
+  },
+  {
+    "title": "ሰዓታት",
+    "latin": "Seatat",
+    "slug": "saatat",
+    "bid": "stt",
+    "kind": "text",
+    "category": "ቅዳሴ ፣ ሰዓታት እና ኪዳን",
+    "category_slug": "kidase-saatat-kidan",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=stt"
+  },
+  {
+    "title": "ተፈሥሒ ማርያም ዘሰንበት ወበዓለ ሃምሳ",
+    "latin": "Tefeshi Mariam",
+    "slug": "tefesee-mariam-ze-senbet-webeale-hamsa",
+    "bid": "tms",
+    "kind": "text",
+    "category": "ቅዳሴ ፣ ሰዓታት እና ኪዳን",
+    "category_slug": "kidase-saatat-kidan",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=tms"
+  },
+  {
+    "title": "ስብሐተ ነግህ እና የኪዳን ጸሎት",
+    "latin": "Sebhate Negih and Kidan",
+    "slug": "sebhate-negih-we-yekidan-tselot",
+    "bid": "snk",
+    "kind": "text",
+    "category": "ቅዳሴ ፣ ሰዓታት እና ኪዳን",
+    "category_slug": "kidase-saatat-kidan",
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=snk",
+    "toc": [
+      {
+        "title": "ተፈሥሒ ማርያም",
+        "href": "/metsehaf/tefesee-mariam-ze-senbet-webeale-hamsa/#ዘዘወትር"
+      },
+      {
+        "title": "ተፈሥሒ ማርያም ዘትንሣኤ እና የሰንበተ ክርስቲያን እሁድ",
+        "href": "/metsehaf/tefesee-mariam-ze-senbet-webeale-hamsa/#ዘትንሣኤ"
+      },
+      {
+        "title": "ወካዕበ ናስተበቍዓ",
+        "href": "/metsehaf/saatat/#ወካዕበ-ናስተበቍዓ"
+      },
+      {
+        "title": "መልክአ ሥዕል",
+        "href": "/tselote-negih/melkea-siel/"
+      },
+      {
+        "title": "ተአምረ ማርያም መቅድም",
+        "href": "/metsehaf/saatat/#ተአምረ"
+      },
+      {
+        "title": "መልክአ ውዳሴ",
+        "href": "/metsehaf/melkea-wudase/"
+      },
+      {
+        "title": "እሴብሕ ፀጋኪ ዘዘወትር",
+        "href": "/metsehaf/saatat/#እሴብሕ-ፀጋኪ-ዘዘወትር"
+      },
+      {
+        "title": "ኪዳን ዘነግህ",
+        "href": "/metsehaf/yekidan-tselot/"
+      }
+    ]
+  }
+]

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="am">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{title_tag}}</title>
+    <meta name="description" content="{{description}}" />
+    <meta name="author" content="Esubalew Chekol" />
+    <meta name="keywords" content="{{keywords}}" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta property="og:title" content="{{og_title}}" />
+    <meta property="og:description" content="{{og_description}}" />
+    <meta property="og:image" content="{{og_image}}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="{{canonical_url}}" />
+    <meta property="og:site_name" content="Esubalew Chekol" />
+    <meta property="og:locale" content="am_ET" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{{og_title}}" />
+    <meta name="twitter:description" content="{{og_description}}" />
+    <meta name="twitter:image" content="{{og_image}}" />
+    <script type="application/ld+json">{{breadcrumb_json}}</script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "መጽሐፍ — Liturgical Books",
+        "description": "{{description}}",
+        "url": "{{canonical_url}}",
+        "author": {"@type": "Person", "name": "Esubalew Chekol", "url": "{{canonical_site_url}}"},
+        "inLanguage": ["gez", "am"],
+        "about": {"@type": "Thing", "name": "Ethiopian Orthodox Liturgical Books", "sameAs": "https://en.wikipedia.org/wiki/Ethiopian_Orthodox_Tewahedo_Church"},
+        "isPartOf": {"@type": "WebSite", "name": "Esubalew Chekol", "url": "{{canonical_site_url}}"}
+      }
+    </script>
+    <link rel="icon" type="image/png" href="{{favicon_url}}" sizes="32x32" />
+    <link rel="apple-touch-icon" href="{{apple_touch_icon_url}}" sizes="180x180" />
+    <link rel="stylesheet" href="/css/fonts.css" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="canonical" href="{{canonical_url}}" />
+    <style>
+      .metsehaf-index { padding: 2rem 0; max-width: 700px; margin: 0 auto; }
+      .metsehaf-index h1 { font-family: var(--font-tesfa), var(--font-ethiopic); font-size: 2.2rem; color: var(--color-text); margin-bottom: 0.5rem; }
+      .metsehaf-index .subtitle { color: var(--color-text-secondary); margin-bottom: 2rem; font-size: 1rem; }
+      .metsehaf-list { list-style: none; padding: 0; margin: 0; }
+      .metsehaf-list li { margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--color-border); }
+      .metsehaf-list li:last-child { border-bottom: none; }
+      .metsehaf-list a { text-decoration: none; font-family: var(--font-ethiopic), var(--font-body); font-size: 1.25rem; color: var(--color-text); }
+      .metsehaf-list a:hover { color: var(--color-text-secondary); }
+      .metsehaf-count { color: var(--color-text-tertiary); font-size: 0.9rem; margin-top: 2rem; }
+      .metsehaf-credit { margin-top: 1.5rem; font-size: 0.85rem; color: var(--color-text-tertiary); }
+      .metsehaf-credit a { color: var(--color-text-tertiary); text-decoration: underline; }
+      .metsehaf-back { display: inline-block; margin-top: 1.5rem; font-size: 0.9rem; color: var(--color-text-tertiary); text-decoration: none; padding: 0.5rem 1rem; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 20px; }
+      .metsehaf-back:hover { color: var(--color-text-secondary); }
+      .metsehaf-group { margin: 2.25rem 0 1.25rem; }
+      .metsehaf-group h2 { font-family: var(--font-tesfa), var(--font-ethiopic); font-size: 1.35rem; color: var(--color-text); margin: 0 0 0.85rem; }
+      .metsehaf-latin { display: block; font-family: var(--font-body); font-size: 0.85rem; color: var(--color-text-tertiary); margin-top: 0.2rem; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="header-left"><a href="/" class="site-name">Esubalew Chekol</a></div>
+        <nav>
+          <a href="/contributions/">Contributions</a>
+          <a href="/projects/">Projects</a>
+          <a href="/blog/">Blog</a>
+          <a href="/resume/">Resume</a>
+          <a href="/links/">Links</a>
+        </nav>
+      </header>
+      <main class="metsehaf-index">
+        <h1>{{title_ethiopic}}</h1>
+        <p class="subtitle">{{subtitle}}</p>
+        {{content}}
+        <p class="metsehaf-credit">Source: <a href="https://awdemehret.org/apps/book/" target="_blank" rel="noopener">awdemehret.org</a></p>
+        <a href="/" class="metsehaf-back">← Home</a>
+      </main>
+      <footer>
+        <div class="footer-left"><span>Esubalew Chekol</span><span class="separator">·</span><span>Addis Ababa, Ethiopia</span></div>
+        <div class="footer-right">
+          <a href="https://github.com/Esubaalew" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://x.com/esubaalew" target="_blank" rel="noopener">X</a>
+          <a href="https://t.me/esubbalew" target="_blank" rel="noopener">Telegram</a>
+          <a href="https://linkedin.com/in/esubaalew" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="mailto:hi@esubalew.et">Email</a>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>
