@@ -45,7 +45,9 @@ SLUG_TO_URL_MAP = {
     "regum-2":       ("Regum", "RegII", "simple"),
     "regum-3":       ("Regum", "RegIII", "regum3"),
     "regum-4":       ("Regum", "RegIV", "simple"),
-    "psalmus":       ("Psalm", "PsalmNrR", "psalm"),
+    # Ludolf verse numbers: superscription is a title, not verse 1.
+    # Rahlf pages are PsalmNrR N.html and count the title as verse 1.
+    "psalmus":       ("Psalm", "Psalm", "psalm"),
     "ecclesiastes":  ("Ecclesiastes", "Ecc", "simple"),
     "canticum":      ("Cant", "Cant", "simple"),
     "isaia":         ("Jesaia", "Jesp", "page_map"),

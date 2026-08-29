@@ -2633,10 +2633,30 @@ def build_cs():
     return articles
 
 
-def _mq_format_verse_line(line: str) -> str:
-    """Turn [n] verse markers from fetched text into superscript spans."""
-    line_esc = html_lib.escape(line)
-    return re.sub(r'\[(\d+)\]', r'<span class="mq-verse-num">\1</span>', line_esc)
+_MQ_VERSE_SPLIT = re.compile(r"\[(\d+)\]")
+
+
+def _mq_format_verse_text(text: str) -> str:
+    """Escape verse text and keep source line breaks as <br>."""
+    lines = [html_lib.escape(part.strip()) for part in text.split("\n") if part.strip()]
+    return "<br/>\n".join(lines)
+
+
+def _mq_format_chapter_html(raw: str) -> str:
+    """Turn [n] verse markers into readable verse blocks. Number values stay unchanged."""
+    parts = _MQ_VERSE_SPLIT.split(raw.strip())
+    html_parts = []
+    preamble = parts[0].strip()
+    if preamble:
+        html_parts.append(f'<p class="mq-heading">{_mq_format_verse_text(preamble)}</p>')
+    for i in range(1, len(parts), 2):
+        num = parts[i]
+        text = parts[i + 1] if i + 1 < len(parts) else ""
+        body = _mq_format_verse_text(text)
+        html_parts.append(
+            f'<p class="mq-verse"><span class="mq-verse-num">{num}</span>{body}</p>'
+        )
+    return "\n".join(html_parts)
 
 
 def build_metshaf_qidus():
@@ -2772,13 +2792,7 @@ def build_metshaf_qidus():
                 continue
             if has_text:
                 raw = ch_file.read_text(encoding="utf-8").strip()
-                body_html = ""
-                for line in raw.split("\n"):
-                    line = line.strip()
-                    if not line:
-                        body_html += "<br/>\n"
-                        continue
-                    body_html += _mq_format_verse_line(line) + "\n"
+                body_html = _mq_format_chapter_html(raw)
             else:
                 img_rel = f"/metshaf-qidus/{slug}/misloch/{ch}.png"
                 ch_out_img_dir = book_dir / "misloch"
@@ -2827,6 +2841,7 @@ def build_metshaf_qidus():
                 prev_chapter_link=prev_ch,
                 next_chapter_link=next_ch,
                 pagination_links=pagination_links,
+                verse_numbering_note=" · verse numbers follow Ludolf" if slug == "psalmus" else "",
             )
             ch_dir = book_dir / str(ch)
             ch_dir.mkdir(exist_ok=True)

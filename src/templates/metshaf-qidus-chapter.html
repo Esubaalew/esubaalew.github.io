@@ -51,9 +51,45 @@
       .mq-chapter-header { text-align: center; margin-bottom: 2rem; }
       .mq-chapter-title { font-family: var(--font-tesfa), var(--font-ethiopic); font-size: clamp(1.5rem, 4vw, 2.2rem); color: var(--color-text); margin-bottom: 0.25rem; }
       .mq-chapter-sub { font-size: 0.95rem; color: var(--color-text-tertiary); }
+      .mq-chapter-num {
+        font-family: var(--font-body);
+        font-variant-numeric: tabular-nums;
+        font-weight: 650;
+        letter-spacing: 0.08em;
+        margin-left: 0.2em;
+      }
       .mq-text { background: var(--color-bg-elevated); border: 1px solid var(--color-border); border-radius: 12px; padding: 2rem 2rem; }
-      .mq-verse { font-family: var(--font-addis), var(--font-ethiopic), serif; font-size: clamp(1rem, 2.5vw, 1.15rem); line-height: 2; color: var(--color-text); }
-      .mq-verse-num { font-size: 0.7em; color: var(--color-text-tertiary); vertical-align: super; margin-right: 0.15em; font-family: var(--font-body); }
+      .mq-heading {
+        font-family: var(--font-addis), var(--font-ethiopic), serif;
+        font-size: clamp(1.05rem, 2.5vw, 1.2rem);
+        line-height: 1.8;
+        color: var(--color-text-secondary);
+        text-align: center;
+        margin: 0 0 1rem;
+      }
+      .mq-verse {
+        font-family: var(--font-addis), var(--font-ethiopic), serif;
+        font-size: clamp(1.05rem, 2.6vw, 1.25rem);
+        line-height: 1.85;
+        color: var(--color-text);
+        margin: 0 0 0.9em;
+        padding-left: 2.5em;
+        text-indent: -2.5em;
+      }
+      .mq-verse:last-child { margin-bottom: 0; }
+      .mq-verse-num {
+        display: inline-block;
+        min-width: 1.9em;
+        font-family: var(--font-body);
+        font-size: 0.82em;
+        font-weight: 650;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.08em;
+        color: var(--color-text-secondary);
+        vertical-align: 0.12em;
+        margin-right: 0.45em;
+        text-indent: 0;
+      }
       .mq-chapter-nav { display: flex; justify-content: center; gap: 0.75rem; margin-top: 2rem; flex-wrap: wrap; }
       .mq-chapter-nav a { font-size: 0.9rem; color: var(--color-text-tertiary); text-decoration: none; padding: 0.5rem 1rem; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 20px; }
       .mq-chapter-nav a:hover { color: var(--color-text-secondary); }
@@ -62,7 +98,10 @@
       .mq-scan-note { font-size: 0.85rem; color: var(--color-text-tertiary); margin-top: 0.75rem; }
       .mq-credit { margin-top: 1.5rem; font-size: 0.85rem; color: var(--color-text-tertiary); text-align: center; }
       .mq-credit a { color: var(--color-text-tertiary); text-decoration: underline; }
-      @media (max-width: 640px) { .mq-text { padding: 1.25rem 1rem; } }
+      @media (max-width: 640px) {
+        .mq-text { padding: 1.25rem 1rem; }
+        .mq-verse { padding-left: 2.1em; text-indent: -2.1em; }
+      }
     </style>
   </head>
   <body>
@@ -80,14 +119,14 @@
       <main class="mq-chapter">
         <article>
           <div class="mq-chapter-header">
-            <h1 class="mq-chapter-title">{{geez_title}} {{chapter_num}}</h1>
-            <p class="mq-chapter-sub">{{latin_title}} {{chapter_num}} · {{english_title}}</p>
+            <h1 class="mq-chapter-title">{{geez_title}} <span class="mq-chapter-num">{{chapter_num}}</span></h1>
+            <p class="mq-chapter-sub">{{latin_title}} <span class="mq-chapter-num">{{chapter_num}}</span> · {{english_title}}</p>
           </div>
           <div class="mq-text">
-            <div class="mq-verse">{{body_html}}</div>
+            {{body_html}}
           </div>
         </article>
-        <p class="mq-credit">Source: <a href="https://www.tau.ac.il/~hacohen/Biblia.html" target="_blank" rel="noopener">Ran HaCohen, Tel Aviv University</a></p>
+        <p class="mq-credit">Source: <a href="https://www.tau.ac.il/~hacohen/Biblia.html" target="_blank" rel="noopener">Ran HaCohen, Tel Aviv University</a>{{verse_numbering_note}}</p>
         <div class="mq-chapter-nav">
           {{prev_chapter_link}}
           <a href="/metshaf-qidus/{{book_slug}}/">{{geez_title}}</a>
