@@ -40,3 +40,6 @@ tmp_kidase_pdfs/
 *.zip
 scripts/generate_resume.py
 
+# Firecrawl scrape cache
+.firecrawl/
+
