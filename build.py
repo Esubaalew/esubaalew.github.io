@@ -2973,21 +2973,36 @@ def parse_kidase_content(raw: str) -> str:
         label = role_labels.get(current_role, "") if current_role and current_role != "opening" else ""
         sections.append((current_role or "opening", label, current_lines))
     if not sections:
-        escaped = html_lib.escape(text)
-        return '<section class="kidase-section"><div class="kidase-section-text">' + escaped + "</div></section>"
+        return _kidase_section_html("opening", "", text)
     out = []
     for role, role_label, section_lines in sections:
         block = "\n".join(section_lines).strip()
         if not block:
             continue
-        escaped = html_lib.escape(block)
-        role_label_html = f'<span class="kidase-section-label">{html_lib.escape(role_label)}</span>' if role_label else ""
-        out.append(
-            f'<section class="kidase-section kidase-role" data-role="{html_lib.escape(role)}">'
-            f'{role_label_html}'
-            f'<div class="kidase-section-text">{escaped}</div></section>'
-        )
+        out.append(_kidase_section_html(role, role_label, block))
     return "\n".join(out)
+
+
+_STANZA_BREAK_RE = re.compile(r"(?m)^(?:---+|፨)\s*$")
+
+
+def _kidase_section_html(role: str, role_label: str, block: str) -> str:
+    """One card. --- / ፨ become in-box stanza dividers, not separate cards."""
+    parts = [part.strip() for part in _STANZA_BREAK_RE.split(block) if part.strip()]
+    if not parts:
+        return ""
+    role_label_html = f'<span class="kidase-section-label">{html_lib.escape(role_label)}</span>' if role_label else ""
+    inner = []
+    for i, part in enumerate(parts):
+        if i:
+            inner.append(
+                '<div class="liturgy-stanza-break" aria-hidden="true"><span>፨</span></div>'
+            )
+        inner.append(f'<div class="kidase-section-text">{html_lib.escape(part)}</div>')
+    return (
+        f'<section class="kidase-section kidase-role" data-role="{html_lib.escape(role)}">'
+        f"{role_label_html}{''.join(inner)}</section>"
+    )
 
 
 def build_himamat():
@@ -3192,12 +3207,14 @@ def build_tselote_negih():
             raw_body = body_file.read_text(encoding="utf-8")
             raw_lines = raw_body.split("\n")
             skip_first_title = True
+            title_key = re.sub(r"\s+", "", str(title))
             cleaned_lines = []
             for ln in raw_lines:
                 s = ln.strip()
-                if skip_first_title and s and not re.match(r"^\d+$", s):
+                if skip_first_title and s and not re.match(r"^\d+$", s) and not re.match(r"^(?:---+|፨)$", s):
                     skip_first_title = False
-                    continue
+                    if re.sub(r"\s+", "", s) == title_key:
+                        continue
                 cleaned_lines.append(ln)
             raw_body = "\n".join(cleaned_lines)
             body_html = parse_kidase_content(raw_body)
