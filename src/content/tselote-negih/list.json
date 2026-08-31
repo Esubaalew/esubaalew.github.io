@@ -4,14 +4,20 @@
     "slug": "tefesee-mariam-ze-senbet-webeale-hamsa",
     "pdf_url": "https://mytewahdo.org/wp-content/uploads/2025/07/e189b0e18d88e188a5e18892-e1889be188ade18babe1889d-e18b98e188b0e18a95e189a0e189b5-e18b88e189a0e18b93e18888-e18883e1889de188b3-1.pdf",
     "also_href": "/metsehaf/saatat/tefesee-mariam-ze-tensae/",
-    "also_label": "ዘትንሣኤ እና የሰንበተ ክርስቲያን እሁድ"
+    "also_label": "ዘትንሣኤ እና የሰንበተ ክርስቲያን እሁድ",
+    "also_end_href": "/tselote-negih/mestebqua-le-ngeste-kwelne/",
+    "also_end_label": "ወካዕበ ናስተበቍዓ",
+    "include_end_slug": "mestebqua-le-ngeste-kwelne"
   },
   {
     "title": "ተፈሥሒ ማርያም ዘዘወትር",
     "slug": "tefesee-mariam-ze-zewetr",
     "pdf_url": "https://mytewahdo.org/wp-content/uploads/2025/07/e189b0e18d88e188a5e18892-e1889be188ade18babe1889d-e18b98e18b98e18b88e189b5e188ad-1.pdf",
     "also_href": "/metsehaf/saatat/ze-zewetr/",
-    "also_label": "ዘዘወትር"
+    "also_label": "ዘዘወትር",
+    "also_end_href": "/tselote-negih/mestebqua-le-ngeste-kwelne/",
+    "also_end_label": "ወካዕበ ናስተበቍዓ",
+    "include_end_slug": "mestebqua-le-ngeste-kwelne"
   },
   {
     "title": "መስተብቊዕ ለንግሥተ ኵልነ",

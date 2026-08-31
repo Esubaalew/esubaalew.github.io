@@ -3151,6 +3151,30 @@ def build_kidase():
     return pages
 
 
+def _tselote_negih_body_html(body_file: Path, title: str) -> str:
+    raw_body = body_file.read_text(encoding="utf-8").replace("\f", "\n")
+    title_key = re.sub(r"\s+", "", str(title))
+    cleaned_lines = []
+    for ln in raw_body.split("\n"):
+        s = ln.strip()
+        if s and re.sub(r"\s+", "", s) == title_key:
+            continue
+        cleaned_lines.append(ln)
+    body_html = parse_kidase_content("\n".join(cleaned_lines))
+    return (
+        body_html.replace("kidase-section", "tselote-negih-section")
+        .replace("kidase-section-text", "tselote-negih-section-text")
+        .replace("kidase-section-label", "tselote-negih-section-label")
+    )
+
+
+def _tselote_prepend_first_section(html: str, prefix: str) -> str:
+    match = re.search(r'<section class="tselote-negih-section[^"]*"[^>]*>', html)
+    if not match:
+        return prefix + html
+    return html[: match.end()] + prefix + html[match.end() :]
+
+
 def build_tselote_negih():
     """Build ጸሎተ ነግህ list page and one page per item (PDF link). Source: mytewahdo.org."""
     sn_dir = CONTENT / "tselote-negih"
@@ -3204,25 +3228,28 @@ def build_tselote_negih():
         )
         body_file = sn_dir / f"{slug}.txt"
         if body_file.exists():
-            raw_body = body_file.read_text(encoding="utf-8")
-            raw_lines = raw_body.split("\n")
-            skip_first_title = True
-            title_key = re.sub(r"\s+", "", str(title))
-            cleaned_lines = []
-            for ln in raw_lines:
-                s = ln.strip()
-                if skip_first_title and s and not re.match(r"^\d+$", s) and not re.match(r"^(?:---+|፨)$", s):
-                    skip_first_title = False
-                    if re.sub(r"\s+", "", s) == title_key:
-                        continue
-                cleaned_lines.append(ln)
-            raw_body = "\n".join(cleaned_lines)
-            body_html = parse_kidase_content(raw_body)
-            body_html = body_html.replace("kidase-section", "tselote-negih-section").replace("kidase-section-text", "tselote-negih-section-text").replace("kidase-section-label", "tselote-negih-section-label")
+            body_html = _tselote_negih_body_html(body_file, title)
             if not body_html.strip():
                 body_html = placeholder
         else:
             body_html = placeholder
+        include_slug = item.get("include_end_slug") or ""
+        if include_slug and include_slug != slug:
+            extra_item = next((row for row in items if row.get("slug") == include_slug), None)
+            extra_file = sn_dir / f"{include_slug}.txt"
+            if extra_item and extra_file.exists():
+                extra_html = _tselote_negih_body_html(extra_file, extra_item["title"])
+                look = _also_read_nav(
+                    item.get("also_end_href") or public_path(f"/tselote-negih/{include_slug}"),
+                    item.get("also_end_label") or extra_item["title"],
+                    after=item.get("also_end_after") or "እዚህ ይመልከቱ",
+                )
+                heading = (
+                    f'<h2 class="tselote-negih-section-title">'
+                    f"{html_lib.escape(extra_item['title'])}</h2>"
+                )
+                extra_html = _tselote_prepend_first_section(extra_html, heading + look)
+                body_html = f"{body_html}\n{extra_html}" if body_html.strip() else extra_html
         url = public_path(f"/tselote-negih/{slug}")
         canonical = canonical_url(url)
         breadcrumb = breadcrumb_json_list([
