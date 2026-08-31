@@ -12,6 +12,7 @@ from pathlib import Path
 BLOG_DIR = Path("docs/blog")
 WEGOCH_DIR = Path("src/content/wegoch")
 GETEM_DIR = Path("src/content/getem")
+MEDEBIL_DIR = Path("src/content/medebil")
 GEEZ_DIR = Path("src/content/geez")
 MISBAK_DIR = Path("src/content/misbak")
 MEZMUR_DIR = Path("src/content/mezmur")
@@ -641,6 +642,9 @@ def main():
     
     print("\n📜 Processing poems...")
     poem_gen, poem_skip = process_works(GETEM_DIR, "getem", force_regenerate=force)
+
+    print("\n📚 Processing መድብል...")
+    medebil_gen, medebil_skip = process_works(MEDEBIL_DIR, "medebil", force_regenerate=force)
     
     print("\n📿 Processing Ge'ez...")
     geez_gen, geez_skip = process_works(GEEZ_DIR, "geez", force_regenerate=force)
@@ -667,6 +671,7 @@ def main():
     ensure_section_og_image("misbak", "ምስባክ – Misbak", force=force)
     ensure_section_og_image("wegoch", "ወጎች – Wegs", force=force)
     ensure_section_og_image("getem", "ግጥሞች – Poems", force=force)
+    ensure_section_og_image("medebil", "መድብል", force=force)
     ensure_section_og_image("geez", "ግእዝ – Ge'ez", force=force)
     ensure_section_og_image("mezmur", "መዝሙር – Mezmur", force=force)
     ensure_section_og_image("cs", "CS – Computer Science", force=force)
@@ -677,8 +682,8 @@ def main():
     ensure_section_og_image("metshaf-qidus", "መጽሐፍ ቅዱስ – Ethiopic Bible", force=force)
     ensure_section_og_image("contributions", "Open Source Contributions", force=force)
     ensure_section_og_image("fidel", "ፊደል – Amharic Alphabet", force=force)
-    total_gen = blog_gen + weg_gen + poem_gen + geez_gen + misbak_gen + mezmur_gen + cs_gen + kidase_gen + tselote_negih_gen + metsehaf_gen + mq_gen + mqc_gen
-    total_skip = blog_skip + weg_skip + poem_skip + geez_skip + misbak_skip + mezmur_skip + cs_skip + kidase_skip + tselote_negih_skip + metsehaf_skip + mq_skip + mqc_skip
+    total_gen = blog_gen + weg_gen + poem_gen + medebil_gen + geez_gen + misbak_gen + mezmur_gen + cs_gen + kidase_gen + tselote_negih_gen + metsehaf_gen + mq_gen + mqc_gen
+    total_skip = blog_skip + weg_skip + poem_skip + medebil_skip + geez_skip + misbak_skip + mezmur_skip + cs_skip + kidase_skip + tselote_negih_skip + metsehaf_skip + mq_skip + mqc_skip
     
     print(f"\n📊 Summary: {total_gen} generated, {total_skip} skipped")
 
