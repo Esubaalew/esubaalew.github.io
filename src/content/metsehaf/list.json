@@ -460,7 +460,63 @@
     "kind": "text",
     "category": "ቅዳሴ ፣ ሰዓታት እና ኪዳን",
     "category_slug": "kidase-saatat-kidan",
-    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=stt"
+    "source_url": "https://awdemehret.org/apps/book/viewBook.php?bid=stt",
+    "split_sections": true,
+    "parts": [
+      {
+        "heading": "ዘዘወትር",
+        "slug": "ze-zewetr",
+        "also_href": "/tselote-negih/tefesee-mariam-ze-zewetr/",
+        "also_label": "ተፈሥሒ ማርያም ዘዘወትር"
+      },
+      {
+        "heading": "ዘትንሣኤ እና የሰንበተ ክርስቲያን እሁድ",
+        "slug": "tefesee-mariam-ze-tensae",
+        "old_slugs": ["ze-tensae"],
+        "also_href": "/tselote-negih/tefesee-mariam-ze-senbet-webeale-hamsa/",
+        "also_label": "ተፈሥሒ ማርያም ዘሰንበት ወበዓለ ሃምሳ"
+      },
+      {
+        "heading": "ወካዕበ ናስተበቍዓ",
+        "slug": "wekaebe-nastebqua",
+        "also_href": "/tselote-negih/mestebqua-le-ngeste-kwelne/",
+        "also_label": "መስተብቊዕ ለንግሥተ ኵልነ"
+      },
+      {
+        "heading": "በሰጊድ፡ ስብሐት",
+        "slug": "besegid-sebhate"
+      },
+      {
+        "heading": "ስብሐተ ፍቁር ዘእግዝእትነ ዘማርያም",
+        "slug": "sebhate-fequr",
+        "also_href": "/tselote-negih/sebhate-fequr-mariam-tsadeqan-melakte/",
+        "also_label": "ስብሐተ ፍቁር-ማርያም ፣ ጻድቃን ፣ መላእክት"
+      },
+      {
+        "heading": "ሃሌ  ሉያ",
+        "slug": "halle-luya"
+      },
+      {
+        "heading": "መሐረነ አብ",
+        "slug": "meherene-ab",
+        "also_href": "/tselote-negih/meherene-ab/",
+        "also_label": "መሐረነ አብ"
+      },
+      {
+        "heading": "መልክአ ሥዕል",
+        "slug": "melkea-siel",
+        "also_href": "/tselote-negih/melkea-siel/",
+        "also_label": "መልክአ ሥዕል"
+      },
+      {
+        "heading": "ተአምረ",
+        "slug": "teamre"
+      },
+      {
+        "heading": "እሴብሕ ፀጋኪ ዘዘወትር",
+        "slug": "esebeh-tsegaki-ze-zewetr"
+      }
+    ]
   },
   {
     "title": "ተፈሥሒ ማርያም ዘሰንበት ወበዓለ ሃምሳ",
@@ -492,7 +548,7 @@
       },
       {
         "title": "ወካዕበ ናስተበቍዓ",
-        "href": "/metsehaf/saatat/#ወካዕበ-ናስተበቍዓ"
+        "href": "/metsehaf/saatat/wekaebe-nastebqua/"
       },
       {
         "title": "መልክአ ሥዕል",
@@ -500,7 +556,7 @@
       },
       {
         "title": "ተአምረ ማርያም መቅድም",
-        "href": "/metsehaf/saatat/#ተአምረ"
+        "href": "/metsehaf/saatat/teamre/"
       },
       {
         "title": "መልክአ ውዳሴ",
@@ -508,7 +564,7 @@
       },
       {
         "title": "እሴብሕ ፀጋኪ ዘዘወትር",
-        "href": "/metsehaf/saatat/#እሴብሕ-ፀጋኪ-ዘዘወትር"
+        "href": "/metsehaf/saatat/esebeh-tsegaki-ze-zewetr/"
       },
       {
         "title": "ኪዳን ዘነግህ",

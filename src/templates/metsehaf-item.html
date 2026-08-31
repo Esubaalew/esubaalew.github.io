@@ -109,7 +109,7 @@
           {{also_nav_end}}
         </article>
         <p class="metsehaf-credit">Source: <a href="{{source_url}}" target="_blank" rel="noopener">awdemehret.org</a></p>
-        <a href="/metsehaf" class="metsehaf-back">&larr; {{back_label}}</a>
+        <a href="{{back_href}}" class="metsehaf-back">&larr; {{back_label}}</a>
       </main>
       <footer>
         <div class="footer-left"><span>Esubalew Chekol</span><span class="separator">·</span><span>Addis Ababa, Ethiopia</span></div>
@@ -123,6 +123,7 @@
       </footer>
     </div>
     <script>
+      {{extra_script}}
       (function () {
         var nav = document.querySelector(".metsehaf-days");
         if (!nav) return;

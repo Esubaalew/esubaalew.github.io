@@ -1913,7 +1913,7 @@ def _mezmur_redirect_html(title: str, dest: str) -> str:
         f"<title>{html_lib.escape(title)}</title>"
         f"<link rel=\"canonical\" href=\"{html_lib.escape(canonical_url(dest), quote=True)}\">"
         f"<meta http-equiv=\"refresh\" content=\"0;url={safe_dest}\">"
-        f"<script>location.replace({json.dumps(dest)})</script></head>"
+        f"<script>location.replace({json.dumps(dest)}+location.hash)</script></head>"
         f"<body><p><a href=\"{safe_dest}\">{html_lib.escape(title)}</a></p></body></html>\n"
     )
 
@@ -3242,6 +3242,13 @@ def build_tselote_negih():
             og_image_alt=f"{title} – ጸሎተ ነግህ | Esubalew Chekol",
             canonical_url=canonical,
             body_html=body_html,
+            also_nav=_also_read_nav(
+                item["also_href"],
+                item["also_label"],
+                after="እዚህም ይገኛል",
+            )
+            if item.get("also_href") and item.get("also_label")
+            else "",
             breadcrumb_json=breadcrumb,
         )
         (output_base / slug).mkdir(exist_ok=True)
@@ -3347,6 +3354,35 @@ def _metsehaf_toc_html(toc: list) -> str:
         + "".join(items)
         + "</ul></nav></section>"
     )
+
+
+def _metsehaf_split_raw(raw: str) -> list[tuple[str, str]]:
+    """Split a book file into (# heading, body) blocks. The opener has heading ''."""
+    sections: list[tuple[str, str]] = []
+    heading = ""
+    body_lines: list[str] = []
+
+    def flush() -> None:
+        nonlocal heading, body_lines
+        body = "\n".join(body_lines).strip()
+        if heading or body:
+            sections.append((heading, body))
+        heading = ""
+        body_lines = []
+
+    for line in raw.splitlines():
+        line = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", line)
+        if line.startswith("# "):
+            flush()
+            heading = line[2:].strip()
+            continue
+        body_lines.append(line)
+    flush()
+    return sections
+
+
+def _metsehaf_norm_heading(heading: str) -> str:
+    return re.sub(r"\s+", " ", (heading or "").strip())
 
 
 def _also_read_nav(
@@ -3659,6 +3695,62 @@ def build_metsehaf():
         (item.get("bid") or item.get("slug")): item["slug"]
         for item in items
     }
+
+    def write_book_page(
+        *,
+        page_title: str,
+        page_slug: str,
+        dest: Path,
+        url: str,
+        body_html: str,
+        lang_nav: str = "",
+        also_nav: str = "",
+        also_nav_end: str = "",
+        extra_script: str = "",
+        back_href: str = "/metsehaf/",
+        back_label: str = "መጽሐፍ",
+        og_slug: str = "",
+        crumbs: list[tuple[str, str]] | None = None,
+        lastmod_slug: str = "",
+    ) -> None:
+        if not body_html.strip():
+            body_html = (
+                '<section class="metsehaf-section">'
+                '<div class="metsehaf-section-text">Text is not available on this page.</div>'
+                "</section>"
+            )
+        canonical = canonical_url(url)
+        trail = crumbs or [
+            ("Home", CANONICAL_SITE_URL),
+            ("መጽሐፍ", canonical_url("/metsehaf")),
+            (page_title, canonical),
+        ]
+        og_name = og_slug or page_slug
+        html = render_template(
+            template_item,
+            title=page_title,
+            title_tag=f"{page_title} | መጽሐፍ | Esubalew Chekol",
+            description=f"{page_title} – Ethiopian Orthodox Tewahedo liturgical book.",
+            keywords="መጽሐፍ, Ge'ez, Ethiopian Orthodox, liturgical book",
+            og_title=f"{page_title} – መጽሐፍ | Esubalew Chekol",
+            og_description=f"{page_title} – Ethiopian Orthodox liturgical book.",
+            og_image=f"{SITE_URL}/assets/og-metsehaf-{og_name}.png",
+            og_image_alt=f"{page_title} – መጽሐፍ | Esubalew Chekol",
+            canonical_url=canonical,
+            body_html=body_html,
+            lang_nav=lang_nav,
+            also_nav=also_nav,
+            also_nav_end=also_nav_end,
+            extra_script=extra_script,
+            source_url=html_lib.escape(source_url, quote=True),
+            back_href=back_href,
+            back_label=back_label,
+            breadcrumb_json=breadcrumb_json_list(trail),
+        )
+        dest.mkdir(parents=True, exist_ok=True)
+        (dest / "index.html").write_text(html, encoding="utf-8")
+        pages.append({"url": url, "title": page_title, "slug": lastmod_slug or page_slug})
+
     for item in items:
         title = item["title"]
         slug = item["slug"]
@@ -3669,64 +3761,141 @@ def build_metsehaf():
         body_file = books_dir / f"{bid}.txt"
         if not body_file.exists():
             body_file = books_dir / f"{slug}.txt"
-        if body_file.exists():
-            body_html = parse_metsehaf_text(
-                body_file.read_text(encoding="utf-8"),
-                book_title=title,
-                nav="psalm" if bid in {"psa", "psg"} else "",
-            )
-            lang_nav = _metsehaf_lang_nav(item, slug_by_bid)
-        else:
-            body_html = ""
-            lang_nav = _metsehaf_lang_nav(item, slug_by_bid)
-        toc_html = _metsehaf_toc_html(item.get("toc") or [])
-        if toc_html:
-            body_html = f"{body_html}\n{toc_html}" if body_html.strip() else toc_html
+        raw = body_file.read_text(encoding="utf-8") if body_file.exists() else ""
+        lang_nav = _metsehaf_lang_nav(item, slug_by_bid)
         also = _METSEHAF_ALSO.get(slug) or _METSEHAF_ALSO.get(bid)
         also_nav = _also_read_nav(**also) if also else ""
         also_nav_end = _also_read_nav(**also, extra_class="metsehaf-also-end") if also else ""
-        if not body_html.strip():
-            body_html = (
-                '<section class="metsehaf-section">'
-                '<div class="metsehaf-section-text">Text is not available on this page.</div>'
-                "</section>"
+        extra_script = ""
+        part_lookup = {
+            _metsehaf_norm_heading(part.get("heading") or ""): part
+            for part in (item.get("parts") or [])
+            if part.get("heading")
+        }
+        split = bool(item.get("split_sections") or part_lookup)
+        if split and raw:
+            sections = _metsehaf_split_raw(raw)
+            preamble = ""
+            headed: list[tuple[str, str]] = []
+            for heading, body in sections:
+                if heading:
+                    headed.append((heading, body))
+                elif not preamble:
+                    preamble = body
+            used_slugs: set[str] = set()
+            children: list[dict] = []
+            hash_map: dict[str, str] = {}
+            for heading, body in headed:
+                part = part_lookup.get(_metsehaf_norm_heading(heading)) or {}
+                child_slug = part.get("slug") or _title_to_mezmur_slug(heading)
+                base_slug = child_slug
+                n = 2
+                while child_slug in used_slugs:
+                    child_slug = f"{base_slug}-{n}"
+                    n += 1
+                used_slugs.add(child_slug)
+                child_url = public_path(f"/metsehaf/{slug}/{child_slug}")
+                sid = _metsehaf_section_id(heading)
+                if sid:
+                    hash_map[sid] = child_url
+                children.append({
+                    "title": heading,
+                    "slug": child_slug,
+                    "url": child_url,
+                    "body": body,
+                    "also_href": part.get("also_href") or "",
+                    "also_label": part.get("also_label") or "",
+                    "old_slugs": [
+                        alias for alias in (part.get("old_slugs") or [])
+                        if alias and alias != child_slug
+                    ],
+                })
+            toc_rows = [{"title": child["title"], "href": child["url"]} for child in children]
+            body_html = parse_metsehaf_text(preamble, book_title=title)
+            toc_html = _metsehaf_toc_html(toc_rows)
+            if toc_html:
+                body_html = f"{toc_html}\n{body_html}" if body_html.strip() else toc_html
+            if hash_map:
+                extra_script = (
+                    "(function(){var map="
+                    + json.dumps(hash_map, ensure_ascii=False)
+                    + ";var raw=(location.hash||'').replace(/^#/,'');"
+                    "if(!raw)return;var key=decodeURIComponent(raw);"
+                    "if(map[key])location.replace(map[key]);})();"
+                )
+            parent_url = public_path(f"/metsehaf/{slug}")
+            write_book_page(
+                page_title=title,
+                page_slug=slug,
+                dest=output_base / slug,
+                url=parent_url,
+                body_html=body_html,
+                lang_nav=lang_nav,
+                also_nav=also_nav,
+                also_nav_end=also_nav_end,
+                extra_script=extra_script,
+                lastmod_slug=bid,
             )
-        url = public_path(f"/metsehaf/{slug}")
-        canonical = canonical_url(url)
-        breadcrumb = breadcrumb_json_list([
-            ("Home", CANONICAL_SITE_URL),
-            ("መጽሐፍ", canonical_url("/metsehaf")),
-            (title, canonical),
-        ])
-        html = render_template(
-            template_item,
-            title=title,
-            title_tag=f"{title} | መጽሐፍ | Esubalew Chekol",
-            description=f"{title} – Ethiopian Orthodox Tewahedo liturgical book.",
-            keywords="መጽሐፍ, Ge'ez, Ethiopian Orthodox, liturgical book",
-            og_title=f"{title} – መጽሐፍ | Esubalew Chekol",
-            og_description=f"{title} – Ethiopian Orthodox liturgical book.",
-            og_image=f"{SITE_URL}/assets/og-metsehaf-{slug}.png",
-            og_image_alt=f"{title} – መጽሐፍ | Esubalew Chekol",
-            canonical_url=canonical,
-            body_html=body_html,
-            lang_nav=lang_nav,
-            also_nav=also_nav,
-            also_nav_end=also_nav_end,
-            source_url=html_lib.escape(source_url, quote=True),
-            back_label="መጽሐፍ",
-            breadcrumb_json=breadcrumb,
-        )
-        (output_base / slug).mkdir(exist_ok=True)
-        (output_base / slug / "index.html").write_text(html, encoding="utf-8")
+            parent_crumb = [
+                ("Home", CANONICAL_SITE_URL),
+                ("መጽሐፍ", canonical_url("/metsehaf")),
+                (title, canonical_url(parent_url)),
+            ]
+            for child in children:
+                child_also = ""
+                if child["also_href"] and child["also_label"]:
+                    child_also = _also_read_nav(
+                        child["also_href"],
+                        child["also_label"],
+                        after="እዚህም ይገኛል",
+                    )
+                write_book_page(
+                    page_title=child["title"],
+                    page_slug=child["slug"],
+                    dest=output_base / slug / child["slug"],
+                    url=child["url"],
+                    body_html=parse_metsehaf_text(child["body"], book_title=child["title"]),
+                    also_nav=child_also,
+                    also_nav_end=child_also,
+                    back_href=parent_url,
+                    back_label=title,
+                    og_slug=f"{slug}-{child['slug']}",
+                    crumbs=parent_crumb + [(child["title"], canonical_url(child["url"]))],
+                    lastmod_slug=bid,
+                )
+                for alias in child.get("old_slugs") or []:
+                    alias_dir = output_base / slug / alias
+                    alias_dir.mkdir(parents=True, exist_ok=True)
+                    (alias_dir / "index.html").write_text(
+                        _mezmur_redirect_html(child["title"], child["url"]),
+                        encoding="utf-8",
+                    )
+        else:
+            body_html = parse_metsehaf_text(
+                raw,
+                book_title=title,
+                nav="psalm" if bid in {"psa", "psg"} else "",
+            ) if raw else ""
+            toc_html = _metsehaf_toc_html(item.get("toc") or [])
+            if toc_html:
+                body_html = f"{body_html}\n{toc_html}" if body_html.strip() else toc_html
+            write_book_page(
+                page_title=title,
+                page_slug=slug,
+                dest=output_base / slug,
+                url=public_path(f"/metsehaf/{slug}"),
+                body_html=body_html,
+                lang_nav=lang_nav,
+                also_nav=also_nav,
+                also_nav_end=also_nav_end,
+            )
         if bid and bid != slug:
             old_dir = output_base / bid
             old_dir.mkdir(exist_ok=True)
             (old_dir / "index.html").write_text(
-                _mezmur_redirect_html(title, url),
+                _mezmur_redirect_html(title, public_path(f"/metsehaf/{slug}")),
                 encoding="utf-8",
             )
-        pages.append({"url": url, "title": title, "slug": slug})
     print(f"✓ Built መጽሐፍ: list + {len(pages)} book pages")
     return pages
 

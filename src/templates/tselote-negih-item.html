@@ -45,6 +45,7 @@
     <style>
       .tselote-negih-content { padding: 2rem 1.5rem 4rem; max-width: 900px; margin: 0 auto; }
       .tselote-negih-title { font-family: var(--font-tesfa), var(--font-ethiopic); font-size: clamp(1.8rem, 5vw, 2.5rem); color: var(--color-text); margin-bottom: 2rem; text-align: center; }
+      .tselote-negih-content .translation-link { margin-top: 0; margin-bottom: 2rem; }
       .tselote-negih-body { display: flex; flex-direction: column; gap: 1.5rem; }
       .tselote-negih-section { border-radius: 12px; padding: 1.25rem 1.5rem; border: 1px solid var(--color-border); background: var(--color-bg-elevated); }
       .tselote-negih-section-label { display: block; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem; color: var(--color-text-tertiary); }
@@ -87,6 +88,7 @@
       <main class="tselote-negih-content">
         <article>
           <h1 class="tselote-negih-title">{{title}}</h1>
+          {{also_nav}}
           <div class="tselote-negih-body">{{body_html}}</div>
         </article>
         <p class="tselote-negih-credit">ምንጭ / Source: <a href="https://mytewahdo.org/" target="_blank" rel="noopener">mytewahdo.org</a></p>

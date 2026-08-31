@@ -470,16 +470,31 @@ def process_metsehaf(force_regenerate: bool = False):
         og_svg = ASSETS_DIR / f"{og_base}.svg"
         if not force_regenerate and (og_png.exists() or og_svg.exists()):
             skipped += 1
-            continue
-        if not title:
-            continue
-        if has_ethiopic(title) and _generate_og_pillow(title, og_png):
-            print(f"Generated {og_png.name} (Pillow)")
-        else:
-            svg_content = generate_svg(title)
-            og_svg.write_text(svg_content, encoding="utf-8")
-            convert_svg_to_png(og_svg, og_png)
-        generated += 1
+        elif title:
+            if has_ethiopic(title) and _generate_og_pillow(title, og_png):
+                print(f"Generated {og_png.name} (Pillow)")
+            else:
+                svg_content = generate_svg(title)
+                og_svg.write_text(svg_content, encoding="utf-8")
+                convert_svg_to_png(og_svg, og_png)
+            generated += 1
+        for part in item.get("parts") or []:
+            part_title = part.get("heading") or ""
+            part_slug = part.get("slug") or ""
+            if not part_title or not part_slug:
+                continue
+            part_base = f"og-metsehaf-{slug}-{part_slug}"
+            part_png = ASSETS_DIR / f"{part_base}.png"
+            part_svg = ASSETS_DIR / f"{part_base}.svg"
+            if not force_regenerate and (part_png.exists() or part_svg.exists()):
+                skipped += 1
+                continue
+            if has_ethiopic(part_title) and _generate_og_pillow(part_title, part_png):
+                print(f"Generated {part_png.name} (Pillow)")
+            else:
+                part_svg.write_text(generate_svg(part_title), encoding="utf-8")
+                convert_svg_to_png(part_svg, part_png)
+            generated += 1
     return generated, skipped
 
 
