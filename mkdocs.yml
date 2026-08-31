@@ -127,9 +127,9 @@ plugins:
 
 nav:
   - Home: index.md
-  - Work with me: work-with-me.md
   - Projects: projects.md
-  - Contributions: https://esubalew.dev/contributions/
+  - Work with me: work-with-me.md
+  - Resume: resume.md
   - Blog:
     - blog/index.md
     - blog/run-universal-multi-language-runner.md
@@ -139,5 +139,4 @@ nav:
     - blog/hosting-django-app-on-cpanel-tutorial.md
     - blog/hosting-telegram-bots-python-free.md
     - blog/skills-vs-grades-university-education.md
-  - Resume: resume.md
 
