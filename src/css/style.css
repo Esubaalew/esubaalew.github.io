@@ -895,6 +895,56 @@ footer a:hover {
     }
 }
 
+/* Source note on መድብል (others’ poems) */
+.poem-section-break {
+    margin: 3rem 0 3.25rem;
+}
+
+.poem-source {
+    margin-top: 3.5rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--color-border);
+    font-family: var(--font-tesfa), var(--font-ethiopic);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--color-text-tertiary);
+    text-align: left;
+    letter-spacing: 0.02em;
+}
+.poem-source cite { font-style: normal; display: flex; flex-direction: column; gap: 0.2rem; }
+.poem-source-author { font-family: var(--font-tesfa), var(--font-ethiopic); color: var(--color-text-secondary); font-size: 0.88rem; }
+.poem-source-work { font-family: var(--font-addis), var(--font-body); font-style: italic; color: var(--color-text-secondary); }
+.poem-source-pub { font-family: var(--font-body); font-size: 0.75rem; color: var(--color-text-tertiary); }
+
+.reader-note {
+    margin: 0 0 2.25rem;
+    padding: 1rem 1.15rem 1.1rem;
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-accent);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--color-accent) 7%, var(--color-bg));
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    line-height: 1.65;
+}
+
+.reader-note-label {
+    font-family: var(--font-ethiopic), var(--font-body);
+    font-size: 0.8rem;
+    color: var(--color-text-tertiary);
+    letter-spacing: 0.02em;
+    margin: 0 0 0.6rem;
+}
+
+.reader-note p {
+    color: var(--color-text-secondary);
+    margin: 0 0 0.7rem;
+}
+
+.reader-note p:last-child {
+    margin-bottom: 0;
+}
+
 /* Work Content (Wegs & Poems) */
 .work-content {
     font-family: var(--font-addis), var(--font-body);
@@ -1354,6 +1404,40 @@ footer a:hover {
     margin-bottom: 0.75rem;
     color: var(--color-text);
 }
+
+.intro ul:not(.hero-cta) {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.25rem;
+    max-width: 540px;
+}
+
+.intro ul:not(.hero-cta) li {
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+    line-height: 1.65;
+}
+
+.intro ul:not(.hero-cta) li:last-child {
+    border-bottom: none;
+}
+
+.intro .home-quiet {
+    margin-top: 2rem;
+    font-size: 0.9rem;
+    color: var(--color-text-tertiary);
+    max-width: 540px;
+}
+
+nav a.nav-quiet {
+    color: var(--color-text-tertiary);
+}
+
+nav a.nav-quiet:hover {
+    color: var(--color-text);
+}
+
 
 /* Work with me page */
 .work-with-me-content table {

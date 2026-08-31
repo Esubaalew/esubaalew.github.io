@@ -268,6 +268,138 @@ def collection_page_schema(name: str, description: str, url: str, items: list[di
         }
     return json.dumps(data, ensure_ascii=False)
 
+def _count_md(folder: Path) -> int:
+    return len(list(folder.glob("*.md"))) if folder.exists() else 0
+
+
+def _count_json_list(path: Path) -> int:
+    if not path.exists():
+        return 0
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return len(data) if isinstance(data, list) else 0
+
+
+def _seo_plain(text: str) -> str:
+    """Collapse whitespace and strip characters that break HTML/JSON meta."""
+    text = html_lib.unescape(text or "")
+    text = text.replace("\\", " ").replace('"', "'").replace("<", " ").replace(">", " ")
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _seo_truncate(text: str, max_len: int = 158) -> str:
+    text = _seo_plain(text)
+    if len(text) <= max_len:
+        return text
+    cut = text[: max_len - 1].rsplit(" ", 1)[0]
+    return (cut or text[: max_len - 1]).rstrip(" ,;:—-") + "…"
+
+
+def _first_plain_line(text: str) -> str:
+    """First non-empty lyric/body line, tags stripped."""
+    if not text:
+        return ""
+    stripped = re.sub(r"<[^>]+>", "\n", text)
+    stripped = html_lib.unescape(stripped)
+    for raw in stripped.splitlines():
+        line = re.sub(r"[\uf000-\uf8ff]", "", raw)
+        line = re.sub(r"/\s*\d+\s*/", "", line)
+        line = re.sub(r"\(\s*\d+\s*\)", "", line)
+        line = _seo_plain(line).strip(" -–—/")
+        if len(line) < 4:
+            continue
+        if not re.search(r"[\u1200-\u137F]", line):
+            continue
+        if re.search(r"[A-Za-z]{6,}", line):
+            continue
+        return line
+    return ""
+
+
+_THIN_DESC_TAIL = (
+    "ethiopian orthodox tewahedo mezmur.",
+    "from ethiopian orthodox tewahedo liturgy.",
+    "ethiopian orthodox tewahedo liturgical book.",
+    "ethiopian orthodox tewahedo.",
+    "prayer of the covenant).",
+    "off the engineering profile.",
+)
+
+
+def _description_is_thin(desc: str, title: str = "") -> bool:
+    d = _seo_plain(desc).lower()
+    if not d:
+        return True
+    if "off the engineering" in d:
+        return True
+    if title and d in {title.lower(), (title + ".").lower()}:
+        return True
+    return any(d.endswith(tail) for tail in _THIN_DESC_TAIL)
+
+
+_KIND_LABEL = {
+    "mezmur": "Ethiopian Orthodox Tewahedo mezmur (መዝሙር)",
+    "kidase": "Ethiopian Orthodox Tewahedo Kidase (ቅዳሴ) anaphora in Ge'ez",
+    "misbak": "Ethiopian Orthodox Tewahedo misbak (ምስባክ) in Ge'ez",
+    "geez": "Ge'ez qine (ቅኔ) of the Ethiopian Orthodox Tewahedo Church",
+    "getem": "Amharic poem (ግጥም)",
+    "medebil": "Amharic poem by another writer, collected in መድብል",
+    "wegoch": "Amharic short story (ወግ)",
+    "metsehaf": "Ethiopian Orthodox Tewahedo liturgical book (መጽሐፍ)",
+    "tselote": "ጸሎተ ነግህ (morning prayer of the covenant)",
+}
+
+
+def _item_meta_description(title: str, body: str, kind: str) -> str:
+    """Unique description from title + first line of lyrics/body."""
+    title = _seo_plain(title)
+    first = _first_plain_line(body)
+    label = _KIND_LABEL.get(kind, "Ethiopian Orthodox Tewahedo text")
+    if first and first != title and title not in first[: len(title) + 1]:
+        desc = f"{title} — {first}"
+    elif first:
+        desc = f"{title} — {first}. {label}."
+    elif title:
+        desc = f"{title} — {label}."
+    else:
+        desc = f"{label}."
+    return _seo_truncate(desc)
+
+
+def _resolve_description(existing: str, title: str, body: str, kind: str) -> str:
+    if _description_is_thin(existing, title):
+        return _item_meta_description(title, body, kind)
+    return _seo_truncate(existing)
+
+
+def _writing_crumbs(*trail: tuple[str, str]) -> str:
+    """Breadcrumbs Home > Writing > collection [> item]."""
+    items = [
+        ("Home", CANONICAL_SITE_URL),
+        ("Writing", canonical_url("/writing")),
+        *trail,
+    ]
+    return breadcrumb_json_list(items)
+
+
+_WRITING_CHILD_COLLECTIONS = (
+    ("Adera", "/adera/"),
+    ("ግጥሞች", "/getem/"),
+    ("መድብል", "/medebil/"),
+    ("ወጎች", "/wegoch/"),
+    ("ግእዝ", "/geez/"),
+    ("ቅዳሴ", "/kidase/"),
+    ("መዝሙር", "/mezmur/"),
+    ("ምስባክ", "/misbak/"),
+    ("መጻሕፍት", "/metsehaf/"),
+    ("መጽሐፍ ቅዱስ", "/metshaf-qidus/"),
+    ("ጸሎተ ነግህ", "/tselote-negih/"),
+    ("ሕማማት", "/himamat/"),
+)
+
+
+def _writing_collection_items() -> list[dict]:
+    return [{"title": name, "url": url} for name, url in _WRITING_CHILD_COLLECTIONS]
+
 
 def blog_schema(posts: list[dict]) -> str:
     """Blog JSON-LD for the /blog index."""
@@ -515,42 +647,21 @@ def get_blog_posts() -> list[dict]:
     return posts
 
 
-def build_home(posts: list[dict]):
-    """Build the home page."""
+def build_home(posts: list[dict] | None = None):
+    """Build the home page as a software-engineer profile (no blog/literature dump)."""
     index_content = (CONTENT / "index.md").read_text(encoding="utf-8")
     meta, body = parse_frontmatter(index_content)
-    
-    post_list_html = '<ul class="post-list">\n'
-    current_year = None
-    for post in posts[:10]:
-        year_html = ""
-        if post["year"] != current_year:
-            current_year = post["year"]
-            year_html = f'<span class="year">{current_year}</span>'
-        else:
-            year_html = '<span class="year"></span>'
-        
-        post_list_html += f'''    <li>
-        {year_html}
-        <span class="title"><a href="{post["url"]}">{post["title"]}</a></span>
-    </li>\n'''
-    post_list_html += '</ul>'
+
     intro_html = render_markdown(body)
-    
+
     hero_title = meta.get("hero_title") or meta.get("title", "Esubalew Chekol")
     hero_subtitle = meta.get("subtitle", "Software Engineer & MSc AI Student")
-    
+
     content_html = f'''
         <section class="intro">
             <h1>{html_lib.escape(hero_title)}</h1>
             <p class="subtitle">{html_lib.escape(hero_subtitle)}</p>
             {intro_html}
-        </section>
-        
-        <section>
-            <h2 class="section-header">Latest Posts</h2>
-            {post_list_html}
-            <p><a href="/blog/">All posts</a> · <a href="/blog/tags/">Browse by topic</a></p>
         </section>
     '''
     
@@ -956,6 +1067,77 @@ def build_links():
     print("✓ Built links/index.html")
 
 
+def build_writing():
+    """Build the writing/collections hub (literature + church landing)."""
+    content = (CONTENT / "writing.md").read_text(encoding="utf-8")
+    meta, body = parse_frontmatter(content)
+
+    counts = {
+        "{n_getem}": str(_count_md(CONTENT / "getem")),
+        "{n_medebil}": str(_count_md(CONTENT / "medebil")),
+        "{n_wegoch}": str(_count_md(CONTENT / "wegoch")),
+        "{n_geez}": str(_count_md(CONTENT / "geez")),
+        "{n_kidase}": str(_count_json_list(CONTENT / "kidase" / "list.json")),
+        "{n_mezmur}": str(_count_md(CONTENT / "mezmur")),
+        "{n_misbak}": str(_count_md(CONTENT / "misbak")),
+        "{n_tselote}": str(_count_json_list(CONTENT / "tselote-negih" / "list.json")),
+    }
+    for token, value in counts.items():
+        body = body.replace(token, value)
+
+    body_html = render_markdown(body)
+
+    content_html = f'''
+        <section>
+            <h1 class="section-header">Writing</h1>
+            <div class="links-content">
+                {body_html}
+            </div>
+        </section>
+    '''
+
+    page_url = canonical_url("/writing")
+    title = meta.get("title", "Writing")
+    description = meta.get("description", "")
+    breadcrumb = breadcrumb_json_list([
+        ("Home", CANONICAL_SITE_URL),
+        ("Writing", page_url),
+    ])
+    collection = collection_page_schema(
+        title,
+        description,
+        page_url,
+        _writing_collection_items(),
+    )
+    extra_schema = (
+        '<script type="application/ld+json">\n' + collection + '\n</script>\n'
+        '<script type="application/ld+json">\n' + breadcrumb + '\n</script>'
+    )
+
+    template = read_template("base.html")
+    html = render_template(
+        template,
+        title=title,
+        title_tag=title_for_tag(title),
+        description=description,
+        keywords=meta.get("keywords", ""),
+        og_title=meta.get("og_title", title),
+        og_description=meta.get("og_description", description),
+        og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
+        og_image_alt=meta.get("og_image_alt", "Writing - Esubalew Chekol"),
+        og_type="website",
+        canonical_url=page_url,
+        content=content_html,
+        website_schema_script=extra_schema,
+        html_lang="en",
+    )
+
+    writing_dir = OUTPUT / "writing"
+    writing_dir.mkdir(exist_ok=True)
+    (writing_dir / "index.html").write_text(html, encoding="utf-8")
+    print("✓ Built writing/index.html")
+
+
 def load_fidel_data() -> dict:
     """Load Amharic Fidel chart data."""
     return json.loads((DATA / "fidel.json").read_text(encoding="utf-8"))
@@ -1262,11 +1444,7 @@ def build_fidel():
     )
     page_url = canonical_url("/fidel")
     og_image = f"{SITE_URL}/assets/og-fidel.png"
-    breadcrumb = breadcrumb_json_list([
-        ("Home", CANONICAL_SITE_URL),
-        ("Links", canonical_url("/links")),
-        ("ፊደል", page_url),
-    ])
+    breadcrumb = _writing_crumbs(("ፊደል", page_url))
     structured_data_json = _fidel_structured_data(
         title, subtitle, description, page_url, og_image
     )
@@ -1473,9 +1651,7 @@ def build_adera():
     page_url = canonical_url("/adera")
     og_image = f"{SITE_URL}{meta.get('og_image', '/assets/adera-cover.jpg')}"
     description = meta.get("description", "")
-    breadcrumb = breadcrumb_json_list(
-        [("Home", CANONICAL_SITE_URL), ("Adera", page_url)]
-    )
+    breadcrumb = _writing_crumbs(("Adera", page_url))
     book_schema = adera_book_schema(page_url, og_image, description)
     extra_schema = (
         '<script type="application/ld+json">\n' + book_schema + '\n</script>\n'
@@ -1632,19 +1808,21 @@ def build_wegoch():
         content_html = render_markdown(body)
         title = meta.get("title", slug.replace("-", " ").title())
         canonical = canonical_url(url)
-        breadcrumb = breadcrumb_json_list([
-            ("Home", CANONICAL_SITE_URL),
-            ("Wegoch", canonical_url("/wegoch")),
+        breadcrumb = _writing_crumbs(
+            ("ወጎች", canonical_url("/wegoch")),
             (title, canonical),
-        ])
+        )
         html = render_template(
             template,
             title=title,
             title_tag=title_for_tag(title),
-            description=meta.get("description", ""),
+            description=_resolve_description(str(meta.get("description") or ""), str(title), body, "wegoch"),
             keywords=meta.get("keywords", ""),
             og_title=meta.get("og_title", meta.get("title", "")),
-            og_description=meta.get("og_description", meta.get("description", "")),
+            og_description=_resolve_description(
+                str(meta.get("og_description") or meta.get("description") or ""),
+                str(title), body, "wegoch",
+            ),
             og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
             og_image_alt=meta.get("og_image_alt", f"{title} - Esubalew Chekol"),
             og_type="article",
@@ -1705,19 +1883,21 @@ def build_getem():
         content_html = render_markdown(body)
         title = meta.get("title", slug.replace("-", " ").title())
         canonical = canonical_url(url)
-        breadcrumb = breadcrumb_json_list([
-            ("Home", CANONICAL_SITE_URL),
-            ("Poems", canonical_url("/getem")),
+        breadcrumb = _writing_crumbs(
+            ("ግጥሞች", canonical_url("/getem")),
             (title, canonical),
-        ])
+        )
         html = render_template(
             template,
             title=title,
             title_tag=title_for_tag(title),
-            description=meta.get("description", ""),
+            description=_resolve_description(str(meta.get("description") or ""), str(title), body, "getem"),
             keywords=meta.get("keywords", ""),
             og_title=meta.get("og_title", meta.get("title", "")),
-            og_description=meta.get("og_description", meta.get("description", "")),
+            og_description=_resolve_description(
+                str(meta.get("og_description") or meta.get("description") or ""),
+                str(title), body, "getem",
+            ),
             og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
             og_image_alt=meta.get("og_image_alt", f"{title} - Esubalew Chekol"),
             og_type="article",
@@ -1747,6 +1927,138 @@ def build_getem():
     works.sort(key=lambda x: x["date"], reverse=True)
     if works:
         print(f"✓ Built {len(works)} poem pages")
+    return works
+
+
+_READER_NOTE_HEADING_RE = re.compile(
+    r"^##[ \t]+(?:ምንጭ|ማስታወሻ|Note for the reader)[ \t]*$",
+    re.MULTILINE | re.IGNORECASE,
+)
+
+
+def _split_reader_note(meta: dict, body: str) -> tuple[str, str]:
+    """Frontmatter reader_note, or a ## ምንጭ section.
+
+    The section ends at the next ## heading, a --- rule, or the first blank line
+    so the work body is not swallowed.
+    """
+    note = str(meta.get("reader_note") or "").strip()
+    heading = _READER_NOTE_HEADING_RE.search(body)
+    if not heading:
+        return note, body
+    after = body[heading.end():].lstrip("\n")
+    next_h = re.search(r"^##[ \t]+", after, re.MULTILINE)
+    hr = re.search(r"^---\s*$", after, re.MULTILINE)
+    cuts = [m.start() for m in (next_h, hr) if m]
+    if cuts:
+        cut = min(cuts)
+        section = after[:cut].strip()
+        rest = after[cut:]
+        if rest.lstrip().startswith("---"):
+            rest = re.sub(r"^---\s*(?:\n|$)", "", rest.lstrip(), count=1)
+        remaining = (body[: heading.start()] + rest).strip()
+    else:
+        blank = re.search(r"\n\s*\n", after)
+        if blank:
+            section = after[: blank.start()].strip()
+            remaining = (body[: heading.start()] + after[blank.end():]).strip()
+        else:
+            section = after.strip()
+            remaining = body[: heading.start()].strip()
+    if not note:
+        note = section
+    return note, remaining
+
+
+
+def _reader_note_html(note_md: str) -> str:
+    """Render the reader note in a box above the work body (not a poem stanza)."""
+    if not note_md:
+        return ""
+    inner = render_markdown(note_md)
+    return (
+        '<aside class="reader-note" aria-label="ምንጭ">'
+        '<p class="reader-note-label">ምንጭ</p>'
+        f"{inner}"
+        "</aside>"
+    )
+
+
+def build_medebil():
+    """Build መድብል: poems by others, collected here. Not original getem."""
+    medebil_dir = CONTENT / "medebil"
+    medebil_dir.mkdir(exist_ok=True)
+
+    works = []
+    template = read_template("work.html")
+    output_base = OUTPUT / "medebil"
+    output_base.mkdir(exist_ok=True)
+
+    for md_file in medebil_dir.glob("*.md"):
+        content = md_file.read_text(encoding="utf-8")
+        meta, body = parse_frontmatter(content)
+        note_md, body = _split_reader_note(meta, body)
+
+        date_str = meta.get("date", "")
+        if not date_str:
+            date_str = datetime.now().strftime("%Y-%m-%d")
+        try:
+            date = datetime.strptime(date_str, "%Y-%m-%d")
+        except ValueError:
+            date = datetime.now()
+        slug = md_file.stem
+        url = public_path(f"/medebil/{slug}")
+
+        content_html = render_markdown(body)
+        title = meta.get("title", slug.replace("-", " ").title())
+        canonical = canonical_url(url)
+        breadcrumb = _writing_crumbs(
+            ("መድብል", canonical_url("/medebil")),
+            (title, canonical),
+        )
+        html = render_template(
+            template,
+            title=title,
+            title_tag=title_for_tag(title),
+            description=_resolve_description(str(meta.get("description") or ""), str(title), body, "medebil"),
+            keywords=meta.get("keywords", ""),
+            og_title=meta.get("og_title", meta.get("title", "")),
+            og_description=_resolve_description(
+                str(meta.get("og_description") or meta.get("description") or ""),
+                str(title), body, "medebil",
+            ),
+            og_image=f"{SITE_URL}{meta.get('og_image', f'/assets/og-medebil-{slug}.png')}",
+            og_image_alt=meta.get("og_image_alt", f"{title} - Esubalew Chekol"),
+            og_type="article",
+            canonical_url=canonical,
+            date=date_str,
+            date_formatted=date.strftime("%B {0}, %Y").format(date.day),
+            reader_note_html=_reader_note_html(note_md),
+            content=content_html,
+            back_url="/medebil/",
+            back_label="ወደ መድብል",
+            breadcrumb_json=breadcrumb,
+        )
+
+        work_dir = output_base / slug
+        work_dir.mkdir(exist_ok=True)
+        (work_dir / "index.html").write_text(html, encoding="utf-8")
+
+        works.append({
+            "title": title,
+            "url": url,
+            "slug": slug,
+            "type": "note",
+            "date": date,
+            "date_formatted": date.strftime("%B %d, %Y"),
+            "date_humanized": humanize_date(date),
+        })
+
+    works.sort(key=lambda x: x["date"], reverse=True)
+    if works:
+        print(f"✓ Built {len(works)} medebil pages")
+    else:
+        print("✓ Built medebil collection (empty)")
     return works
 
 
@@ -1911,6 +2223,7 @@ def _mezmur_redirect_html(title: str, dest: str) -> str:
     return (
         "<!DOCTYPE html>\n<html lang=\"am\"><head><meta charset=\"utf-8\">"
         f"<title>{html_lib.escape(title)}</title>"
+        '<meta name="robots" content="noindex, follow">'
         f"<link rel=\"canonical\" href=\"{html_lib.escape(canonical_url(dest), quote=True)}\">"
         f"<meta http-equiv=\"refresh\" content=\"0;url={safe_dest}\">"
         f"<script>location.replace({json.dumps(dest)}+location.hash)</script></head>"
@@ -2520,11 +2833,10 @@ def build_mezmur():
         content_html = render_markdown(body)
         content_html = _mezmur_repeat_to_geez(content_html)
         canonical = canonical_url(url)
-        breadcrumb = breadcrumb_json_list([
-            ("Home", CANONICAL_SITE_URL),
+        breadcrumb = _writing_crumbs(
             ("መዝሙር", canonical_url("/mezmur")),
             (title, canonical),
-        ])
+        )
 
         image_top = meta.get("image_top", "").strip() if isinstance(meta.get("image_top", ""), str) else ""
         image_bottom = meta.get("image_bottom", "").strip() if isinstance(meta.get("image_bottom", ""), str) else ""
@@ -2554,14 +2866,21 @@ def build_mezmur():
         if not category and not file_slug.startswith("awde-"):
             category = "የሰሙነ ሕማማት"
 
+        description = _resolve_description(
+            str(meta.get("description") or ""), str(title), body, "mezmur",
+        )
+        og_description = _resolve_description(
+            str(meta.get("og_description") or meta.get("description") or ""),
+            str(title), body, "mezmur",
+        )
         html = render_template(
             template,
             title=title,
             title_tag=title_for_tag(title, " - መዝሙር | Esubalew Chekol"),
-            description=meta.get("description", ""),
+            description=description,
             keywords=_mezmur_clean_keywords(str(meta.get("keywords", ""))),
             og_title=meta.get("og_title", meta.get("title", "")),
-            og_description=meta.get("og_description", meta.get("description", "")),
+            og_description=og_description,
             og_image=f"{SITE_URL}/assets/og-mezmur-{file_slug}.png",
             og_image_alt=meta.get("og_image_alt", f"{title} - መዝሙር | Esubalew Chekol"),
             canonical_url=canonical,
@@ -2785,20 +3104,29 @@ def build_misbak():
         source_html = f'<p class="misbak-source">{_misbak_source_with_western_superscript(misbak_content["source"])}</p>' if misbak_content["source"] else ""
         title = meta.get("title", slug.replace("-", " ").title())
         canonical = canonical_url(url)
-        breadcrumb = breadcrumb_json_list([
-            ("Home", CANONICAL_SITE_URL),
+        breadcrumb = _writing_crumbs(
             ("ምስባክ", canonical_url("/misbak")),
             (title, canonical),
-        ])
+        )
+        misbak_body = "\n".join(
+            part for part in (misbak_content["geez"], misbak_content["meaning"]) if part
+        )
+        description = _resolve_description(
+            str(meta.get("description") or ""), str(title), misbak_body, "misbak",
+        )
+        og_description = _resolve_description(
+            str(meta.get("og:description") or meta.get("description") or ""),
+            str(title), misbak_body, "misbak",
+        )
         html = render_template(
             template,
             title=title,
             title_tag=title_for_tag(title, " - ምስባክ | Esubalew Chekol"),
             title_transliterated=meta.get("title_transliterated", ""),
-            description=meta.get("description", ""),
+            description=description,
             keywords=meta.get("keywords", ""),
             og_title=meta.get("og:title", meta.get("title", "")),
-            og_description=meta.get("og:description", meta.get("description", "")),
+            og_description=og_description,
             og_image=f"{SITE_URL}{meta.get('og:image', '/assets/og-image.png')}",
             og_image_alt=meta.get("og:image:alt", f"{title} - ምስባክ | Esubalew Chekol"),
             canonical_url=canonical,
@@ -3019,10 +3347,9 @@ def build_himamat():
     subtitle = "ዕለተ ዐርብ ስቅለት – በኢትዮጵያ ኦርቶዶክስ ተዋህዶ ቤተ ክርስቲያን በእሑድ ከመዓልት በፊት በዓለ ስቅለት የሚከበር"
     url = "/himamat"
     canonical = canonical_url(url)
-    breadcrumb = breadcrumb_json_list([
-        ("Home", CANONICAL_SITE_URL),
+    breadcrumb = _writing_crumbs(
         ("ህማማት", canonical),
-    ])
+    )
     html = render_template(
         template,
         title=title,
@@ -3084,10 +3411,9 @@ def build_kidase():
         list_html += f'  <li><a href="{url}">{title}</a></li>\n'
     list_html += "</ul>\n"
     list_html += f'<p class="kidase-count">{len(items)} ቅዳሴዎች</p>'
-    kidase_breadcrumb = breadcrumb_json_list([
-        ("Home", CANONICAL_SITE_URL),
+    kidase_breadcrumb = _writing_crumbs(
         ("ቅዳሴ", canonical_url("/kidase")),
-    ])
+    )
     html_index = render_template(
         template_index,
         title_tag="ቅዳሴ | Kidase | Esubalew Chekol",
@@ -3115,6 +3441,7 @@ def build_kidase():
             f'<div class="kidase-section-text">ጽሑፍ ገና አልተዋሀደም። Text not yet on site. Download {pdf_link} to read.</div>'
             "</section>"
         )
+        raw_body = ""
         if body_file.exists():
             raw_body = body_file.read_text(encoding="utf-8")
             body_html = parse_kidase_content(raw_body)
@@ -3124,20 +3451,19 @@ def build_kidase():
             body_html = placeholder
         url = public_path(f"/kidase/{slug}")
         canonical = canonical_url(url)
-        breadcrumb = breadcrumb_json_list([
-            ("Home", CANONICAL_SITE_URL),
+        breadcrumb = _writing_crumbs(
             ("ቅዳሴ", canonical_url("/kidase")),
             (title, canonical),
-        ])
+        )
         og_image_path = f"{SITE_URL}/assets/og-kidase-{slug}.png"
         html = render_template(
             template_item,
             title=title,
             title_tag=f"{title} | ቅዳሴ | Esubalew Chekol",
-            description=f"{title} – ቅዳሴ from Ethiopian Orthodox Tewahedo liturgy.",
+            description=_item_meta_description(title, raw_body if body_file.exists() else "", "kidase"),
             keywords="ቅዳሴ, Ge'ez, liturgy, Ethiopian Orthodox",
             og_title=f"{title} – ቅዳሴ | Kidase | Esubalew Chekol",
-            og_description=f"{title} – Ge'ez liturgy (ቅዳሴ) from Ethiopian Orthodox Tewahedo.",
+            og_description=_item_meta_description(title, raw_body if body_file.exists() else "", "kidase"),
             og_image=og_image_path,
             og_image_alt=f"{title} – ቅዳሴ | Esubalew Chekol",
             canonical_url=canonical,
@@ -3196,15 +3522,14 @@ def build_tselote_negih():
         list_html += f'  <li><a href="{url}">{html_lib.escape(title)}</a></li>\n'
     list_html += "</ul>\n"
     list_html += f'<p class="tselote-negih-count">{len(items)} ጸሎቶች</p>'
-    tselote_breadcrumb = breadcrumb_json_list([
-        ("Home", CANONICAL_SITE_URL),
+    tselote_breadcrumb = _writing_crumbs(
         ("ጸሎተ ነግህ", canonical_url("/tselote-negih")),
-    ])
+    )
     html_index = render_template(
         template_index,
-        title_tag="ጸሎተ ነግህ | Esubalew Chekol",
+        title_tag="ጸሎተ ነግህ | Morning Prayer | Esubalew Chekol",
         title_ethiopic="ጸሎተ ነግህ",
-        subtitle="",
+        subtitle="የኪዳን ጸሎት — daily morning prayer of the Ethiopian Orthodox Tewahedo Church",
         description="ጸሎተ ነግህ (Prayer of the Covenant): daily morning service of prayer and supplication based on the promises of mercy given by Christ to humanity and to the saints; a time of repentance and protection. Ethiopian Orthodox Tewahedo.",
         keywords="ጸሎተ ነግህ, Kidan, Covenant, Ethiopian Orthodox, Ge'ez, prayers",
         og_title="ጸሎተ ነግህ | Esubalew Chekol",
@@ -3252,19 +3577,20 @@ def build_tselote_negih():
                 body_html = f"{body_html}\n{extra_html}" if body_html.strip() else extra_html
         url = public_path(f"/tselote-negih/{slug}")
         canonical = canonical_url(url)
-        breadcrumb = breadcrumb_json_list([
-            ("Home", CANONICAL_SITE_URL),
+        breadcrumb = _writing_crumbs(
             ("ጸሎተ ነግህ", canonical_url("/tselote-negih")),
             (title, canonical),
-        ])
+        )
+        tselote_src = body_file.read_text(encoding="utf-8") if body_file.exists() else ""
+        description = _item_meta_description(title, tselote_src, "tselote")
         html = render_template(
             template_item,
             title=title,
             title_tag=f"{title} | ጸሎተ ነግህ | Esubalew Chekol",
-            description=f"{title} – ጸሎተ ነግህ (Prayer of the Covenant), Ethiopian Orthodox Tewahedo.",
+            description=description,
             keywords="ጸሎተ ነግህ, Ge'ez, Ethiopian Orthodox",
             og_title=f"{title} – ጸሎተ ነግህ | Esubalew Chekol",
-            og_description=f"{title} – ጸሎተ ነግህ (Prayer of the Covenant).",
+            og_description=description,
             og_image=f"{SITE_URL}/assets/og-tselote-negih-{slug}.png",
             og_image_alt=f"{title} – ጸሎተ ነግህ | Esubalew Chekol",
             canonical_url=canonical,
@@ -3697,10 +4023,9 @@ def build_metsehaf():
         list_html += "</ul></section>\n"
     list_html += f'<p class="metsehaf-count">{text_count} books</p>'
 
-    metsehaf_breadcrumb = breadcrumb_json_list([
-        ("Home", CANONICAL_SITE_URL),
+    metsehaf_breadcrumb = _writing_crumbs(
         ("መጽሐፍ", canonical_url("/metsehaf")),
-    ])
+    )
     html_index = render_template(
         template_index,
         title_tag="መጽሐፍ | Books | Esubalew Chekol",
@@ -3749,6 +4074,7 @@ def build_metsehaf():
         canonical = canonical_url(url)
         trail = crumbs or [
             ("Home", CANONICAL_SITE_URL),
+            ("Writing", canonical_url("/writing")),
             ("መጽሐፍ", canonical_url("/metsehaf")),
             (page_title, canonical),
         ]
@@ -3757,10 +4083,10 @@ def build_metsehaf():
             template_item,
             title=page_title,
             title_tag=f"{page_title} | መጽሐፍ | Esubalew Chekol",
-            description=f"{page_title} – Ethiopian Orthodox Tewahedo liturgical book.",
+            description=_item_meta_description(page_title, body_html, "metsehaf"),
             keywords="መጽሐፍ, Ge'ez, Ethiopian Orthodox, liturgical book",
             og_title=f"{page_title} – መጽሐፍ | Esubalew Chekol",
-            og_description=f"{page_title} – Ethiopian Orthodox liturgical book.",
+            og_description=_item_meta_description(page_title, body_html, "metsehaf"),
             og_image=f"{SITE_URL}/assets/og-metsehaf-{og_name}.png",
             og_image_alt=f"{page_title} – መጽሐፍ | Esubalew Chekol",
             canonical_url=canonical,
@@ -3865,6 +4191,7 @@ def build_metsehaf():
             )
             parent_crumb = [
                 ("Home", CANONICAL_SITE_URL),
+                ("Writing", canonical_url("/writing")),
                 ("መጽሐፍ", canonical_url("/metsehaf")),
                 (title, canonical_url(parent_url)),
             ]
@@ -3966,10 +4293,9 @@ def build_mezmur_index(works: list[dict]):
     list_html += f'<p class="works-count">{len(works)} መዝሙራት</p>'
 
     section_url = canonical_url("/mezmur")
-    breadcrumb = breadcrumb_json_list([
-        ("Home", CANONICAL_SITE_URL),
+    breadcrumb = _writing_crumbs(
         ("መዝሙር", section_url),
-    ])
+    )
     breadcrumb_script = '<script type="application/ld+json">\n' + breadcrumb + "\n</script>"
     html = render_template(
         template,
@@ -4050,20 +4376,29 @@ def build_geez():
         
         title = meta.get("title", slug.replace("-", " ").title())
         canonical = canonical_url(url)
-        breadcrumb = breadcrumb_json_list([
-            ("Home", CANONICAL_SITE_URL),
-            ("Ge'ez", canonical_url("/geez")),
+        breadcrumb = _writing_crumbs(
+            ("ግእዝ", canonical_url("/geez")),
             (title, canonical),
-        ])
+        )
+        geez_body = "\n".join(
+            part for part in (geez_content["geez"], geez_content["meaning"]) if part
+        )
+        description = _resolve_description(
+            str(meta.get("description") or ""), str(title), geez_body, "geez",
+        )
+        og_description = _resolve_description(
+            str(meta.get("og:description") or meta.get("description") or ""),
+            str(title), geez_body, "geez",
+        )
         html = render_template(
             template,
             title=title,
             title_tag=title_for_tag(title, " - ግእዝ | Esubalew Chekol"),
             title_transliterated=meta.get("title_transliterated", ""),
-            description=meta.get("description", ""),
+            description=description,
             keywords=meta.get("keywords", ""),
             og_title=meta.get("og:title", meta.get("title", "")),
-            og_description=meta.get("og:description", meta.get("description", "")),
+            og_description=og_description,
             og_image=f"{SITE_URL}{meta.get('og:image', '/assets/og-image.png')}",
             og_image_alt=meta.get("og:image:alt", f"{title} - Ge'ez | Esubalew Chekol"),
             canonical_url=canonical,
@@ -4231,10 +4566,9 @@ def build_metshaf_qidus():
                 f'</li>\n'
             )
         index_html += f'  </ul>\n</div>\n'
-    mq_breadcrumb = breadcrumb_json_list([
-        ("Home", CANONICAL_SITE_URL),
+    mq_breadcrumb = _writing_crumbs(
         ("መጽሐፍ ቅዱስ", canonical_url("/metshaf-qidus")),
-    ])
+    )
     html_out = render_template(
         tpl_index,
         title_tag="መጽሐፍ ቅዱስ — Ethiopic Bible | Esubalew Chekol",
@@ -4283,11 +4617,10 @@ def build_metshaf_qidus():
             book_pagination += f'<link rel="next" href="{canonical_url(f"/metshaf-qidus/{books[idx+1]["slug"]}")}" />'
         book_url = public_path(f"/metshaf-qidus/{slug}")
         canonical = canonical_url(book_url)
-        breadcrumb = breadcrumb_json_list([
-            ("Home", CANONICAL_SITE_URL),
+        breadcrumb = _writing_crumbs(
             ("መጽሐፍ ቅዱስ", canonical_url("/metshaf-qidus")),
             (geez, canonical),
-        ])
+        )
         book_og = f"{SITE_URL}/assets/og-metshaf-qidus-{slug}.png"
         book_html = render_template(
             tpl_book,
@@ -4343,12 +4676,11 @@ def build_metshaf_qidus():
                 pagination_links += f'<link rel="prev" href="{canonical_url(f"/metshaf-qidus/{slug}/{ch-1}")}" />\n    '
             if ch < ch_count:
                 pagination_links += f'<link rel="next" href="{canonical_url(f"/metshaf-qidus/{slug}/{ch+1}")}" />'
-            ch_breadcrumb = breadcrumb_json_list([
-                ("Home", CANONICAL_SITE_URL),
+            ch_breadcrumb = _writing_crumbs(
                 ("መጽሐፍ ቅዱስ", canonical_url("/metshaf-qidus")),
                 (geez, canonical_url(f"/metshaf-qidus/{slug}")),
                 (f"Ch. {ch}", ch_canonical),
-            ])
+            )
             ch_og = f"{SITE_URL}/assets/og-metshaf-qidus-{slug}-{ch}.png"
             ch_html = render_template(
                 tpl_chapter,
@@ -4382,42 +4714,50 @@ def build_metshaf_qidus():
 
 
 def build_works_index(works: list[dict], section: str, config: dict):
-    """Build index page for a works section (geez, getem, wegoch)."""
-    if not works:
+    """Build index page for a works section (geez, getem, wegoch, medebil)."""
+    if not works and not config.get("allow_empty"):
         return
     
     template = read_template("works-index.html")
     output_dir = OUTPUT / section
     output_dir.mkdir(exist_ok=True)
     show_dates = config.get("show_dates", False)
-    list_html = '<ul class="works-list">\n'
-    for work in works:
-        title = work.get("title", work["slug"])
-        transliterated = work.get("title_transliterated", "")
-        trans_html = f'<span class="work-transliterated">{transliterated}</span>' if transliterated else ""
-        date_html = ""
-        if show_dates and work.get("date"):
-            date_formatted = work.get("date_formatted", "")
-            date_humanized = work.get("date_humanized", "")
-            date_html = f'''
+    if not works:
+        list_html = config.get(
+            "empty_html",
+            '<div class="empty-state"><p>nothing here yet</p></div>\n',
+        )
+    else:
+        list_html = '<ul class="works-list">\n'
+        for work in works:
+            title = work.get("title", work["slug"])
+            transliterated = work.get("title_transliterated", "")
+            trans_html = f'<span class="work-transliterated">{transliterated}</span>' if transliterated else ""
+            date_html = ""
+            if show_dates and work.get("date"):
+                date_formatted = work.get("date_formatted", "")
+                date_humanized = work.get("date_humanized", "")
+                date_html = f'''
       <span class="work-date">
         <time datetime="{work["date"].strftime("%Y-%m-%d")}" title="{date_formatted}">{date_humanized}</time>
       </span>'''
-        
-        list_html += f'''  <li>
+            list_html += f'''  <li>
     <a href="{work["url"]}">
       <span class="work-title">{title}</span>
       {trans_html}{date_html}
     </a>
   </li>\n'''
-    list_html += '</ul>\n'
-    list_html += f'<p class="works-count">{len(works)} {config["count_label"]}</p>'
-    
+        list_html += '</ul>\n'
+        list_html += f'<p class="works-count">{len(works)} {config["count_label"]}</p>'
+
     section_url = canonical_url(f"/{section}")
-    breadcrumb = breadcrumb_json_list([
-        ("Home", CANONICAL_SITE_URL),
-        (config["title_ethiopic"], section_url),
-    ])
+    if config.get("writing_hub", True):
+        breadcrumb = _writing_crumbs((config["title_ethiopic"], section_url))
+    else:
+        breadcrumb = breadcrumb_json_list([
+            ("Home", CANONICAL_SITE_URL),
+            (config["title_ethiopic"], section_url),
+        ])
     breadcrumb_script = '<script type="application/ld+json">\n' + breadcrumb + '\n</script>'
     
     html = render_template(
@@ -4437,6 +4777,7 @@ def build_works_index(works: list[dict], section: str, config: dict):
         content=list_html,
         breadcrumb_script=breadcrumb_script,
         also_nav=config.get("also_nav", ""),
+        writing_back='<p class="works-count"><a href="/writing/">← Writing</a></p>' if config.get("writing_hub", True) else "",
     )
     
     (output_dir / "index.html").write_text(html, encoding="utf-8")
@@ -4534,6 +4875,14 @@ def copy_static():
             if img_file.is_file():
                 shutil.copy(img_file, getem_out / img_file.name)
         print("✓ Copied getem images")
+    medebil_misloch = CONTENT / "medebil" / "misloch"
+    if medebil_misloch.exists():
+        medebil_out = OUTPUT / "medebil" / "misloch"
+        medebil_out.mkdir(parents=True, exist_ok=True)
+        for img_file in medebil_misloch.glob("*"):
+            if img_file.is_file():
+                shutil.copy(img_file, medebil_out / img_file.name)
+        print("✓ Copied medebil images")
     geez_misloch = CONTENT / "geez" / "misloch"
     if geez_misloch.exists():
         geez_out = OUTPUT / "geez" / "misloch"
@@ -4597,7 +4946,7 @@ def _write_urlset(filename: str, entries: list[tuple[str, str, str, str]]):
     (OUTPUT / filename).write_text(xml, encoding="utf-8")
 
 
-def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], geez_pages: list[dict], misbak_pages: list[dict], cs_articles: list[dict], himamat_built: bool = False, kidase_pages: list[dict] = None, tselote_negih_pages: list[dict] = None, metshaf_qidus_pages: list[dict] = None, mezmur_pages: list[dict] = None, metsehaf_pages: list[dict] = None):
+def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], geez_pages: list[dict], misbak_pages: list[dict], cs_articles: list[dict], himamat_built: bool = False, kidase_pages: list[dict] = None, tselote_negih_pages: list[dict] = None, metshaf_qidus_pages: list[dict] = None, mezmur_pages: list[dict] = None, metsehaf_pages: list[dict] = None, medebil: list[dict] = None):
     """Generate a sitemap index with per-section sitemaps for better crawl efficiency."""
     today = datetime.now().strftime("%Y-%m-%d")
     home_mod = _file_lastmod(CONTENT / "index.md")
@@ -4612,10 +4961,11 @@ def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], gee
         (canonical_url("/work-with-me"), "0.85", _file_lastmod(CONTENT / "work-with-me.md"), "monthly"),
         (canonical_url("/adera"), "0.8", _file_lastmod(CONTENT / "adera.md"), "monthly"),
         (canonical_url("/links"), "0.6", _file_lastmod(CONTENT / "links.md"), "monthly"),
+        (canonical_url("/writing"), "0.85", _file_lastmod(CONTENT / "writing.md"), "weekly"),
         (canonical_url("/fidel"), "0.75", _file_lastmod(DATA / "fidel.json"), "monthly"),
     ]
     if himamat_built:
-        main_entries.append((canonical_url("/himamat"), "0.7", _file_lastmod(CONTENT / "himamat.txt"), "yearly"))
+        main_entries.append((canonical_url("/himamat"), "0.7", _file_lastmod(CONTENT / "himamat" / "body.txt"), "yearly"))
     _write_urlset("sitemap-main.xml", main_entries)
     sub_sitemaps.append(("sitemap-main.xml", today))
 
@@ -4632,8 +4982,10 @@ def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], gee
     _write_urlset("sitemap-blog.xml", blog_entries)
     sub_sitemaps.append(("sitemap-blog.xml", today))
 
-    # --- Ethiopic literature (wegoch, getem, geez, misbak, kidase, tselote-negih) ---
-    lit_entries = []
+    # --- Ethiopic literature (writing hub + wegoch, getem, geez, misbak, kidase, tselote-negih) ---
+    lit_entries = [
+        (canonical_url("/writing"), "0.85", _file_lastmod(CONTENT / "writing.md"), "weekly"),
+    ]
     if wegs:
         lit_entries.append((canonical_url("/wegoch"), "0.7", today, "monthly"))
         for weg in wegs:
@@ -4642,6 +4994,10 @@ def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], gee
         lit_entries.append((canonical_url("/getem"), "0.7", today, "monthly"))
         for poem in poems:
             lit_entries.append((canonical_url(poem["url"]), "0.6", poem["date"].strftime("%Y-%m-%d"), "yearly"))
+    lit_entries.append((canonical_url("/medebil"), "0.7", today, "monthly"))
+    if medebil:
+        for note in medebil:
+            lit_entries.append((canonical_url(note["url"]), "0.6", note["date"].strftime("%Y-%m-%d"), "yearly"))
     if geez_pages:
         lit_entries.append((canonical_url("/geez"), "0.8", today, "monthly"))
         for geez in geez_pages:
@@ -4759,9 +5115,22 @@ def main():
     build_work_with_me()
     build_adera()
     build_links()
+    build_writing()
     build_fidel()
     wegs = build_wegoch()
     poems = build_getem()
+    medebil = build_medebil()
+    notes_stub = OUTPUT / "notes"
+    notes_stub.mkdir(exist_ok=True)
+    (notes_stub / "index.html").write_text(
+        '<!DOCTYPE html><html lang="am"><head>'
+        '<meta charset="utf-8">'
+        '<link rel="canonical" href="/medebil/">'
+        '<meta http-equiv="refresh" content="0;url=/medebil/">'
+        '<title>መድብል</title></head><body>'
+        '<p><a href="/medebil/">መድብል</a></p></body></html>\n',
+        encoding='utf-8',
+    )
     geez_pages = build_geez()
     misbak_pages = build_misbak()
     mezmur_pages = build_mezmur()
@@ -4795,6 +5164,22 @@ def main():
         "og_description": "Original Amharic poems on love, faith, and Ethiopian life.",
         "count_label": "ግጥሞች",
         "show_dates": True,
+        "also_nav": _also_read_nav("/medebil/", "የሌሎች ደራሲያን ግጥሞችን", after="እዚህ ይመልከቱ"),
+    })
+
+    build_works_index(medebil, "medebil", {
+        "lang": "am",
+        "title": "መድብል – Poems by others",
+        "title_ethiopic": "መድብል",
+        "subtitle": "የውብ ግጥሞች ስብስብ",
+        "description": "መድብል — Amharic poems by other writers, collected here.",
+        "keywords": "መድብል, Amharic poetry anthology, Ethiopian poems, ከበደ ሚካኤል, Esubalew Chekol",
+        "og_title": "መድብል – Poems by others | Esubalew Chekol",
+        "og_description": "Poems by other writers I collect.",
+        "count_label": "ሥራዎች",
+        "show_dates": True,
+        "allow_empty": True,
+        "also_nav": _also_read_nav("/getem/", "የኔን ግጥሞች", after="እዚህ ይመልከቱ"),
     })
     
     build_works_index(geez_pages, "geez", {
@@ -4825,6 +5210,7 @@ def main():
     })
     
     build_works_index(cs_articles, "cs", {
+        "writing_hub": False,
         "lang": "en",
         "title": "CS – Computer Science Articles",
         "title_ethiopic": "CS",
@@ -4840,7 +5226,7 @@ def main():
     build_404()
     print()
     copy_static()
-    generate_sitemap(posts, wegs, poems, geez_pages, misbak_pages, cs_articles, himamat_built, kidase_pages, tselote_negih_pages, metshaf_qidus_pages, mezmur_pages, metsehaf_pages)
+    generate_sitemap(posts, wegs, poems, geez_pages, misbak_pages, cs_articles, himamat_built, kidase_pages, tselote_negih_pages, metshaf_qidus_pages, mezmur_pages, metsehaf_pages, medebil)
     
     print("\nSite built successfully!")
     print(f"   Output: {OUTPUT}\n")

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Serve the built site from dist/ so localhost matches production (SEO pages, kidase, literature, etc.)."""
 import functools
+import re
 import http.server
 import os
 import sys
@@ -9,8 +10,54 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, "dist")
 
 
+_REFRESH_RE = re.compile(
+    rb'<meta http-equiv="refresh" content="0;url=([^"]+)"',
+    re.I,
+)
+
+
+def _redirect_target(fs_path: str) -> str | None:
+    """If the file is a canonical+meta-refresh stub, return the destination path."""
+    path = fs_path
+    if os.path.isdir(path):
+        path = os.path.join(path, "index.html")
+    if not os.path.isfile(path):
+        return None
+    try:
+        with open(path, "rb") as fh:
+            head = fh.read(1600)
+    except OSError:
+        return None
+    if b'rel="canonical"' not in head and b"rel='canonical'" not in head:
+        return None
+    match = _REFRESH_RE.search(head)
+    if not match:
+        return None
+    return match.group(1).decode("utf-8", "replace")
+
+
 class DistHandler(http.server.SimpleHTTPRequestHandler):
     """Same as the stock handler, but missing paths get dist/404.html."""
+
+    def _send_canonical_redirect(self):
+        dest = _redirect_target(self.translate_path(self.path.split("?", 1)[0]))
+        if not dest:
+            return False
+        self.send_response(301)
+        self.send_header("Location", dest)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+        return True
+
+    def do_GET(self):
+        if self._send_canonical_redirect():
+            return
+        return super().do_GET()
+
+    def do_HEAD(self):
+        if self._send_canonical_redirect():
+            return
+        return super().do_HEAD()
 
     def send_error(self, code, message=None, explain=None):
         if code != 404:
