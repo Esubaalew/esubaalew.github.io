@@ -81,12 +81,12 @@
         <div class="header-left">
           <a href="/" class="site-name">Esubalew Chekol</a>
         </div>
-        <nav>
-          <a href="/contributions/">Contributions</a>
+                <nav>
           <a href="/projects/">Projects</a>
-          <a href="/blog/">Blog</a>
+          <a href="/work-with-me/">Work with me</a>
           <a href="/resume/">Resume</a>
-          <a href="/links/">Links</a>
+          <a href="/blog/">Blog</a>
+          <a href="/writing/" class="nav-quiet">Writing</a>
         </nav>
       </header>
 
@@ -96,6 +96,7 @@
             <time datetime="{{date}}">{{date_formatted}}</time>
             <h1 class="ethiopic-text">{{title}}</h1>
           </header>
+          {{reader_note_html}}
           <div class="post-content ethiopic-text">{{content}}</div>
         </article>
 
