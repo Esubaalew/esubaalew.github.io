@@ -17,6 +17,15 @@ Thoughts on software engineering, machine learning, and the mathematical foundat
 
 ## Latest Posts
 
+### [The internet is insecure](/blog/the-internet-is-insecure/)
+**September 9, 2026**
+
+The internet is insecure, no matter how secure developers say it is. If you share something, you should be okay with anyone seeing it.
+
+**Tags:** Privacy, Internet, Opinion
+
+---
+
 ### [Learn run in 11 steps: from --version to WASI](/blog/learn-run-in-11-steps/)
 **May 15, 2026**
 
