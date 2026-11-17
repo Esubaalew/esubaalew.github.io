@@ -51,7 +51,7 @@ fs-cli '{a: 10}'
 
 From here on, I'll show FuncScript code and output separately for clarity. You can run these in fs-cli or FuncScript Studio.
 
-Let's achieve this same thing in Rust to make a connection with traditional programming languages. I'll use [run](https://run.esubalew.dev/)<sup>4</sup> for simplicity:
+Let's achieve this same thing in Rust to make a connection with traditional programming languages. I'll use [run](https://run.esubalew.et/)<sup>4</sup> for simplicity:
 
 ```rust
 rust>>> fn ten() -> i32 { 10 }
@@ -264,4 +264,4 @@ The beauty is in the simplicity: what starts as `{a: 10}` can evolve into comple
 
 <sup>3</sup> FuncScript Studio is a web-based environment for experimenting with FuncScript. [FuncScript Studio](https://www.funcscript.org/fsstudio/)
 
-<sup>4</sup> run is a universal multi-language runner and smart REPL written in Rust that lets you execute code in 25+ languages from the command line. [run](https://run.esubalew.dev/)
+<sup>4</sup> run is a universal multi-language runner and smart REPL written in Rust that lets you execute code in 25+ languages from the command line. [run](https://run.esubalew.et/)

@@ -29,7 +29,7 @@ CONTENT = ROOT / "src" / "content"
 BOOKS_DIR = CONTENT / "metsehaf"
 MEZMUR_DIR = CONTENT / "mezmur"
 BASE = "https://awdemehret.org/apps"
-UA = {"User-Agent": "Mozilla/5.0 (compatible; EsubalewPortfolio/1.0; +https://esubalew.dev)"}
+UA = {"User-Agent": "Mozilla/5.0 (compatible; EsubalewPortfolio/1.0; +https://esubalew.et)"}
 
 READING_DAYS = [
     "የዘወትር",

@@ -115,4 +115,4 @@ Portfolio of **open-source tools**, **production client work**, and **experiment
 
 Most non-client tools are **public hobby/OSS** projects. More apps and bots: [hagerie.esubalew.et](https://hagerie.esubalew.et).
 
-[Work with me](work-with-me.md) · [Blog](blog/index.md) · [Contributions](https://esubalew.dev/contributions/)
+[Work with me](work-with-me.md) · [Blog](blog/index.md) · [Contributions](/contributions/)

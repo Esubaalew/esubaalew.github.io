@@ -28,8 +28,8 @@ BLOG = ROOT / "docs" / "blog"
 ASSETS = ROOT / "docs" / "assets"
 OUTPUT = ROOT / "dist"
 
-SITE_URL = os.environ.get("SITE_URL", "https://esubalew.dev").rstrip("/")
-CANONICAL_SITE_URL = os.environ.get("CANONICAL_SITE_URL", SITE_URL).rstrip("/")
+SITE_URL = os.environ.get("SITE_URL", "https://esubalew.et").rstrip("/")
+CANONICAL_SITE_URL = os.environ.get("CANONICAL_SITE_URL", "https://esubalew.et").rstrip("/")
 GOOGLE_SITE_VERIFICATION = os.environ.get("GOOGLE_SITE_VERIFICATION", "")
 ADSENSE_PUBLISHER_ID = "pub-8324796388482112"
 
@@ -89,6 +89,18 @@ def canonical_url(path: str = "/") -> str:
     if normalized == "/":
         return CANONICAL_SITE_URL
     return f"{CANONICAL_SITE_URL}{normalized}"
+
+
+def absolute_canonical(url: str) -> str:
+    """Absolute URL on the canonical host. Relative paths are rooted on that host."""
+    value = str(url or "").strip()
+    if value.startswith(("http://", "https://")):
+        return value
+    if not value.startswith("/"):
+        value = "/" + value
+    if value == "/":
+        return CANONICAL_SITE_URL
+    return f"{CANONICAL_SITE_URL}{value}"
 
 
 def _simple_frontmatter_parse(raw: str) -> dict:
@@ -170,8 +182,12 @@ def render_template(template: str, **kwargs) -> str:
         f'<meta name="google-site-verification" content="{GOOGLE_SITE_VERIFICATION}" />' if GOOGLE_SITE_VERIFICATION else "",
     )
     kwargs.setdefault("website_schema_script", "")
-    kwargs.setdefault("favicon_url", f"{SITE_URL}/assets/favicon.png")
-    kwargs.setdefault("apple_touch_icon_url", f"{SITE_URL}/assets/apple-touch-icon.png")
+    kwargs.setdefault("favicon_url", "/assets/favicon.png")
+    kwargs.setdefault("apple_touch_icon_url", "/assets/apple-touch-icon.png")
+    if kwargs.get("og_image"):
+        kwargs["og_image"] = absolute_canonical(kwargs["og_image"])
+    if kwargs.get("canonical_url"):
+        kwargs["canonical_url"] = absolute_canonical(kwargs["canonical_url"])
     kwargs.setdefault("canonical_site_url", CANONICAL_SITE_URL)
     kwargs.setdefault("canonical_blog_url", canonical_url("/blog"))
     kwargs.setdefault("canonical_logo_url", f"{CANONICAL_SITE_URL}/assets/logo.png")
@@ -232,7 +248,7 @@ def website_schema_json() -> str:
         "@context": "https://schema.org",
         "@type": "WebSite",
         "name": "Esubalew Chekol",
-        "alternateName": ["Esubalew", "esubalew.dev"],
+        "alternateName": ["Esubalew", "esubalew.et"],
         "url": CANONICAL_SITE_URL,
         "description": "Software engineer in Addis Ababa, Ethiopia: Rust, Python, C#, AI/ML, full-stack. Portfolio, projects, open source, blog, and resume.",
         "publisher": {
@@ -675,7 +691,7 @@ def build_home(posts: list[dict] | None = None):
         keywords=meta.get("keywords", ""),
         og_title=meta.get("og_title", meta.get("title", "")),
         og_description=meta.get("og_description", meta.get("description", "")),
-        og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
+        og_image=f"{CANONICAL_SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
         og_image_alt=meta.get("og_image_alt", "Esubalew Chekol - Software Engineer & AI Researcher"),
         og_type=meta.get("og_type", "website"),
         canonical_url=CANONICAL_SITE_URL,
@@ -747,7 +763,7 @@ def build_blog_index(posts: list[dict]):
         keywords="software engineering blog, Rust, Python, machine learning, Addis Ababa developer, Ethiopia, PyO3, Telegram bots, technical blog, Esubalew Chekol",
         og_title="Blog | Esubalew Chekol",
         og_description="Technical blog: Rust, Python, ML, DevOps — by Esubalew Chekol (Addis Ababa). Work with me for consulting and hiring.",
-        og_image=f"{SITE_URL}/assets/og-blog.png",
+        og_image=f"{CANONICAL_SITE_URL}/assets/og-blog.png",
         og_image_alt="Blog | Esubalew Chekol",
         og_type="website",
         canonical_url=blog_url,
@@ -818,7 +834,7 @@ def build_blog_tag_pages(posts: list[dict]):
             keywords=f"{tag}, blog, software engineering, Esubalew Chekol",
             og_title=f"{tag} Articles | Esubalew Chekol",
             og_description=f"{len(tag_posts_sorted)} articles about {tag}.",
-            og_image=f"{SITE_URL}/assets/og-blog.png",
+            og_image=f"{CANONICAL_SITE_URL}/assets/og-blog.png",
             og_image_alt=f"{tag} Articles | Esubalew Chekol",
             og_type="website",
             canonical_url=tag_url,
@@ -861,7 +877,7 @@ def build_blog_tag_pages(posts: list[dict]):
         keywords="blog topics, tags, Rust, Python, machine learning, tutorials",
         og_title="Blog Topics | Esubalew Chekol",
         og_description="Browse articles by topic.",
-        og_image=f"{SITE_URL}/assets/og-blog.png",
+        og_image=f"{CANONICAL_SITE_URL}/assets/og-blog.png",
         og_image_alt="Blog Topics | Esubalew Chekol",
         og_type="website",
         canonical_url=tags_index_url,
@@ -896,7 +912,7 @@ def build_blog_posts(posts: list[dict]):
             keywords=post["meta"].get("keywords", ""),
             og_title=post["meta"].get("og:title", post["title"]),
             og_description=post["meta"].get("og:description", post["description"]),
-            og_image=f"{SITE_URL}{post['meta'].get('og:image', '/assets/og-blog.png')}",
+            og_image=f"{CANONICAL_SITE_URL}{post['meta'].get('og:image', '/assets/og-blog.png')}",
             og_image_alt=post["meta"].get("og:image:alt", f"{post['title']} - Esubalew Chekol"),
             og_type="article",
             canonical_url=canonical_url(post["url"]),
@@ -951,7 +967,7 @@ def build_projects():
         keywords=meta.get("keywords", ""),
         og_title=meta.get("og_title", "Projects"),
         og_description=meta.get("og_description", ""),
-        og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-projects.png')}",
+        og_image=f"{CANONICAL_SITE_URL}{meta.get('og_image', '/assets/og-projects.png')}",
         og_image_alt=meta.get("og_image_alt", "Projects - Esubalew Chekol"),
         og_type="website",
         canonical_url=page_url,
@@ -1007,7 +1023,7 @@ def build_resume():
         keywords=meta.get("keywords", ""),
         og_title=meta.get("og_title", "Resume"),
         og_description=meta.get("og_description", ""),
-        og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-resume.png')}",
+        og_image=f"{CANONICAL_SITE_URL}{meta.get('og_image', '/assets/og-resume.png')}",
         og_image_alt=meta.get("og_image_alt", "Resume - Esubalew Chekol"),
         og_type="profile",
         canonical_url=canonical_url("/resume"),
@@ -1053,7 +1069,7 @@ def build_links():
         keywords=meta.get("keywords", ""),
         og_title=meta.get("og_title", "Links"),
         og_description=meta.get("og_description", ""),
-        og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
+        og_image=f"{CANONICAL_SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
         og_image_alt=meta.get("og_image_alt", "Links - Esubalew Chekol"),
         og_type="website",
         canonical_url=canonical_url("/links"),
@@ -1123,7 +1139,7 @@ def build_writing():
         keywords=meta.get("keywords", ""),
         og_title=meta.get("og_title", title),
         og_description=meta.get("og_description", description),
-        og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
+        og_image=f"{CANONICAL_SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
         og_image_alt=meta.get("og_image_alt", "Writing - Esubalew Chekol"),
         og_type="website",
         canonical_url=page_url,
@@ -1443,7 +1459,7 @@ def build_fidel():
         "Amharic pronunciation, learn Amharic, ፊደል, Ethiopian language"
     )
     page_url = canonical_url("/fidel")
-    og_image = f"{SITE_URL}/assets/og-fidel.png"
+    og_image = f"{CANONICAL_SITE_URL}/assets/og-fidel.png"
     breadcrumb = _writing_crumbs(("ፊደል", page_url))
     structured_data_json = _fidel_structured_data(
         title, subtitle, description, page_url, og_image
@@ -1524,7 +1540,7 @@ def build_work_with_me():
         keywords=meta.get("keywords", ""),
         og_title=meta.get("og_title", title),
         og_description=meta.get("og_description", meta.get("description", "")),
-        og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
+        og_image=f"{CANONICAL_SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
         og_image_alt=meta.get("og_image_alt", "Work with me — Esubalew Chekol"),
         og_type="website",
         canonical_url=page_url,
@@ -1649,7 +1665,7 @@ def build_adera():
     '''
 
     page_url = canonical_url("/adera")
-    og_image = f"{SITE_URL}{meta.get('og_image', '/assets/adera-cover.jpg')}"
+    og_image = f"{CANONICAL_SITE_URL}{meta.get('og_image', '/assets/adera-cover.jpg')}"
     description = meta.get("description", "")
     breadcrumb = _writing_crumbs(("Adera", page_url))
     book_schema = adera_book_schema(page_url, og_image, description)
@@ -1759,7 +1775,7 @@ def build_contributions():
         keywords=meta.get("keywords", ""),
         og_title=meta.get("og_title", title),
         og_description=meta.get("og_description", meta.get("description", "")),
-        og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-projects.png')}",
+        og_image=f"{CANONICAL_SITE_URL}{meta.get('og_image', '/assets/og-projects.png')}",
         og_image_alt=meta.get("og_image_alt", "Open source contributions - Esubalew Chekol"),
         og_type=meta.get("og_type", "website"),
         canonical_url=canonical_url("/contributions"),
@@ -1823,7 +1839,7 @@ def build_wegoch():
                 str(meta.get("og_description") or meta.get("description") or ""),
                 str(title), body, "wegoch",
             ),
-            og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
+            og_image=f"{CANONICAL_SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
             og_image_alt=meta.get("og_image_alt", f"{title} - Esubalew Chekol"),
             og_type="article",
             canonical_url=canonical,
@@ -1898,7 +1914,7 @@ def build_getem():
                 str(meta.get("og_description") or meta.get("description") or ""),
                 str(title), body, "getem",
             ),
-            og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
+            og_image=f"{CANONICAL_SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
             og_image_alt=meta.get("og_image_alt", f"{title} - Esubalew Chekol"),
             og_type="article",
             canonical_url=canonical,
@@ -2027,7 +2043,7 @@ def build_medebil():
                 str(meta.get("og_description") or meta.get("description") or ""),
                 str(title), body, "medebil",
             ),
-            og_image=f"{SITE_URL}{meta.get('og_image', f'/assets/og-medebil-{slug}.png')}",
+            og_image=f"{CANONICAL_SITE_URL}{meta.get('og_image', f'/assets/og-medebil-{slug}.png')}",
             og_image_alt=meta.get("og_image_alt", f"{title} - Esubalew Chekol"),
             og_type="article",
             canonical_url=canonical,
@@ -2220,12 +2236,21 @@ def _mezmur_public_slugs() -> dict[str, str]:
 
 def _mezmur_redirect_html(title: str, dest: str) -> str:
     safe_dest = html_lib.escape(dest, quote=True)
+    canonical = canonical_url(dest)
+    safe_canonical = html_lib.escape(canonical, quote=True)
+    image_path = "/assets/og-metsehaf.png" if dest.startswith("/metsehaf") else "/assets/og-mezmur.png"
+    safe_image = html_lib.escape(absolute_canonical(image_path), quote=True)
+    description = html_lib.escape(f"Redirect to the canonical page: {canonical}", quote=True)
     return (
         "<!DOCTYPE html>\n<html lang=\"am\"><head><meta charset=\"utf-8\">"
         f"<title>{html_lib.escape(title)}</title>"
+        f'<meta name="description" content="{description}">'
         '<meta name="robots" content="noindex, follow">'
-        f"<link rel=\"canonical\" href=\"{html_lib.escape(canonical_url(dest), quote=True)}\">"
-        f"<meta http-equiv=\"refresh\" content=\"0;url={safe_dest}\">"
+        f'<link rel="canonical" href="{safe_canonical}">'
+        f'<meta property="og:url" content="{safe_canonical}">'
+        f'<meta property="og:image" content="{safe_image}">'
+        f'<meta name="twitter:image" content="{safe_image}">'
+        f'<meta http-equiv="refresh" content="0;url={safe_dest}">'
         f"<script>location.replace({json.dumps(dest)}+location.hash)</script></head>"
         f"<body><p><a href=\"{safe_dest}\">{html_lib.escape(title)}</a></p></body></html>\n"
     )
@@ -2881,7 +2906,7 @@ def build_mezmur():
             keywords=_mezmur_clean_keywords(str(meta.get("keywords", ""))),
             og_title=meta.get("og_title", meta.get("title", "")),
             og_description=og_description,
-            og_image=f"{SITE_URL}/assets/og-mezmur-{file_slug}.png",
+            og_image=f"{CANONICAL_SITE_URL}/assets/og-mezmur-{file_slug}.png",
             og_image_alt=meta.get("og_image_alt", f"{title} - መዝሙር | Esubalew Chekol"),
             canonical_url=canonical,
             content=content_html,
@@ -3127,7 +3152,7 @@ def build_misbak():
             keywords=meta.get("keywords", ""),
             og_title=meta.get("og:title", meta.get("title", "")),
             og_description=og_description,
-            og_image=f"{SITE_URL}{meta.get('og:image', '/assets/og-image.png')}",
+            og_image=f"{CANONICAL_SITE_URL}{meta.get('og:image', '/assets/og-image.png')}",
             og_image_alt=meta.get("og:image:alt", f"{title} - ምስባክ | Esubalew Chekol"),
             canonical_url=canonical,
             source_section=source_html,
@@ -3359,7 +3384,7 @@ def build_himamat():
         keywords="ህማማት, ዕለተ ዐርብ ስቅለት, Siklet, Ethiopian Easter, Ehud, EOTC, liturgy",
         og_title=f"{title} - ዕለተ ዐርብ ስቅለት",
         og_description=subtitle,
-        og_image=f"{SITE_URL}/assets/og-himamat.png",
+        og_image=f"{CANONICAL_SITE_URL}/assets/og-himamat.png",
         canonical_url=canonical,
         body_text=body_text,
         breadcrumb_json=breadcrumb,
@@ -3423,7 +3448,7 @@ def build_kidase():
         keywords="ቅዳሴ, Kidase, liturgy, Ethiopian Orthodox, Ge'ez, mytewahdo",
         og_title="ቅዳሴ | Kidase | Esubalew Chekol",
         og_description="ሥርዓተ ቅዳሴና ፍሬ ቅዳሴዎች።",
-        og_image=f"{SITE_URL}/assets/og-kidase.png",
+        og_image=f"{CANONICAL_SITE_URL}/assets/og-kidase.png",
         canonical_url=canonical_url("/kidase"),
         breadcrumb_json=kidase_breadcrumb,
         content=list_html,
@@ -3455,7 +3480,7 @@ def build_kidase():
             ("ቅዳሴ", canonical_url("/kidase")),
             (title, canonical),
         )
-        og_image_path = f"{SITE_URL}/assets/og-kidase-{slug}.png"
+        og_image_path = f"{CANONICAL_SITE_URL}/assets/og-kidase-{slug}.png"
         html = render_template(
             template_item,
             title=title,
@@ -3534,7 +3559,7 @@ def build_tselote_negih():
         keywords="ጸሎተ ነግህ, Kidan, Covenant, Ethiopian Orthodox, Ge'ez, prayers",
         og_title="ጸሎተ ነግህ | Esubalew Chekol",
         og_description="ጸሎተ ነግህ – Prayer of the Covenant: daily morning service of prayer and supplication.",
-        og_image=f"{SITE_URL}/assets/og-tselote-negih.png",
+        og_image=f"{CANONICAL_SITE_URL}/assets/og-tselote-negih.png",
         canonical_url=canonical_url("/tselote-negih"),
         breadcrumb_json=tselote_breadcrumb,
         content=list_html,
@@ -3591,7 +3616,7 @@ def build_tselote_negih():
             keywords="ጸሎተ ነግህ, Ge'ez, Ethiopian Orthodox",
             og_title=f"{title} – ጸሎተ ነግህ | Esubalew Chekol",
             og_description=description,
-            og_image=f"{SITE_URL}/assets/og-tselote-negih-{slug}.png",
+            og_image=f"{CANONICAL_SITE_URL}/assets/og-tselote-negih-{slug}.png",
             og_image_alt=f"{title} – ጸሎተ ነግህ | Esubalew Chekol",
             canonical_url=canonical,
             body_html=body_html,
@@ -4035,7 +4060,7 @@ def build_metsehaf():
         keywords="መጽሐፍ, Books, ማኅሌት, መልክአ, ውዳሴ ማርያም, Ethiopian Orthodox, Ge'ez, awdemehret",
         og_title="መጽሐፍ | Books | Esubalew Chekol",
         og_description="Ethiopian Orthodox liturgical books: prayers, mahlet, and melka.",
-        og_image=f"{SITE_URL}/assets/og-metsehaf.png",
+        og_image=f"{CANONICAL_SITE_URL}/assets/og-metsehaf.png",
         canonical_url=canonical_url("/metsehaf"),
         breadcrumb_json=metsehaf_breadcrumb,
         content=list_html,
@@ -4087,7 +4112,7 @@ def build_metsehaf():
             keywords="መጽሐፍ, Ge'ez, Ethiopian Orthodox, liturgical book",
             og_title=f"{page_title} – መጽሐፍ | Esubalew Chekol",
             og_description=_item_meta_description(page_title, body_html, "metsehaf"),
-            og_image=f"{SITE_URL}/assets/og-metsehaf-{og_name}.png",
+            og_image=f"{CANONICAL_SITE_URL}/assets/og-metsehaf-{og_name}.png",
             og_image_alt=f"{page_title} – መጽሐፍ | Esubalew Chekol",
             canonical_url=canonical,
             body_html=body_html,
@@ -4308,7 +4333,7 @@ def build_mezmur_index(works: list[dict]):
         keywords="መዝሙር, Mezmur, Ethiopian Orthodox, Tewahedo, hymns, mezmurat, spiritual songs, Amharic",
         og_title="መዝሙር – Ethiopian Orthodox Mezmur | Esubalew Chekol",
         og_description="Ethiopian Orthodox Tewahedo Church hymn lyrics in Amharic.",
-        og_image=f"{SITE_URL}/assets/og-mezmur.png",
+        og_image=f"{CANONICAL_SITE_URL}/assets/og-mezmur.png",
         og_image_alt="መዝሙር - Esubalew Chekol",
         canonical_url=section_url,
         content=list_html,
@@ -4399,7 +4424,7 @@ def build_geez():
             keywords=meta.get("keywords", ""),
             og_title=meta.get("og:title", meta.get("title", "")),
             og_description=og_description,
-            og_image=f"{SITE_URL}{meta.get('og:image', '/assets/og-image.png')}",
+            og_image=f"{CANONICAL_SITE_URL}{meta.get('og:image', '/assets/og-image.png')}",
             og_image_alt=meta.get("og:image:alt", f"{title} - Ge'ez | Esubalew Chekol"),
             canonical_url=canonical,
             geez_text=geez_text_html,
@@ -4468,7 +4493,7 @@ def build_cs():
             keywords=meta.get("keywords", ""),
             og_title=meta.get("og_title", meta.get("title", "")),
             og_description=meta.get("og_description", meta.get("description", "")),
-            og_image=f"{SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
+            og_image=f"{CANONICAL_SITE_URL}{meta.get('og_image', '/assets/og-image.png')}",
             og_image_alt=meta.get("og_image_alt", f"{title} - Esubalew Chekol"),
             canonical_url=canonical,
             date=date_str,
@@ -4578,7 +4603,7 @@ def build_metshaf_qidus():
         keywords="መጽሐፍ ቅዱስ, Ethiopic Bible, Ge'ez, Ethiopian Orthodox, Biblia Aethiopica, ኦሪት, መዝሙራት",
         og_title="መጽሐፍ ቅዱስ — Ethiopic Bible",
         og_description="The complete Ethiopic Bible in Ge'ez script",
-        og_image=f"{SITE_URL}/assets/og-metshaf-qidus.png",
+        og_image=f"{CANONICAL_SITE_URL}/assets/og-metshaf-qidus.png",
         canonical_url=canonical_url("/metshaf-qidus"),
         breadcrumb_json=mq_breadcrumb,
         content=index_html,
@@ -4621,7 +4646,7 @@ def build_metshaf_qidus():
             ("መጽሐፍ ቅዱስ", canonical_url("/metshaf-qidus")),
             (geez, canonical),
         )
-        book_og = f"{SITE_URL}/assets/og-metshaf-qidus-{slug}.png"
+        book_og = f"{CANONICAL_SITE_URL}/assets/og-metshaf-qidus-{slug}.png"
         book_html = render_template(
             tpl_book,
             title_tag=f"{geez} — {latin} | መጽሐፍ ቅዱስ | Esubalew Chekol",
@@ -4681,7 +4706,7 @@ def build_metshaf_qidus():
                 (geez, canonical_url(f"/metshaf-qidus/{slug}")),
                 (f"Ch. {ch}", ch_canonical),
             )
-            ch_og = f"{SITE_URL}/assets/og-metshaf-qidus-{slug}-{ch}.png"
+            ch_og = f"{CANONICAL_SITE_URL}/assets/og-metshaf-qidus-{slug}-{ch}.png"
             ch_html = render_template(
                 tpl_chapter,
                 title_tag=f"{geez} {ch} — {latin} | መጽሐፍ ቅዱስ | Esubalew Chekol",
@@ -4771,7 +4796,7 @@ def build_works_index(works: list[dict], section: str, config: dict):
         keywords=config["keywords"],
         og_title=config["og_title"],
         og_description=config["og_description"],
-        og_image=f"{SITE_URL}/assets/og-{section}.png",
+        og_image=f"{CANONICAL_SITE_URL}/assets/og-{section}.png",
         og_image_alt=config.get("og_image_alt", f"{config['title']} - Esubalew Chekol"),
         canonical_url=section_url,
         content=list_html,
@@ -4803,7 +4828,7 @@ def build_404():
         keywords="",
         og_title="404 - Page Not Found",
         og_description="The page you're looking for doesn't exist.",
-        og_image=f"{SITE_URL}/assets/og-404.png",
+        og_image=f"{CANONICAL_SITE_URL}/assets/og-404.png",
         og_image_alt="404 - Esubalew Chekol",
         og_type="website",
         canonical_url=f"{CANONICAL_SITE_URL}/404.html",
@@ -5096,7 +5121,7 @@ def generate_og_images():
 def main():
     """Build the site."""
     print("\nBuilding site...\n")
-    if SITE_URL != "https://esubalew.dev":
+    if SITE_URL != "https://esubalew.et":
         print(f"  SITE_URL = {SITE_URL} (assets) | CANONICAL_SITE_URL = {CANONICAL_SITE_URL} (SEO)\n")
     generate_og_images()
     print()
@@ -5122,12 +5147,20 @@ def main():
     medebil = build_medebil()
     notes_stub = OUTPUT / "notes"
     notes_stub.mkdir(exist_ok=True)
+    notes_canonical = canonical_url("/medebil")
+    notes_image = absolute_canonical("/assets/og-medebil.png")
     (notes_stub / "index.html").write_text(
         '<!DOCTYPE html><html lang="am"><head>'
         '<meta charset="utf-8">'
-        '<link rel="canonical" href="/medebil/">'
+        '<title>Medebil – Poems by others | Esubalew Chekol</title>'
+        f'<meta name="description" content="Redirect to the canonical page: {notes_canonical}">'
+        f'<link rel="canonical" href="{notes_canonical}">'
+        f'<meta property="og:url" content="{notes_canonical}">'
+        f'<meta property="og:image" content="{notes_image}">'
+        f'<meta name="twitter:image" content="{notes_image}">'
+        '<meta name="robots" content="noindex, follow">'
         '<meta http-equiv="refresh" content="0;url=/medebil/">'
-        '<title>መድብል</title></head><body>'
+        '</head><body>'
         '<p><a href="/medebil/">መድብል</a></p></body></html>\n',
         encoding='utf-8',
     )

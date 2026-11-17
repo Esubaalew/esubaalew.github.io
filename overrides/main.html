@@ -42,7 +42,12 @@
     {% endif %}
     
     {% if page.meta and page.meta['og:image'] %}
-      {% set og_image = config.site_url ~ "/" ~ page.meta['og:image'] %}
+      {% set raw_og = page.meta['og:image'] %}
+      {% if raw_og.startswith('http://') or raw_og.startswith('https://') %}
+        {% set og_image = raw_og %}
+      {% else %}
+        {% set og_image = config.site_url ~ "/" ~ raw_og.lstrip("/") %}
+      {% endif %}
     {% elif page.file.src_path.startswith('blog/') %}
       {% set og_image = config.site_url ~ "/assets/og-blog.png" %}
     {% endif %}

@@ -109,6 +109,6 @@ Strong foundation in software engineering, database systems, and information tec
 
 ## Portfolio & contact
 
-**Full project list:** [Projects](projects.md) · **OSS activity:** [Contributions](https://esubalew.dev/contributions/) · **Engagement:** [Work with me](work-with-me.md)
+**Full project list:** [Projects](projects.md) · **OSS activity:** [Contributions](/contributions/) · **Engagement:** [Work with me](work-with-me.md)
 
 [hi@esubalew.et](mailto:hi@esubalew.et) · [GitHub](https://github.com/Esubaalew) · [LinkedIn](https://linkedin.com/in/esubaalew)

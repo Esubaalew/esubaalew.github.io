@@ -358,5 +358,5 @@ Want to read this in another format? <a href="/blog/do-we-have-functions-in-func
 <p id="fn1"><sup>1</sup> FuncScript is a superset of JSON that overlaps with much of JavaScript syntax yet introduces its own twists. <a href="https://www.funcscript.org/" target="_blank">FuncScript</a></p>
 <p id="fn2"><sup>2</sup> fs-cli is the command line interface for executing FuncScript expressions. <a href="https://www.funcscript.org/developers/fs-cli/" target="_blank">fs-cli</a></p>
 <p id="fn3"><sup>3</sup> FuncScript Studio is a web-based environment for experimenting with FuncScript. <a href="https://www.funcscript.org/fsstudio/" target="_blank">FuncScript Studio</a></p>
-<p id="fn4"><sup>4</sup> run is a universal multi-language runner and smart REPL written in Rust that lets you execute code in 25+ languages from the command line. <a href="https://run.esubalew.dev/" target="_blank">run</a></p>
+<p id="fn4"><sup>4</sup> run is a universal multi-language runner and smart REPL written in Rust that lets you execute code in 25+ languages from the command line. <a href="https://run.esubalew.et/" target="_blank">run</a></p>
 </div>

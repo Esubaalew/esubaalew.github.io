@@ -136,7 +136,7 @@ npx fs-cli "'38934'"
 
 ## Numbers are limited so take care
 
-If I try an extremely large number it will break or maybe panic. I'll use [run](https://run.esubalew.dev/)<sup>2</sup> to compare with Python. This means if we are not careful, mathematical operations may lead to the FuncScript limit and cause hidden bugs.
+If I try an extremely large number it will break or maybe panic. I'll use [run](https://run.esubalew.et/)<sup>2</sup> to compare with Python. This means if we are not careful, mathematical operations may lead to the FuncScript limit and cause hidden bugs.
 
 It is true that unlike the reality of the world which says numbers are unlimited (since the term infinity), they are limited when it comes to the programming world. We have two types of limits about how large the number we can write in a computer: **physical limit** and **implementation limit**. The former is the limit of our machine's RAM and the latter is the limit set by the implementation of the underlying programming languages we use.
 
@@ -193,4 +193,4 @@ fs-cli is a powerful tool for working with FuncScript expressions from the comma
 
 <sup>1</sup> A read–eval–print loop (REPL), also termed an interactive toplevel or language shell, is a simple interactive computer programming environment that takes single user inputs, executes them, and returns the result to the user. [Read–eval–print loop](https://en.wikipedia.org/wiki/Read%E2%80%93eval%E2%80%93print_loop)
 
-<sup>2</sup> run is a universal multi-language runner and smart REPL written in Rust. [run](https://run.esubalew.dev/)
+<sup>2</sup> run is a universal multi-language runner and smart REPL written in Rust. [run](https://run.esubalew.et/)
