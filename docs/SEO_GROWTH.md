@@ -51,8 +51,8 @@ Publish or refresh on a cadence you can sustain (e.g. **monthly**). Prefer **one
 
 ### Setup (once)
 
-1. **Google Search Console** — verify `https://esubalew.dev` (DNS or HTML tag; tag can be injected via `GOOGLE_SITE_VERIFICATION` env in builds — see `build.py`).
-2. **Submit sitemap** — `https://esubalew.dev/sitemap.xml`.
+1. **Google Search Console** — verify `https://esubalew.et` (DNS or HTML tag; tag can be injected via `GOOGLE_SITE_VERIFICATION` env in builds — see `build.py`).
+2. **Submit sitemap** — `https://esubalew.et/sitemap.xml`.
 3. **Google Analytics** (optional) — `mkdocs.yml` uses `GOOGLE_ANALYTICS_KEY`; the static build uses `build.py`; use GSC as the source of truth for search if GA is not wired to the same deployment.
 
 ### Monthly (30 minutes)
@@ -66,7 +66,7 @@ Publish or refresh on a cadence you can sustain (e.g. **monthly**). Prefer **one
 
 ### Targets (realistic)
 
-- Grow **branded** impressions and clicks (`Esubalew Chekol`, `esubalew.dev`).
+- Grow **branded** impressions and clicks (`Esubalew Chekol`, `esubalew.et`).
 - Add **2–4** non-brand technical queries with steady impressions over 3–6 months.
 - Improve **CTR** on home and Work with me by testing titles in Search Console (iterate title/description in frontmatter).
 

@@ -134,9 +134,9 @@ def _generate_og_pillow(title: str, png_path: Path) -> bool:
             footer_font = ImageFont.truetype("Arial", 18)
         except (OSError, IOError):
             footer_font = ImageFont.load_default()
-    fb = draw.textbbox((0, 0), "esubalew.dev", font=footer_font)
+    fb = draw.textbbox((0, 0), "esubalew.et", font=footer_font)
     fw = fb[2] - fb[0]
-    draw.text(((OUTPUT_WIDTH - fw) // 2, 565), "esubalew.dev", font=footer_font, fill=grey)
+    draw.text(((OUTPUT_WIDTH - fw) // 2, 565), "esubalew.et", font=footer_font, fill=grey)
     img.save(png_path, "PNG")
     return True
 
@@ -192,7 +192,7 @@ def generate_svg(title: str) -> str:
   <line x1="300" y1="{underline_y}" x2="900" y2="{underline_y}" stroke="#666" stroke-width="1" stroke-opacity="0.3"/>
   
   <!-- Footer -->
-  <text x="{OUTPUT_WIDTH // 2}" y="580" fill="#666" font-family="Arial, sans-serif" font-size="18" text-anchor="middle">esubalew.dev</text>
+  <text x="{OUTPUT_WIDTH // 2}" y="580" fill="#666" font-family="Arial, sans-serif" font-size="18" text-anchor="middle">esubalew.et</text>
 </svg>'''
     
     return svg

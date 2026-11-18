@@ -1,7 +1,7 @@
 site_name: Esubalew Chekol
 site_description: Software engineer in Addis Ababa — Rust, Python, C#, AI/ML, full-stack. Portfolio, work-with-me, projects, blog, resume. (Full site uses build.py + dist/; this preview is docs-only.)
 site_author: Esubalew Chekol
-site_url: https://esubalew.dev
+site_url: https://esubalew.et
 
 repo_name: Esubaalew/esubaalew.github.io
 repo_url: https://github.com/Esubaalew/esubaalew.github.io

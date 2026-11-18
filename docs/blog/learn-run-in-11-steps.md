@@ -11,7 +11,7 @@ og:image: "/blog/og-learn-run-in-11.png"
 og:type: "article"
 ---
 
-> A short, eleven-step tour of [`run`](https://run.esubalew.dev/) (the `run-kit` CLI). Each step is small on purpose: read it, type the line, watch what happens, move on.
+> A short, eleven-step tour of [`run`](https://run.esubalew.et/) (the `run-kit` CLI). Each step is small on purpose: read it, type the line, watch what happens, move on.
 
 If you want the full reference and deeper Rust integration story, the existing tutorial is here: [run: Universal Multi-Language Runner & Persistent REPL](/blog/run-universal-multi-language-runner/).
 
@@ -342,7 +342,7 @@ A quick-reference cheatsheet for everything you've learned. Bookmark this.
 | Turn off auto-detect       | `:detect off` (one session) or `export RUN_DETECT=off` (permanent)                   |
 | Install v2 (WASI)          | `cargo install run-kit --features v2`                                                |
 
-Want to go deeper? Try the full docs at [run.esubalew.dev](https://run.esubalew.dev/), or read the longer post: [run: Universal Multi-Language Runner & Persistent REPL](/blog/run-universal-multi-language-runner/).
+Want to go deeper? Try the full docs at [run.esubalew.et](https://run.esubalew.et/), or read the longer post: [run: Universal Multi-Language Runner & Persistent REPL](/blog/run-universal-multi-language-runner/).
 
 ---
 

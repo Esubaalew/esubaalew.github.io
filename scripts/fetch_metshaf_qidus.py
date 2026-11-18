@@ -29,7 +29,7 @@ BASE_URL = "https://www.tau.ac.il/~hacohen"
 BIBLIA_URL = f"{BASE_URL}/Biblia.html"
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; EsubalewPortfolio/1.0; +https://esubalew.dev)"
+    "User-Agent": "Mozilla/5.0 (compatible; EsubalewPortfolio/1.0; +https://esubalew.et)"
 }
 
 SLUG_TO_URL_MAP = {
