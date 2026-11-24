@@ -2,7 +2,7 @@
 title: "Esubalew Chekol | Software Engineer · Rust, Python, AI · Ethiopia"
 hero_title: "Esubalew Chekol"
 subtitle: "Software engineer in Addis Ababa · Rust, Python, C# · MSc AI · Production systems"
-description: "Esubalew Chekol: software engineer in Addis Ababa, Ethiopia. Rust, Python, C#, AI/ML, full-stack, and land-information systems at INTAPS. Hire, collaborate, or read the resume."
+description: "Esubalew Chekol: software engineer in Addis Ababa, Ethiopia. Maker of Birur, an Android debt and budget tracker (formerly Hisabe). Rust, Python, C#, and land-information systems at INTAPS."
 keywords: "Esubalew Chekol, software engineer Ethiopia, Addis Ababa developer, Rust Python C#, AI engineer Ethiopia, full stack developer Ethiopia, freelance software Ethiopia, INTAPS, open source"
 og_title: "Esubalew Chekol — Software Engineer & AI (Ethiopia)"
 og_description: "Building production software in Rust, Python, and C#. MSc AI at AAU. Projects, resume, and how to work together."

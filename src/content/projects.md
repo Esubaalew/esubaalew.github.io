@@ -1,7 +1,7 @@
 ---
 title: "Projects"
 description: "Software projects by Esubalew Chekol: run-kit (Rust polyglot runner), production cadastre systems, ML/NLP bots, PyO3 tools, Django and Next.js apps — Ethiopia and remote."
-keywords: "Esubalew Chekol projects, Rust projects, Python projects, open source, run-kit, Telegram bots, machine learning, web development, PyO3, Django, FastAPI, Next.js, Ethiopian developer, software portfolio, Star Growth, AfrimPy, land administration GIS"
+keywords: "Esubalew Chekol projects, Birur, Hisabe, Android debt tracker, budget app, IOU tracker, run-kit, Rust projects, Python projects, open source, Telegram bots, machine learning, Ethiopian developer"
 og_title: "Projects | Esubalew Chekol"
 og_description: "Shipped systems and OSS: Rust tooling, ML, Telegram bots, web apps, and large-scale GIS — with problem → outcome notes."
 og_image: "/assets/og-projects.png"
@@ -17,6 +17,8 @@ Portfolio of **open-source tools**, **production client work**, and **experiment
 ## Apps on Google Play
 
 ### [Birur: Debt & Budget Tracker](https://play.google.com/store/apps/details?id=com.hisabe.app)
+
+Birur (formerly Hisabe, package `com.hisabe.app`) is the Android app for debts, shared IOUs, and personal budgets. It works offline, in any currency. Site: [hisabe.esubalew.et](https://hisabe.esubalew.et).
 
 **Problem:** Shared debts and personal budgets need a private record, without an account.
 
