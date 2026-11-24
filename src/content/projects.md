@@ -18,7 +18,7 @@ Portfolio of **open-source tools**, **production client work**, and **experiment
 
 ### [Birur: Debt & Budget Tracker](https://play.google.com/store/apps/details?id=com.hisabe.app)
 
-Birur (formerly Hisabe, package `com.hisabe.app`) is the Android app for debts, shared IOUs, and personal budgets. It works offline, in any currency. Site: [hisabe.esubalew.et](https://hisabe.esubalew.et).
+Birur (formerly Hisabe, package `com.hisabe.app`) is the Android app for debts, shared IOUs, and personal budgets. It works offline, in any currency. Site: [birur.esubalew.et](https://birur.esubalew.et).
 
 **Problem:** Shared debts and personal budgets need a private record, without an account.
 
@@ -26,7 +26,7 @@ Birur (formerly Hisabe, package `com.hisabe.app`) is the Android app for debts, 
 
 **Stack:** Android — **On Google Play**
 
-[hisabe.esubalew.et](https://hisabe.esubalew.et) · [Developer page](https://play.google.com/store/apps/dev?id=5474741118538347115)
+[birur.esubalew.et](https://birur.esubalew.et) · [Developer page](https://play.google.com/store/apps/dev?id=5474741118538347115)
 
 ---
 
