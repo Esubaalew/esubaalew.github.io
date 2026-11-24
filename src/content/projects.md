@@ -14,6 +14,20 @@ Portfolio of **open-source tools**, **production client work**, and **experiment
 
 ---
 
+## Apps on Google Play
+
+### [Birur: Debt & Budget Tracker](https://play.google.com/store/apps/details?id=com.hisabe.app)
+
+**Problem:** Debts and household budgets get scattered across chats and notes.
+
+**Outcome:** A published Android app that keeps debts, payments, and budgets on the phone, with optional Google Drive backup. Listed as **Birur** by **Esubalew Emenesh**.
+
+**Stack:** Android · Kotlin — **On Google Play**
+
+[App site](https://hisabe.esubalew.et) · [Developer page](https://play.google.com/store/apps/dev?id=5474741118538347115)
+
+---
+
 ## Featured
 
 ### [run-kit](https://github.com/Esubaalew/run)

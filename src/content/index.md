@@ -22,6 +22,7 @@ I build mission-critical **cadastre and land administration** systems at **INTAP
 
 ### Featured work
 
+- **[Birur: Debt & Budget Tracker](https://play.google.com/store/apps/details?id=com.hisabe.app)** — Android app on Google Play for debts and budgets. Site: [hisabe.esubalew.et](https://hisabe.esubalew.et).
 - **[run-kit](https://github.com/Esubaalew/run)** — one CLI for 25+ languages, stateful REPL, CI-friendly workflows. Rust. More on [Projects](/projects/).
 - **[Cadastral Information System](https://intaps.et)** (INTAPS) — production cadastre (v10) for major Ethiopian cities. C#, ASP.NET Core, PostgreSQL.
 
