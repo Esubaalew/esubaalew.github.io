@@ -28,4 +28,10 @@ I build mission-critical **cadastre and land administration** systems at **INTAP
 
 [All projects](/projects/) · [Open-source PRs](/contributions/)
 
+### Ethiopic texts and music
+
+- **[መጽሐፍ ቅዱስ](/metshaf-qidus/)**: the Ethiopic Old Testament and deuterocanonical books in Ge'ez, one page per chapter.
+- **[መዝሙር](/mezmur/)**: lyrics of Ethiopian Orthodox Tewahedo hymns.
+- **[ወረብ](https://wereb.esubalew.et)**: an audio collection of Ethiopian Orthodox wereb, one page per track.
+
 <p class="home-quiet">More on the <a href="/blog/">blog</a>. Poems, Ge'ez, and liturgy live under <a href="/writing/">Writing</a>.</p>

@@ -777,6 +777,9 @@ def build_blog_index(posts: list[dict]):
     print("✓ Built blog/index.html")
 
 
+MIN_INDEXABLE_TAG_POSTS = 2
+
+
 def build_blog_tag_pages(posts: list[dict]):
     """Generate /blog/tags/<slug>/ archive pages for each tag found in blog posts."""
     all_tags = extract_all_tags(posts)
@@ -840,6 +843,11 @@ def build_blog_tag_pages(posts: list[dict]):
             canonical_url=tag_url,
             content=content_html,
             website_schema_script=extra_schema,
+            **(
+                {}
+                if len(tag_posts_sorted) >= MIN_INDEXABLE_TAG_POSTS
+                else {"robots_meta": "noindex, follow", "googlebot_meta": "noindex, follow"}
+            ),
         )
 
         tag_dir = tags_base / slug
@@ -4463,6 +4471,7 @@ def build_cs():
     template = read_template("cs.html")
     output_base = OUTPUT / "cs"
     output_base.mkdir(exist_ok=True)
+    blog_slugs = {p.stem for p in BLOG.glob("*.md") if p.stem != "index"}
     
     for md_file in cs_dir.glob("*.md"):
         content = md_file.read_text(encoding="utf-8")
@@ -4479,7 +4488,9 @@ def build_cs():
         content_html = render_markdown(body)
         
         title = meta.get("title", slug.replace("-", " ").title())
-        canonical = canonical_url(url)
+        # A post that also exists under /blog/ keeps /blog/ as the one canonical URL.
+        duplicate_of_blog = slug in blog_slugs
+        canonical = canonical_url(f"/blog/{slug}") if duplicate_of_blog else canonical_url(url)
         breadcrumb = breadcrumb_json_list([
             ("Home", CANONICAL_SITE_URL),
             ("CS", canonical_url("/cs")),
@@ -4515,6 +4526,7 @@ def build_cs():
             "date_humanized": humanize_date(date),
             "description": meta.get("description", ""),
             "type": "cs",
+            "duplicate_of_blog": duplicate_of_blog,
         })
     
     articles.sort(key=lambda x: x["date"], reverse=True)
@@ -4809,6 +4821,24 @@ def build_works_index(works: list[dict], section: str, config: dict):
     print(f"✓ Built {section}/index.html")
 
 
+# Old or guessable paths that should land on the real section (static redirect pages).
+ROUTE_ALIASES = {
+    "/bible": ("መጽሐፍ ቅዱስ: Ethiopic Bible", "/metshaf-qidus/"),
+}
+
+
+def build_route_aliases():
+    """Write static redirect pages (meta refresh + canonical) for ROUTE_ALIASES."""
+    for src, (title, dest) in ROUTE_ALIASES.items():
+        alias_dir = OUTPUT / src.strip("/")
+        alias_dir.mkdir(parents=True, exist_ok=True)
+        (alias_dir / "index.html").write_text(
+            _mezmur_redirect_html(title, dest), encoding="utf-8",
+        )
+    if ROUTE_ALIASES:
+        print(f"✓ Built {len(ROUTE_ALIASES)} route alias redirect(s)")
+
+
 def build_404():
     """Build the 404 page."""
     content_html = '''
@@ -5000,6 +5030,8 @@ def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], gee
     if all_tags:
         blog_entries.append((canonical_url("/blog/tags"), "0.5", today, "monthly"))
         for tag in sorted(all_tags.keys()):
+            if len(all_tags[tag]) < MIN_INDEXABLE_TAG_POSTS:
+                continue  # thin single-post tag pages are noindex, so keep them out of the sitemap
             slug = re.sub(r'[^a-z0-9]+', '-', tag.lower()).strip('-')
             blog_entries.append((canonical_url(f"/blog/tags/{slug}"), "0.5", today, "monthly"))
     for post in posts:
@@ -5059,6 +5091,8 @@ def generate_sitemap(posts: list[dict], wegs: list[dict], poems: list[dict], gee
     if cs_articles:
         cs_entries = [(canonical_url("/cs"), "0.8", today, "monthly")]
         for article in cs_articles:
+            if article.get("duplicate_of_blog"):
+                continue  # canonical is the /blog/ copy, so keep it out of this sitemap
             cs_entries.append((canonical_url(article["url"]), "0.7", article["date"].strftime("%Y-%m-%d"), "yearly"))
         _write_urlset("sitemap-cs.xml", cs_entries)
         sub_sitemaps.append(("sitemap-cs.xml", today))
@@ -5256,6 +5290,7 @@ def main():
         "show_dates": True,
     })
     
+    build_route_aliases()
     build_404()
     print()
     copy_static()
