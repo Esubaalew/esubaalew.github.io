@@ -799,7 +799,7 @@ def build_blog_index(posts: list[dict]):
         t_ = p_["meta"].get("tags") or []
         for t in ([t_] if isinstance(t_, str) else t_):
             tag_counts[str(t)] = tag_counts.get(str(t), 0) + 1
-    top_tags = sorted(tag_counts.items(), key=lambda kv: (-kv[1], kv[0].lower()))[:10]
+    top_tags = sorted(tag_counts.items(), key=lambda kv: (-kv[1], kv[0].lower()))[:6]
     chips_html = '<button type="button" class="proj-chip active" data-v="">All</button>' + "".join(
         f'<button type="button" class="proj-chip" data-v="{html_lib.escape(t, quote=True)}">{html_lib.escape(t)}</button>' for t, _ in top_tags
     )
@@ -1209,7 +1209,6 @@ def build_resume():
         <section class="resume">
             <h1 class="section-header">Resume</h1>
             {resume_actions}
-            {jump_nav(body_html)}
             <div class="resume-content">
                 {body_html}
             </div>
@@ -1719,7 +1718,6 @@ def build_work_with_me():
     content_html = f'''
         <section>
             <h1 class="section-header">Work with me</h1>
-            {jump_nav(body_html)}
             <div class="work-with-me-content">
                 {body_html}
             </div>

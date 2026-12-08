@@ -1581,3 +1581,11 @@ nav a.nav-quiet:hover {
 .jump-nav a.proj-chip{text-decoration:none;opacity:.8}
 .jump-nav a.proj-chip:hover{opacity:1}
 @media print{.no-print{display:none!important}}
+
+/* Quieter search UI (overrides) */
+.proj-tools input[type=search]{padding:.5rem .7rem;font-size:.95rem;border:1px solid rgba(128,128,128,.4);border-radius:6px;opacity:1}
+.proj-tools input[type=search]:focus{outline:none;border-color:#078930}
+.proj-chips{gap:.3rem;margin:.6rem 0 .3rem}
+.proj-chip{font-size:.78rem;padding:.12rem .55rem;border-color:rgba(128,128,128,.4);opacity:.75}
+.proj-chip.active{background:transparent;color:inherit;border-color:#078930;opacity:1;font-weight:600}
+.proj-count{display:none}
