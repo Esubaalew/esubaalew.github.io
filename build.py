@@ -663,6 +663,43 @@ def get_blog_posts() -> list[dict]:
     return posts
 
 
+def build_site_index(posts):
+    """Flat search index: pages, projects (from projects.md), blog posts."""
+    items = [
+        {"t": "Work with me", "u": "/work-with-me/", "d": "Hire or collaborate: services, availability", "k": "hire freelance contact consulting"},
+        {"t": "Resume", "u": "/resume/", "d": "Experience, skills, education", "k": "cv experience skills"},
+        {"t": "Open-source contributions", "u": "/contributions/", "d": "Merged pull requests", "k": "github pr open source"},
+        {"t": "Projects", "u": "/projects/", "d": "All projects", "k": "portfolio"},
+        {"t": "Blog", "u": "/blog/", "d": "All posts", "k": "writing articles"},
+    ]
+    pm = CONTENT / "projects.md"
+    if pm.exists():
+        for line in pm.read_text(encoding="utf-8").splitlines():
+            m = re.match(r"- \[(.+?)\]\((.+?)\) — (.*)", line)
+            if m:
+                d = re.sub(r"[*_]|\[(.+?)\]\(.+?\)", lambda x: x.group(1) or "", m.group(3))
+                items.append({"t": m.group(1).replace("\\|", "|"), "u": m.group(2), "d": d, "k": "project"})
+    for p in posts:
+        tags = p["meta"].get("tags") or []
+        items.append({"t": p["title"], "u": p["url"], "d": p["description"][:140], "k": "blog " + " ".join(map(str, tags if isinstance(tags, list) else [tags]))})
+    return items
+
+
+HOME_SEARCH_JS = r"""
+(function(){
+  var q=document.getElementById('site-search'),box=document.getElementById('site-results'),I=window.SITE_INDEX;
+  function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  q.addEventListener('input',function(){
+    var t=q.value.toLowerCase().trim().split(/\\s+/).filter(Boolean);
+    if(!t.length){box.hidden=true;box.innerHTML='';return;}
+    var r=I.filter(function(i){var h=(i.t+' '+i.d+' '+i.k).toLowerCase();return t.every(function(w){return h.indexOf(w)>-1;});}).slice(0,8);
+    box.innerHTML=r.length?r.map(function(i){return '<li><a href="'+esc(i.u)+'">'+esc(i.t)+'</a><span>'+esc(i.d)+'</span></li>';}).join(''):'<li><span>No matches.</span></li>';
+    box.hidden=false;
+  });
+})();
+"""
+
+
 def build_home(posts: list[dict] | None = None):
     """Build the home page as a software-engineer profile (no blog/literature dump)."""
     index_content = (CONTENT / "index.md").read_text(encoding="utf-8")
@@ -672,13 +709,19 @@ def build_home(posts: list[dict] | None = None):
 
     hero_title = meta.get("hero_title") or meta.get("title", "Esubalew Chekol")
     hero_subtitle = meta.get("subtitle", "Software Engineer & MSc AI Student")
+    site_index_json = json.dumps(build_site_index(posts or []), ensure_ascii=False).replace("</", "<\\/")
 
     content_html = f'''
         <section class="intro">
             <h1>{html_lib.escape(hero_title)}</h1>
             <p class="subtitle">{html_lib.escape(hero_subtitle)}</p>
+            <div class="proj-tools home-search">
+                <input type="search" id="site-search" placeholder="Search projects and posts: rust, telegram, django…" aria-label="Search the site" autocomplete="off" />
+                <ul class="site-results" id="site-results" hidden></ul>
+            </div>
             {intro_html}
         </section>
+        <script>window.SITE_INDEX={site_index_json};{HOME_SEARCH_JS}</script>
     '''
     
     template = read_template("base.html")
@@ -703,6 +746,30 @@ def build_home(posts: list[dict] | None = None):
     print("✓ Built index.html")
 
 
+BLOG_SEARCH_JS = r"""
+(function(){
+  var q=document.getElementById('blog-search'),chips=document.getElementById('blog-chips'),
+      count=document.getElementById('blog-count'),empty=document.getElementById('blog-empty'),
+      items=document.querySelectorAll('.post-list li'),tag='';
+  function run(){
+    var t=q.value.toLowerCase().trim().split(/\\s+/).filter(Boolean),n=0,lastYear='';
+    items.forEach(function(li){
+      var ok=t.every(function(w){return li.dataset.s.indexOf(w)>-1;});
+      if(tag&&('|'+li.dataset.tags+'|').indexOf('|'+tag+'|')<0)ok=false;
+      li.hidden=!ok;if(ok)n++;
+    });
+    Array.prototype.forEach.call(chips.children,function(b){b.classList.toggle('active',b.dataset.v===tag);});
+    count.textContent=n+(n===1?' post':' posts');empty.hidden=n>0;
+    try{history.replaceState(null,'',q.value?'?q='+encodeURIComponent(q.value):location.pathname);}catch(e){}
+  }
+  chips.addEventListener('click',function(e){if(e.target.dataset&&e.target.dataset.v!==undefined){tag=e.target.dataset.v;run();}});
+  q.addEventListener('input',run);
+  var m=location.search.match(/[?&]q=([^&]*)/);if(m)q.value=decodeURIComponent(m[1].replace(/\\+/g,' '));
+  run();
+})();
+"""
+
+
 def build_blog_index(posts: list[dict]):
     """Build the blog index page."""
     post_list_html = '<ul class="post-list">\n'
@@ -715,11 +782,30 @@ def build_blog_index(posts: list[dict]):
         else:
             year_html = '<span class="year"></span>'
 
-        post_list_html += f'''    <li>
+        ptags = post["meta"].get("tags") or []
+        if isinstance(ptags, str):
+            ptags = [ptags]
+        hay = html_lib.escape(" ".join([post["title"], post["description"], *map(str, ptags)]).lower(), quote=True)
+        post_list_html += f'''    <li data-s="{hay}" data-tags="{html_lib.escape("|".join(map(str, ptags)), quote=True)}">
         {year_html}
         <span class="title"><a href="{post["url"]}">{post["title"]}</a></span>
     </li>\n'''
     post_list_html += '</ul>'
+    tag_counts = {}
+    for p_ in posts:
+        t_ = p_["meta"].get("tags") or []
+        for t in ([t_] if isinstance(t_, str) else t_):
+            tag_counts[str(t)] = tag_counts.get(str(t), 0) + 1
+    top_tags = sorted(tag_counts.items(), key=lambda kv: (-kv[1], kv[0].lower()))[:10]
+    chips_html = '<button type="button" class="proj-chip active" data-v="">All</button>' + "".join(
+        f'<button type="button" class="proj-chip" data-v="{html_lib.escape(t, quote=True)}">{html_lib.escape(t)}</button>' for t, _ in top_tags
+    )
+    blog_tools = f'''
+            <div class="proj-tools">
+                <input type="search" id="blog-search" placeholder="Search posts: rust, django, telegram…" aria-label="Search posts" autocomplete="off" />
+                <div class="proj-chips" id="blog-chips">{chips_html}</div>
+                <p class="proj-count" id="blog-count" aria-live="polite"></p>
+            </div>'''
 
     blog_cta = '''
         <p class="blog-cta-lead">Engineering notes on Rust, Python, hosting, and ML. For client work, full-time roles, or collaboration:</p>
@@ -734,9 +820,12 @@ def build_blog_index(posts: list[dict]):
     content_html = f'''
         <section>
             <h1 class="section-header">Blog</h1>
-            <p class="blog-intro">Technical writing by Esubalew Chekol — software engineer in <strong>Addis Ababa</strong>, <strong>Rust</strong>, <strong>Python</strong>, <strong>AI/ML</strong>, and shipping real systems.</p>
+            <p class="blog-intro">Notes on Rust, Python, hosting, and ML.</p>
+            {blog_tools}
             {post_list_html}
+            <p class="proj-empty" id="blog-empty" hidden>No posts match. Try another word.</p>
         </section>
+        <script>{BLOG_SEARCH_JS}</script>
         <section class="blog-funnel">
             <h2 class="section-header">Hiring &amp; consulting</h2>
             {blog_cta}
@@ -938,6 +1027,44 @@ def build_blog_posts(posts: list[dict]):
     print(f"✓ Built {len(posts)} blog posts")
 
 
+PROJECTS_SEARCH_JS = r"""
+(function(){
+  var list=document.getElementById('proj-list'),q=document.getElementById('proj-search'),
+      chips=document.getElementById('proj-chips'),count=document.getElementById('proj-count'),
+      empty=document.getElementById('proj-empty'),cat='';
+  var groups=[],cur=null;
+  Array.prototype.forEach.call(list.children,function(el){
+    if(el.tagName==='H2'){cur={h:el,ul:null,name:el.textContent.trim()};groups.push(cur);}
+    else if(el.tagName==='UL'&&cur){cur.ul=el;}
+  });
+  function chip(label,val){
+    var b=document.createElement('button');b.type='button';b.textContent=label;b.className='proj-chip';
+    b.onclick=function(){cat=val;run();};b.dataset.v=val;chips.appendChild(b);
+  }
+  chip('All','');groups.forEach(function(g){chip(g.name,g.name);});
+  function run(){
+    var t=q.value.toLowerCase().trim().split(/\s+/).filter(Boolean),n=0;
+    groups.forEach(function(g){
+      var shown=0;
+      if(g.ul){Array.prototype.forEach.call(g.ul.children,function(li){
+        var hay=(g.name+' '+li.textContent).toLowerCase();
+        var ok=(!cat||cat===g.name)&&t.every(function(w){return hay.indexOf(w)>-1;});
+        li.hidden=!ok;if(ok)shown++;
+      });}
+      g.h.hidden=!shown;if(g.ul)g.ul.hidden=!shown;n+=shown;
+    });
+    Array.prototype.forEach.call(chips.children,function(b){b.classList.toggle('active',b.dataset.v===cat);});
+    count.textContent=n+(n===1?' project':' projects');
+    empty.hidden=n>0;
+    try{history.replaceState(null,'',q.value?'?q='+encodeURIComponent(q.value):location.pathname);}catch(e){}
+  }
+  q.addEventListener('input',run);
+  var m=location.search.match(/[?&]q=([^&]*)/);if(m)q.value=decodeURIComponent(m[1].replace(/\+/g,' '));
+  run();
+})();
+"""
+
+
 def build_projects():
     """Build the projects page."""
     content = (CONTENT / "projects.md").read_text(encoding="utf-8")
@@ -948,10 +1075,17 @@ def build_projects():
     content_html = f'''
         <section>
             <h1 class="section-header">Projects</h1>
-            <div class="projects-content">
+            <div class="proj-tools">
+                <input type="search" id="proj-search" placeholder="Search projects: rust, python, ai, telegram…" aria-label="Search projects" autocomplete="off" />
+                <div class="proj-chips" id="proj-chips"></div>
+                <p class="proj-count" id="proj-count" aria-live="polite"></p>
+            </div>
+            <div class="projects-content" id="proj-list">
                 {body_html}
             </div>
+            <p class="proj-empty" id="proj-empty" hidden>No projects match. Try another word.</p>
         </section>
+        <script>{PROJECTS_SEARCH_JS}</script>
     '''
     
     breadcrumb = breadcrumb_json_list([
