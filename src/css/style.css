@@ -1590,3 +1590,4 @@ nav a.nav-quiet:hover {
 @media print{.no-print{display:none!important}}
 .intro .site-results,.site-results{max-width:none}
 .proj-tools input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.intro ul.site-results:not(.hero-cta){max-width:none}
