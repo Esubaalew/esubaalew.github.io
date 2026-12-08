@@ -11,27 +11,21 @@ og_type: "website"
 ---
 
 <ul class="hero-cta">
+  <li><a href="/projects/">Projects</a></li>
   <li><a href="/work-with-me/">Work with me</a></li>
   <li><a href="/resume/">Resume</a></li>
+  <li><a href="/blog/">Blog</a></li>
   <li><a href="https://github.com/Esubaalew">GitHub</a></li>
 </ul>
 
-I'm a **software engineer** in **Addis Ababa**. I ship **APIs**, **data-heavy web apps**, and **automation** in **Rust**, **Python**, and **C#** — with production work in **ASP.NET Core**, **Django/FastAPI**, and **Next.js**.
+I'm a **software engineer** in **Addis Ababa**. I build APIs, data-heavy web apps, and automation in **Rust**, **Python**, and **C#**, and I'm doing an **MSc in AI** at Addis Ababa University. At **INTAPS** I work on land-records (cadastre) systems for Ethiopian cities.
 
-I build mission-critical **cadastre and land administration** systems at **INTAPS**, and I'm pursuing an **MSc in Artificial Intelligence** at **Addis Ababa University**.
+### Featured
 
-### Featured work
-
-- **[Birur](https://play.google.com/store/apps/details?id=com.hisabe.app)** — debts, IOUs, and budgets, offline, any currency. [birur.esubalew.et](https://birur.esubalew.et).
-- **[run-kit](https://github.com/Esubaalew/run)** — one CLI for 25+ languages, stateful REPL, CI-friendly workflows. Rust. More on [Projects](/projects/).
-- **[Cadastral Information System](https://intaps.et)** (INTAPS) — production cadastre (v10) for major Ethiopian cities. C#, ASP.NET Core, PostgreSQL.
+- **[Birur](https://play.google.com/store/apps/details?id=com.hisabe.app)** — offline debt and budget tracker for Android.
+- **[run-kit](https://github.com/Esubaalew/run)** — one CLI to run 25+ languages. Rust.
+- **[Cadastral Information System](https://intaps.et)** — production land-records platform. C#, PostgreSQL.
 
 [All projects](/projects/) · [Open-source PRs](/contributions/)
 
-### Ethiopic texts and music
-
-- **[መጽሐፍ ቅዱስ](/metshaf-qidus/)**: the Ethiopic Old Testament and deuterocanonical books in Ge'ez, one page per chapter.
-- **[መዝሙር](/mezmur/)**: lyrics of Ethiopian Orthodox Tewahedo hymns.
-- **[ወረብ](https://wereb.esubalew.et)**: an audio collection of Ethiopian Orthodox wereb, one page per track.
-
-<p class="home-quiet">More on the <a href="/blog/">blog</a>. Poems, Ge'ez, and liturgy live under <a href="/writing/">Writing</a>.</p>
+<p class="home-quiet">Ethiopic texts and hymns: <a href="/metshaf-qidus/">መጽሐፍ ቅዱስ</a> · <a href="/mezmur/">መዝሙር</a> · <a href="/writing/">Writing</a></p>
