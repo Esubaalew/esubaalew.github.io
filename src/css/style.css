@@ -1576,3 +1576,8 @@ nav a.nav-quiet:hover {
 .site-results li:last-child{border-bottom:0}
 .site-results span{display:block;font-size:.85rem;opacity:.7}
 .post-list li[hidden]{display:none!important}
+
+.jump-nav{margin:0 0 1.5rem}
+.jump-nav a.proj-chip{text-decoration:none;opacity:.8}
+.jump-nav a.proj-chip:hover{opacity:1}
+@media print{.no-print{display:none!important}}

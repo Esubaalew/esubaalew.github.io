@@ -8,49 +8,25 @@ og_image: "/assets/og-image.png"
 og_type: "website"
 ---
 
-I'm a **software engineer** based in **Addis Ababa, Ethiopia**, building production systems in **Rust**, **Python**, and **C#**, with experience in **AI/ML**, **ASP.NET Core**, **Django/FastAPI**, and **Next.js**.
+I'm a software engineer in **Addis Ababa**. I build in **Rust**, **Python**, and **C#**, with **AI/ML**, **ASP.NET Core**, **Django/FastAPI**, and **Next.js**.
 
-Use this page to choose the path that fits you, then **[email hi@esubalew.et](mailto:hi@esubalew.et)** with a short note. I read every message.
+**The easiest way to start:** [email hi@esubalew.et](mailto:hi@esubalew.et) with a short note. For a call, include your timezone and availability.
 
-**Calls:** If you want a short intro call, say your **timezone** and **availability** in the email; I will suggest times. (No third-party scheduler—keeps it simple.)
+## Clients
 
----
+APIs and backends, data-heavy web apps, automation and Telegram bots, and practical ML. Fixed-scope builds, part-time engineering, or code and architecture review.
 
-## For companies and founders (clients)
+**Send:** your goal, timeline, stack, and budget range. See [Projects](/projects/) and [Blog](/blog/).
 
-**I can help with:** APIs and backends, data-heavy web apps, automation and bots (including Telegram), performance-minded tooling, and pragmatic ML integration when it supports the product—not slide-deck AI.
+## Employers
 
-**Typical engagements:** fixed-scope builds, ongoing part-time engineering, or code review and architecture for small teams.
+Junior System Architect at **INTAPS**, **MSc AI** student and **Assistant Lecturer** at AAU. Open to mid and senior roles, remote or Ethiopia-based, in Rust, Python, .NET, or ML.
 
-**Next step:** send your goal, timeline, stack, and budget range. Links to repos, designs, or existing systems help.
+**Send:** role, location, compensation band, and the job description by [LinkedIn](https://linkedin.com/in/esubaalew) or email. See [Resume](/resume/).
 
-→ See proof in [Projects](/projects/) and [Blog](/blog/).
+## Collaborators
 
----
-
-## For recruiters and hiring managers (employers)
-
-**Background:** Junior System Architect at **INTAPS** (cadastral / land systems), **MSc AI** at Addis Ababa University, **Assistant Lecturer** at AAU. Strong open-source footprint on [GitHub](https://github.com/Esubaalew) and [Contributions](/contributions/).
-
-**Open to:** senior/mid engineering roles, remote-first or Ethiopia-based, aligned with Rust, Python, .NET, or ML-heavy product work.
-
-**Next step:** [LinkedIn](https://linkedin.com/in/esubaalew) or email with role, location, and compensation band. Attach or link the job description.
-
-→ Full detail: [Resume](/resume/).
-
----
-
-## For developers and collaborators (staff & OSS)
-
-**I care about:** clear interfaces, honest performance work, and shipping maintainable systems.
-
-**Collaboration:** upstream contributions, small tools, teaching-adjacent projects (I lecture at AAU), or joint experiments in Ethiopic computing and open data—when schedules allow.
-
-**Next step:** open an issue on a relevant repo or email with the idea and your time commitment.
-
-→ Track record: [Contributions](/contributions/).
-
----
+Upstream contributions, small tools, teaching projects, and Ethiopic computing and open data. Open an issue on a repo or email me your idea and time commitment. See [Contributions](/contributions/).
 
 ## Contact
 
@@ -60,5 +36,3 @@ Use this page to choose the path that fits you, then **[email hi@esubalew.et](ma
 | Telegram | [@esubbalew](https://t.me/esubbalew) |
 | LinkedIn | [linkedin.com/in/esubaalew](https://linkedin.com/in/esubaalew) |
 | GitHub | [github.com/Esubaalew](https://github.com/Esubaalew) |
-
-[← Home](/)

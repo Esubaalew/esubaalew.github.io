@@ -667,6 +667,9 @@ def build_site_index(posts):
     """Flat search index: pages, projects (from projects.md), blog posts."""
     items = [
         {"t": "Work with me", "u": "/work-with-me/", "d": "Hire or collaborate: services, availability", "k": "hire freelance contact consulting"},
+        {"t": "Resume: experience", "u": "/resume/#experience", "d": "INTAPS, AAU, Helder, CDIWork, Crossroads", "k": "jobs work history"},
+        {"t": "Resume: skills", "u": "/resume/#skills", "d": "Languages, frameworks, AI/ML, databases, tools", "k": "rust python c# django fastapi docker postgresql"},
+        {"t": "Resume: education", "u": "/resume/#education", "d": "MSc AI and BSc Information Systems, AAU", "k": "university degree"},
         {"t": "Resume", "u": "/resume/", "d": "Experience, skills, education", "k": "cv experience skills"},
         {"t": "Open-source contributions", "u": "/contributions/", "d": "Merged pull requests", "k": "github pr open source"},
         {"t": "Projects", "u": "/projects/", "d": "All projects", "k": "portfolio"},
@@ -1123,6 +1126,69 @@ def build_projects():
     print("✓ Built projects/index.html")
 
 
+def jump_nav(html: str) -> str:
+    """Small in-page nav built from the h2 headings of rendered HTML."""
+    items = re.findall(r'<h2 id="([^"]+)"[^>]*>(.*?)</h2>', html, flags=re.S)
+    items = [(i, re.sub(r"<[^>]+>|¶", "", t).strip()) for i, t in items]
+    if len(items) < 2:
+        return ""
+    links = "".join(f'<a href="#{i}" class="proj-chip">{t}</a>' for i, t in items)
+    return f'<nav class="proj-chips jump-nav no-print" aria-label="On this page">{links}</nav>'
+
+
+SEARCH_PAGE_JS = r"""
+(function(){
+  var q=document.getElementById('page-search'),box=document.getElementById('page-results'),I=window.SITE_INDEX;
+  function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function run(){
+    var t=q.value.toLowerCase().trim().split(/\\s+/).filter(Boolean);
+    if(!t.length){box.innerHTML='<li><span>Type to search '+I.length+' pages, projects and posts.</span></li>';return;}
+    var r=I.filter(function(i){var h=(i.t+' '+i.d+' '+i.k).toLowerCase();return t.every(function(w){return h.indexOf(w)>-1;});});
+    box.innerHTML=r.length?r.map(function(i){return '<li><a href="'+esc(i.u)+'">'+esc(i.t)+'</a><span>'+esc(i.d)+'</span></li>';}).join(''):'<li><span>No matches. Try another word.</span></li>';
+    try{history.replaceState(null,'',q.value?'?q='+encodeURIComponent(q.value):location.pathname);}catch(e){}
+  }
+  q.addEventListener('input',run);
+  var m=location.search.match(/[?&]q=([^&]*)/);if(m)q.value=decodeURIComponent(m[1].replace(/\\+/g,' '));
+  run();q.focus();
+})();
+"""
+
+
+def build_search_page(posts):
+    """Site-wide search page at /search/."""
+    idx = json.dumps(build_site_index(posts), ensure_ascii=False).replace("</", "<\\/")
+    content_html = f'''
+        <section>
+            <h1 class="section-header">Search</h1>
+            <div class="proj-tools">
+                <input type="search" id="page-search" placeholder="Search projects, posts, pages…" aria-label="Search the site" autocomplete="off" />
+            </div>
+            <ul class="site-results" id="page-results"></ul>
+        </section>
+        <script>window.SITE_INDEX={idx};{SEARCH_PAGE_JS}</script>
+    '''
+    page_url = canonical_url("/search")
+    html = render_template(
+        read_template("base.html"),
+        title="Search",
+        title_tag=title_for_tag("Search"),
+        description="Search projects, blog posts and pages on esubalew.et.",
+        keywords="",
+        og_title="Search | Esubalew Chekol",
+        og_description="Search projects, blog posts and pages.",
+        og_image=f"{CANONICAL_SITE_URL}/assets/og-image.png",
+        og_image_alt="Search | Esubalew Chekol",
+        og_type="website",
+        canonical_url=page_url,
+        content=content_html,
+        website_schema_script="",
+    )
+    d = OUTPUT / "search"
+    d.mkdir(exist_ok=True)
+    (d / "index.html").write_text(html, encoding="utf-8")
+    print("✓ Built search/index.html")
+
+
 def build_resume():
     """Build the resume page."""
     content = (CONTENT / "resume.md").read_text(encoding="utf-8")
@@ -1143,6 +1209,7 @@ def build_resume():
         <section class="resume">
             <h1 class="section-header">Resume</h1>
             {resume_actions}
+            {jump_nav(body_html)}
             <div class="resume-content">
                 {body_html}
             </div>
@@ -1652,6 +1719,7 @@ def build_work_with_me():
     content_html = f'''
         <section>
             <h1 class="section-header">Work with me</h1>
+            {jump_nav(body_html)}
             <div class="work-with-me-content">
                 {body_html}
             </div>
@@ -5306,6 +5374,7 @@ def main():
     build_projects()
     build_resume()
     build_work_with_me()
+    build_search_page(posts)
     build_adera()
     build_links()
     build_writing()

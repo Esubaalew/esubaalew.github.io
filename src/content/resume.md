@@ -10,9 +10,7 @@ og_type: "profile"
 
 ## Summary
 
-Junior System Architect at **INTAPS**, **Assistant Lecturer** at Addis Ababa University, and **MSc AI** student. I build production systems with **Rust**, **Python**, **C#**, **ASP.NET Core**, and applied **AI/ML**.
-
-**Open to:** selective consulting, strong remote or Ethiopia-based engineering roles, and the occasional open-source or teaching-adjacent collaboration.
+Software engineer (Rust, Python, C#, ASP.NET Core, AI/ML). Junior System Architect at **INTAPS**, Assistant Lecturer and MSc AI student at **Addis Ababa University**. Open to consulting and remote or Ethiopia-based engineering roles.
 
 ---
 
