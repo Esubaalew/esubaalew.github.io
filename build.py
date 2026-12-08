@@ -938,6 +938,44 @@ def build_blog_posts(posts: list[dict]):
     print(f"✓ Built {len(posts)} blog posts")
 
 
+PROJECTS_SEARCH_JS = r"""
+(function(){
+  var list=document.getElementById('proj-list'),q=document.getElementById('proj-search'),
+      chips=document.getElementById('proj-chips'),count=document.getElementById('proj-count'),
+      empty=document.getElementById('proj-empty'),cat='';
+  var groups=[],cur=null;
+  Array.prototype.forEach.call(list.children,function(el){
+    if(el.tagName==='H2'){cur={h:el,ul:null,name:el.textContent.trim()};groups.push(cur);}
+    else if(el.tagName==='UL'&&cur){cur.ul=el;}
+  });
+  function chip(label,val){
+    var b=document.createElement('button');b.type='button';b.textContent=label;b.className='proj-chip';
+    b.onclick=function(){cat=val;run();};b.dataset.v=val;chips.appendChild(b);
+  }
+  chip('All','');groups.forEach(function(g){chip(g.name,g.name);});
+  function run(){
+    var t=q.value.toLowerCase().trim().split(/\s+/).filter(Boolean),n=0;
+    groups.forEach(function(g){
+      var shown=0;
+      if(g.ul){Array.prototype.forEach.call(g.ul.children,function(li){
+        var hay=(g.name+' '+li.textContent).toLowerCase();
+        var ok=(!cat||cat===g.name)&&t.every(function(w){return hay.indexOf(w)>-1;});
+        li.hidden=!ok;if(ok)shown++;
+      });}
+      g.h.hidden=!shown;if(g.ul)g.ul.hidden=!shown;n+=shown;
+    });
+    Array.prototype.forEach.call(chips.children,function(b){b.classList.toggle('active',b.dataset.v===cat);});
+    count.textContent=n+(n===1?' project':' projects');
+    empty.hidden=n>0;
+    try{history.replaceState(null,'',q.value?'?q='+encodeURIComponent(q.value):location.pathname);}catch(e){}
+  }
+  q.addEventListener('input',run);
+  var m=location.search.match(/[?&]q=([^&]*)/);if(m)q.value=decodeURIComponent(m[1].replace(/\+/g,' '));
+  run();
+})();
+"""
+
+
 def build_projects():
     """Build the projects page."""
     content = (CONTENT / "projects.md").read_text(encoding="utf-8")
@@ -948,10 +986,17 @@ def build_projects():
     content_html = f'''
         <section>
             <h1 class="section-header">Projects</h1>
-            <div class="projects-content">
+            <div class="proj-tools">
+                <input type="search" id="proj-search" placeholder="Search projects: rust, python, ai, telegram…" aria-label="Search projects" autocomplete="off" />
+                <div class="proj-chips" id="proj-chips"></div>
+                <p class="proj-count" id="proj-count" aria-live="polite"></p>
+            </div>
+            <div class="projects-content" id="proj-list">
                 {body_html}
             </div>
+            <p class="proj-empty" id="proj-empty" hidden>No projects match. Try another word.</p>
         </section>
+        <script>{PROJECTS_SEARCH_JS}</script>
     '''
     
     breadcrumb = breadcrumb_json_list([

@@ -1558,3 +1558,14 @@ nav a.nav-quiet:hover {
     }
 }
 
+
+/* Projects: search + filters */
+.proj-tools{margin:0 0 1.5rem}
+#proj-search{width:100%;box-sizing:border-box;padding:.7rem .9rem;font:inherit;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;opacity:.9}
+#proj-search:focus{outline:2px solid #078930;opacity:1}
+.proj-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0 .4rem}
+.proj-chip{font:inherit;font-size:.85rem;padding:.25rem .7rem;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;cursor:pointer;opacity:.7}
+.proj-chip:hover,.proj-chip.active{opacity:1}
+.proj-chip.active{background:#078930;border-color:#078930;color:#fff}
+.proj-count,.proj-empty{font-size:.85rem;opacity:.7;margin:.3rem 0}
+.projects-content [hidden]{display:none!important}
