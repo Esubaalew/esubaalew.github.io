@@ -10,14 +10,6 @@ og_image: "/assets/og-image.png"
 og_type: "website"
 ---
 
-<ul class="hero-cta">
-  <li><a href="/projects/">Projects</a></li>
-  <li><a href="/work-with-me/">Work with me</a></li>
-  <li><a href="/resume/">Resume</a></li>
-  <li><a href="/blog/">Blog</a></li>
-  <li><a href="https://github.com/Esubaalew">GitHub</a></li>
-</ul>
-
 I'm a **software engineer** in **Addis Ababa**. I build APIs, data-heavy web apps, and automation in **Rust**, **Python**, and **C#**, and I'm doing an **MSc in AI** at Addis Ababa University. At **INTAPS** I work on land-records (cadastre) systems for Ethiopian cities.
 
 ### Featured

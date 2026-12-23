@@ -197,6 +197,58 @@
         text-decoration: underline;
       }
       .mezmur-credit:empty { display: none; }
+      .mezmur-find input {
+        width: 100%;
+        height: 44px;
+        padding: 0 0.9rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid var(--color-border);
+        border-radius: 6px;
+        background: var(--color-bg);
+        color: var(--color-text);
+        font: inherit;
+        font-family: var(--font-ethiopic), var(--font-body);
+      }
+      .mezmur-group {
+        border-bottom: 1px solid var(--color-border);
+      }
+      .mezmur-group summary {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        min-height: 52px;
+        cursor: pointer;
+        list-style: none;
+        font-family: var(--font-ethiopic), var(--font-body);
+        font-size: 1.1rem;
+        color: var(--color-text);
+      }
+      .mezmur-group summary::-webkit-details-marker { display: none; }
+      .mezmur-group summary::after { content: "+"; color: var(--color-text-tertiary); margin-left: 0.75rem; }
+      .mezmur-group[open] summary::after { content: "−"; }
+      .mezmur-n {
+        margin-left: auto;
+        font-family: var(--font-body);
+        font-size: 0.85rem;
+        color: var(--color-text-tertiary);
+      }
+      .mezmur-titles {
+        list-style: none;
+        padding: 0 0 1.25rem;
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 0.15rem 1.5rem;
+      }
+      .mezmur-titles a {
+        display: block;
+        padding: 0.3rem 0;
+        font-family: var(--font-ethiopic), var(--font-body);
+        color: var(--color-text-secondary);
+        text-decoration: none;
+      }
+      .mezmur-titles a:hover { color: var(--color-text); }
     </style>
   </head>
   <body>
@@ -210,7 +262,7 @@
           <a href="/work-with-me/">Work with me</a>
           <a href="/resume/">Resume</a>
           <a href="/blog/">Blog</a>
-          <a href="/writing/" class="nav-quiet">Writing</a>
+          <a href="/writing/">Writing</a>
         </nav>
       </header>
 

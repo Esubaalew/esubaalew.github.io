@@ -8,9 +8,7 @@ og_image: "/assets/og-projects.png"
 og_type: "website"
 ---
 
-Open-source tools, production work, and experiments. Search by name, language, or topic.
-
-[Work with me](/work-with-me/) · [Resume](/resume/)
+Open-source tools, production work, and experiments.
 
 ## Apps
 

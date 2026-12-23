@@ -708,20 +708,24 @@ def build_home(posts: list[dict] | None = None):
     intro_html = render_markdown(body)
 
     hero_title = meta.get("hero_title") or meta.get("title", "Esubalew Chekol")
-    hero_subtitle = meta.get("subtitle", "Software Engineer & MSc AI Student")
-    site_index_json = json.dumps(build_site_index(posts or []), ensure_ascii=False).replace("</", "<\\/")
+    recent = ""
+    if posts:
+        rows = "".join(
+            f'<li><span class="title"><a href="{p["url"]}">{p["title"]}</a></span>'
+            f'<span class="year">{p["year"]}</span></li>'
+            for p in posts[:2]
+        )
+        recent = f'<h3>Blog</h3><ul class="post-list home-posts">{rows}</ul>'
+    if recent and '<p class="home-quiet"' in intro_html:
+        intro_html = intro_html.replace('<p class="home-quiet"', recent + '<p class="home-quiet"', 1)
+    else:
+        intro_html += recent
 
     content_html = f'''
         <section class="intro">
             <h1>{html_lib.escape(hero_title)}</h1>
-            <p class="subtitle">{html_lib.escape(hero_subtitle)}</p>
-            <div class="proj-tools home-search">
-                <input type="search" id="site-search" placeholder="Search projects and posts: rust, telegram, django…" aria-label="Search the site" autocomplete="off" />
-                <ul class="site-results" id="site-results" hidden></ul>
-            </div>
             {intro_html}
         </section>
-        <script>window.SITE_INDEX={site_index_json};{HOME_SEARCH_JS}</script>
     '''
     
     template = read_template("base.html")
@@ -1075,17 +1079,10 @@ def build_projects():
     content_html = f'''
         <section>
             <h1 class="section-header">Projects</h1>
-            <div class="proj-tools">
-                <input type="search" id="proj-search" placeholder="Search projects: rust, python, ai, telegram…" aria-label="Search projects" autocomplete="off" />
-                <div class="proj-chips" id="proj-chips"></div>
-                <p class="proj-count" id="proj-count" aria-live="polite"></p>
-            </div>
             <div class="projects-content" id="proj-list">
                 {body_html}
             </div>
-            <p class="proj-empty" id="proj-empty" hidden>No projects match. Try another word.</p>
         </section>
-        <script>{PROJECTS_SEARCH_JS}</script>
     '''
     
     breadcrumb = breadcrumb_json_list([
@@ -4421,6 +4418,24 @@ def build_metsehaf():
     return pages
 
 
+MEZMUR_FIND_JS = r"""<script>
+(function(){
+  var q=document.getElementById('mezmur-search'),groups=document.querySelectorAll('.mezmur-group');
+  var initial=Array.prototype.map.call(groups,function(g){return g.open;});
+  q.addEventListener('input',function(){
+    var t=q.value.trim();
+    groups.forEach(function(g,i){
+      var shown=0,name=g.querySelector('summary span').textContent;
+      g.querySelectorAll('li').forEach(function(li){
+        var ok=!t||li.textContent.indexOf(t)>-1||name.indexOf(t)>-1;li.hidden=!ok;if(ok)shown++;
+      });
+      g.hidden=!shown;g.open=t?shown>0:initial[i];
+    });
+  });
+})();
+</script>"""
+
+
 def build_mezmur_index(works: list[dict]):
     """Mezmur index grouped by category so imported hymns stay readable."""
     if not works:
@@ -4446,17 +4461,23 @@ def build_mezmur_index(works: list[dict]):
         group_order.remove(preferred)
         group_order.insert(0, preferred)
 
-    list_html = ""
-    for cat in group_order:
-        list_html += f'<section class="mezmur-group"><h2>{html_lib.escape(cat)}</h2>\n'
-        list_html += '<ul class="works-list">\n'
+    list_html = (
+        '<div class="mezmur-find"><input type="search" id="mezmur-search" '
+        'placeholder="ፈልግ…" aria-label="Search hymns" autocomplete="off" /></div>\n'
+    )
+    for i, cat in enumerate(group_order):
+        open_attr = " open" if i == 0 else ""
+        list_html += (
+            f'<details class="mezmur-group"{open_attr}><summary><span>{html_lib.escape(cat)}</span>'
+            f'<span class="mezmur-n">{len(groups[cat])}</span></summary>\n'
+        )
+        list_html += '<ul class="mezmur-titles">\n'
         for work in groups[cat]:
             list_html += (
-                f'  <li><a href="{work["url"]}">'
-                f'<span class="work-title">{html_lib.escape(work["title"])}</span>'
-                "</a></li>\n"
+                f'  <li><a href="{work["url"]}">{html_lib.escape(work["title"])}</a></li>\n'
             )
-        list_html += "</ul></section>\n"
+        list_html += "</ul></details>\n"
+    list_html += MEZMUR_FIND_JS
     list_html += f'<p class="works-count">{len(works)} መዝሙራት</p>'
 
     section_url = canonical_url("/mezmur")
