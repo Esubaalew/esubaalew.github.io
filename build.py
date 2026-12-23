@@ -4826,7 +4826,7 @@ def build_metshaf_qidus():
             canonical_url=canonical,
             breadcrumb_json=breadcrumb,
             geez_title=geez,
-            latin_title=latin,
+            latin_title="" if latin == english else latin,
             english_title=english,
             chapter_count=str(ch_count),
             chapter_grid=grid_html,
