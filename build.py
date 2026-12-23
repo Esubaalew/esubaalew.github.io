@@ -1639,12 +1639,28 @@ def build_fidel():
     print("✓ Built fidel/index.html")
 
 
+def _work_with_me_layout(body_html: str) -> str:
+    """Fold each audience section into its own collapsible row; wording untouched."""
+    parts = re.split(r"<hr\s*/?>", body_html)
+    out = []
+    for part in parts:
+        m = re.match(r"\s*<h2[^>]*>(.*?)</h2>(.*)", part, re.S)
+        if m and m.group(1).strip().lower() != "contact":
+            out.append(
+                f'<details class="wwm-path"><summary>{m.group(1)}</summary>'
+                f'<div class="wwm-body">{m.group(2)}</div></details>'
+            )
+        else:
+            out.append(re.sub(r'<p><a href="/">\s*←\s*Home</a></p>', "", part))
+    return "\n".join(out).replace("<p><strong>", '<p><strong class="wwm-label">')
+
+
 def build_work_with_me():
     """Build the work-with-me page (clients, employers, collaborators)."""
     content = (CONTENT / "work-with-me.md").read_text(encoding="utf-8")
     meta, body = parse_frontmatter(content)
 
-    body_html = render_markdown(body)
+    body_html = _work_with_me_layout(render_markdown(body))
 
     content_html = f'''
         <section>

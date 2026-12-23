@@ -16,42 +16,6 @@ Use this page to choose the path that fits you, then **[email hi@esubalew.et](ma
 
 ---
 
-## For companies and founders (clients)
-
-**I can help with:** APIs and backends, data-heavy web apps, automation and bots (including Telegram), performance-minded tooling, and pragmatic ML integration when it supports the product—not slide-deck AI.
-
-**Typical engagements:** fixed-scope builds, ongoing part-time engineering, or code review and architecture for small teams.
-
-**Next step:** send your goal, timeline, stack, and budget range. Links to repos, designs, or existing systems help.
-
-→ See proof in [Projects](/projects/) and [Blog](/blog/).
-
----
-
-## For recruiters and hiring managers (employers)
-
-**Background:** Junior System Architect at **INTAPS** (cadastral / land systems), **MSc AI** at Addis Ababa University, **Assistant Lecturer** at AAU. Strong open-source footprint on [GitHub](https://github.com/Esubaalew) and [Contributions](/contributions/).
-
-**Open to:** senior/mid engineering roles, remote-first or Ethiopia-based, aligned with Rust, Python, .NET, or ML-heavy product work.
-
-**Next step:** [LinkedIn](https://linkedin.com/in/esubaalew) or email with role, location, and compensation band. Attach or link the job description.
-
-→ Full detail: [Resume](/resume/).
-
----
-
-## For developers and collaborators (staff & OSS)
-
-**I care about:** clear interfaces, honest performance work, and shipping maintainable systems.
-
-**Collaboration:** upstream contributions, small tools, teaching-adjacent projects (I lecture at AAU), or joint experiments in Ethiopic computing and open data—when schedules allow.
-
-**Next step:** open an issue on a relevant repo or email with the idea and your time commitment.
-
-→ Track record: [Contributions](/contributions/).
-
----
-
 ## Contact
 
 | | |

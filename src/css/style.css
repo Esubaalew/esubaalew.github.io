@@ -1476,21 +1476,91 @@ nav a.nav-quiet:hover {
 
 
 /* Work with me page */
+.work-with-me-content p {
+    color: var(--color-text-secondary);
+    margin: 0 0 0.9rem;
+    max-width: 600px;
+}
+
+.work-with-me-content strong {
+    font-weight: inherit;
+    color: inherit;
+}
+
+.work-with-me-content strong.wwm-label {
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.work-with-me-content > p:last-of-type {
+    margin-bottom: 2rem;
+}
+
+.wwm-path {
+    border-top: 1px solid var(--color-border);
+}
+
+.wwm-path:last-of-type {
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: 3rem;
+}
+
+.wwm-path summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 56px;
+    cursor: pointer;
+    list-style: none;
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--color-text);
+}
+
+.wwm-path summary::-webkit-details-marker {
+    display: none;
+}
+
+.wwm-path summary::after {
+    content: "+";
+    color: var(--color-text-tertiary);
+    font-weight: 400;
+}
+
+.wwm-path[open] summary::after {
+    content: "\2212";
+}
+
+.wwm-body {
+    padding: 0.25rem 0 1.25rem;
+}
+
+.work-with-me-content h2 {
+    font-size: 0.85rem;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-text-tertiary);
+    margin: 0 0 0.75rem;
+}
+
 .work-with-me-content table {
-    width: 100%;
     border-collapse: collapse;
     font-size: 0.95rem;
 }
 
-.work-with-me-content th,
+.work-with-me-content thead {
+    display: none;
+}
+
 .work-with-me-content td {
-    padding: 0.65rem 0.75rem;
-    border: 1px solid var(--color-border);
+    padding: 0.35rem 1.5rem 0.35rem 0;
+    border: none;
     text-align: left;
 }
 
-.work-with-me-content hr {
-    margin: 1.75rem 0;
+.work-with-me-content td:first-child {
+    color: var(--color-text-tertiary);
 }
 
 /* Resume actions */
